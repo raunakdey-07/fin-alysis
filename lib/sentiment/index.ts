@@ -451,6 +451,12 @@ const MARKET_CONTEXT = new Set([
   'crore', 'lakh', 'rupee', 'market', 'ipo', 'dividend', 'board', 'profit',
 ]);
 
+/**
+ * Exchange names are market context for a company, but not for each other:
+ * "on NSE, BSE" names two trading venues, not BSE Ltd.
+ */
+const EXCHANGES = new Set(['nse', 'bse']);
+
 const LEGAL_SUFFIX = /\s+(limited|ltd\.?|private|pvt\.?)\s*$/i;
 
 function normalizeWords(value: string): string {
@@ -481,7 +487,9 @@ export function matchesCompany(text: string, input: CompanyMatcherInput): boolea
   const hasAdjacentMarketContext = (index: number): boolean => {
     for (const offset of [-1, 1]) {
       const neighbour = words[index + offset];
-      if (neighbour && MARKET_CONTEXT.has(neighbour)) return true;
+      if (!neighbour || !MARKET_CONTEXT.has(neighbour)) continue;
+      if (EXCHANGES.has(words[index]) && EXCHANGES.has(neighbour)) continue;
+      return true;
     }
     return false;
   };
@@ -641,7 +649,9 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
     const dedupeKey = normalizeTitle(article.title);
     if (seen.has(dedupeKey)) continue;
 
-    if (context && !matchesCompany(`${article.title} ${article.source}`, context)) continue;
+    // Headline only: a publisher's name ("NDTV Profit", "Zee Business") says
+    // nothing about which company the story is about.
+    if (context && !matchesCompany(article.title, context)) continue;
     seen.add(dedupeKey);
 
     collected.push({

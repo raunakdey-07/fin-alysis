@@ -37,6 +37,46 @@ describe('news retrieval state', () => {
     expect(result.items).toEqual([]);
     expect(result.provenance.warnings).toHaveLength(1);
   });
+
+  /**
+   * The publisher's name used to be matched along with the headline, so any
+   * NDTV Profit story entered NDTV's feed ("ndtv" beside "profit"), and a Zee
+   * Business story ending in a market word entered ZEEL's.
+   */
+  it('matches articles on the headline, not the publisher', async () => {
+    const pubDate = new Date().toUTCString();
+    const item = (title: string, source: string, id: string) => `
+      <item>
+        <title>${title} - ${source}</title>
+        <link>https://news.google.com/rss/articles/${id}</link>
+        <pubDate>${pubDate}</pubDate>
+        <source url="https://example.com">${source}</source>
+      </item>`;
+    const rss = `<rss><channel>
+      ${item('Tata Motors shares rise 3%', 'NDTV Profit', 'A')}
+      ${item('Infosys Q2 results', 'Zee Business', 'B')}
+      ${item('NDTV shares fall 5%', 'Moneycontrol', 'C')}
+      ${item('NDTV shares slip again', 'NDTV Profit', 'D')}
+    </channel></rss>`;
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(rss)));
+
+    const ndtv = await getNews({
+      symbol: 'NDTV.NS',
+      companyName: 'New Delhi Television Limited',
+      aliases: ['ndtv', 'new delhi television limited', 'new delhi television'],
+    });
+    expect(ndtv.items.map((item) => item.title).sort()).toEqual([
+      'NDTV shares fall 5%',
+      'NDTV shares slip again',
+    ]);
+
+    const zeel = await getNews({
+      symbol: 'ZEEL.NS',
+      companyName: 'Zee Entertainment Enterprises Limited',
+      aliases: ['zee', 'zee entertainment', 'zeel', 'zee entertainment enterprises limited'],
+    });
+    expect(zeel.items).toEqual([]);
+  });
 });
 
 const RSS = `<?xml version="1.0"?>
@@ -395,6 +435,22 @@ describe('matchesCompany', () => {
     const idea = { symbol: 'IDEA', companyName: 'Vodafone Idea Limited' };
     expect(matchesCompany('That is a good idea', idea)).toBe(false);
     expect(matchesCompany('Vodafone Idea tariff revision', idea)).toBe(true);
+  });
+
+  /**
+   * BSE Ltd's ticker is also the exchange's name, and "nse" is a market word,
+   * so a story traded "on NSE, BSE" read as a story about BSE Ltd.
+   */
+  it('does not treat one exchange name as market context for the other', () => {
+    const bse = {
+      symbol: 'BSE.NS',
+      companyName: 'BSE Limited',
+      aliases: ['bse', 'bombay stock exchange', 'bse limited'],
+    };
+    expect(matchesCompany('Reliance shares hit record on NSE, BSE', bse)).toBe(false);
+    expect(matchesCompany('Reliance shares hit record on BSE, NSE', bse)).toBe(false);
+    expect(matchesCompany('BSE shares hit record', bse)).toBe(true);
+    expect(matchesCompany('BSE stock gains after NSE outage', bse)).toBe(true);
   });
 
   it('does not match an unrelated story that merely names a sector term', () => {
