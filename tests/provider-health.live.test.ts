@@ -24,7 +24,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { isValidFundamentals } from '@/lib/fundamentals/validate';
-import { parseFundamentalsHtml } from '@/lib/fundamentals';
+import { linksToConsolidated, parseFundamentalsHtml } from '@/lib/fundamentals';
 import { parseYahooChartResult } from '@/lib/yahoo';
 
 const RUN_LIVE = process.env.CHECK_PROVIDERS === '1';
@@ -41,6 +41,12 @@ const SAMPLE = [
   'TATASTEEL',
 ];
 
+/**
+ * Groups whose consolidated figures differ from the parent's. Each standalone
+ * page must link to a consolidated view, and that view must parse (#29).
+ */
+const GROUPS = ['RELIANCE', 'LT', 'BAJAJFINSV', 'TATASTEEL'];
+
 /** Below this, something has changed upstream and a human should look. */
 const MIN_FUNDAMENTALS_COVERAGE = 0.75;
 const MIN_QUOTE_COVERAGE = 0.75;
@@ -48,9 +54,9 @@ const MIN_QUOTE_COVERAGE = 0.75;
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 
-async function fetchCompanyPage(slug: string): Promise<string | null> {
+async function fetchCompanyPage(slug: string, view = ''): Promise<string | null> {
   try {
-    const response = await fetch(`https://www.screener.in/company/${encodeURIComponent(slug)}/`, {
+    const response = await fetch(`https://www.screener.in/company/${encodeURIComponent(slug)}/${view}`, {
       headers: { 'User-Agent': UA },
       signal: AbortSignal.timeout(15_000),
     });
@@ -102,7 +108,8 @@ live('live provider health', () => {
         }
         parsed += 1;
         results.push(
-          `${symbol}: ok (${fundamentals.companyName}, ROE ${fundamentals.roe ?? 'n/a'}, sector ${fundamentals.sector ?? 'n/a'})`
+          `${symbol}: ok (${fundamentals.companyName}, ROE ${fundamentals.roe ?? 'n/a'}, sector ${fundamentals.sector ?? 'n/a'}, ` +
+            `consolidated view ${linksToConsolidated(html) ? 'linked' : 'not linked'})`
         );
       }
 
@@ -116,6 +123,50 @@ live('live provider health', () => {
         `Only ${parsed}/${SAMPLE.length} company pages parsed. If this is a markup change, ` +
           `lib/fundamentals parsing needs updating; if it is the provider, the site will show ` +
           `no company figures for every company at once.`
+      ).toBeGreaterThanOrEqual(MIN_FUNDAMENTALS_COVERAGE);
+    },
+    180_000
+  );
+
+  it(
+    'finds and parses the consolidated view of group companies',
+    async () => {
+      const results: string[] = [];
+      let found = 0;
+
+      for (const symbol of GROUPS) {
+        const html = await fetchCompanyPage(symbol);
+        if (html === null) {
+          results.push(`${symbol}: page not retrieved`);
+          continue;
+        }
+        if (!linksToConsolidated(html)) {
+          results.push(`${symbol}: NO CONSOLIDATED LINK FOUND on the standalone page`);
+          continue;
+        }
+        const consolidatedHtml = await fetchCompanyPage(symbol, 'consolidated/');
+        const standalone = parseFundamentalsHtml(html, symbol);
+        const consolidated = consolidatedHtml ? parseFundamentalsHtml(consolidatedHtml, symbol) : null;
+        if (!consolidated || !isValidFundamentals(consolidated)) {
+          results.push(`${symbol}: CONSOLIDATED PAGE NOT PARSED`);
+          continue;
+        }
+        found += 1;
+        results.push(
+          `${symbol}: ok (P/E standalone ${standalone?.peRatio ?? 'n/a'} vs consolidated ${consolidated.peRatio ?? 'n/a'}, ` +
+            `ROE ${standalone?.roe ?? 'n/a'} vs ${consolidated.roe ?? 'n/a'})`
+        );
+      }
+
+      const coverage = found / GROUPS.length;
+      console.log(`\n  consolidated coverage ${(coverage * 100).toFixed(0)}%`);
+      for (const line of results) console.log(`    ${line}`);
+
+      expect(
+        coverage,
+        `Only ${found}/${GROUPS.length} group companies had a consolidated view the app could find and read. ` +
+          `If the link was not found, linksToConsolidated in lib/fundamentals needs updating; until then ` +
+          `the site shows standalone figures for every group.`
       ).toBeGreaterThanOrEqual(MIN_FUNDAMENTALS_COVERAGE);
     },
     180_000
