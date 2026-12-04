@@ -131,8 +131,6 @@ describe('fetchFundamentals: which view is used', () => {
   });
 
   it('tries the consolidated page again after a few hours, not a month', async () => {
-    // Dates in the past: the provider slot remembers when it last started a
-    // request, and a start time in the real future would stall later tests.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2020-01-06T10:00:00Z'));
     const routes: Record<string, Route> = {

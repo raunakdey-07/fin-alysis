@@ -61,7 +61,10 @@ export async function withProviderSlot<T>(task: () => Promise<T>): Promise<T> {
   }
 
   try {
-    const wait = MIN_GAP_MS - (Date.now() - lastStartedAt);
+    // Capped at the gap itself: if the clock steps backwards, the last start
+    // looks like it is in the future, and an uncapped wait would hold every
+    // request for as long as the clock moved.
+    const wait = Math.min(MIN_GAP_MS, MIN_GAP_MS - (Date.now() - lastStartedAt));
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
     lastStartedAt = Date.now();
     return await task();
