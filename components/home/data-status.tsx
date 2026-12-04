@@ -74,7 +74,7 @@ export function DataStatus({
       : [
           freshness ? `Price: ${strip(freshness.detail)}` : "Price: not retrieved",
           figuresDate
-            ? `company figures for the year to ${figuresDate}${fetchedOn ? `, read ${fetchedOn}` : ""}`
+            ? `${fundamentals?.basis ? `${fundamentals.basis} ` : ""}company figures for the year to ${figuresDate}${fetchedOn ? `, read ${fetchedOn}` : ""}`
             : "company figures: not retrieved",
           `sources: ${sources.length > 0 ? sources.join(" and ") : "none asked for"}`,
           `confidence: ${unknownSymbol ? "no lookup was made" : strip(getConfidenceMessage(quoteProvenance?.confidenceLevel ?? "unavailable")).toLowerCase()}`,

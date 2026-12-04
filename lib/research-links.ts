@@ -14,14 +14,23 @@ export interface ResearchLink {
   source: string;
 }
 
-export function buildResearchLinks(symbol: string, companyName: string | null): ResearchLink[] {
+/**
+ * `basis` points the Screener.in link at the view the figures were read from,
+ * so a reader who follows it sees the same numbers as the page.
+ */
+export function buildResearchLinks(
+  symbol: string,
+  companyName: string | null,
+  basis?: 'consolidated' | 'standalone'
+): ResearchLink[] {
   const ticker = symbol.replace(/\.NS$/i, '').toUpperCase();
   const name = companyName ?? ticker;
+  const screenerPage = `https://www.screener.in/company/${encodeURIComponent(ticker)}/`;
 
   return [
     {
-      label: `${name}: company page`,
-      href: `https://www.screener.in/company/${encodeURIComponent(ticker)}/`,
+      label: basis === 'consolidated' ? `${name}: company page (consolidated figures)` : `${name}: company page`,
+      href: basis === 'consolidated' ? `${screenerPage}consolidated/` : screenerPage,
       source: 'Screener.in',
     },
     {

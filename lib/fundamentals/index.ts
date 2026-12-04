@@ -18,6 +18,10 @@ import '@/lib/observability/definitions';
 // long enough to stay well inside the provider's tolerance of our request rate,
 // short enough that a figures revision is picked up within a month.
 const FUNDAMENTALS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+// Standalone figures kept only because a group's consolidated page could not
+// be read are held briefly, so the next visit after a few hours tries again
+// instead of showing the parent alone for a month.
+const CONSOLIDATED_RETRY_TTL_MS = 6 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 12_000;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 
@@ -292,12 +296,46 @@ export function extractPeriodEnd(html: string): string | null {
   return last ? last[1] : null;
 }
 
+/**
+ * True when a company page links to a consolidated view of itself.
+ *
+ * Screener.in serves the standalone figures (the listed parent alone) at
+ * /company/SLUG/ and, for a company with subsidiaries, labels each table
+ * "Standalone Figures … / View Consolidated", linking to /company/SLUG/consolidated/.
+ * A company without subsidiaries has nothing to link to. Matching on the link
+ * text as well as the address keeps unrelated links from counting.
+ */
+export function linksToConsolidated(html: string): boolean {
+  for (const anchor of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const href = anchor[1].match(/href\s*=\s*["']([^"']*)["']/i)?.[1] ?? '';
+    if (!/\/consolidated\/?(?:[#?]|$)/i.test(href)) continue;
+    if (textOf(anchor[2]).toLowerCase().includes('consolidated')) return true;
+  }
+  return false;
+}
+
+/**
+ * Which reading to keep: the consolidated one, unless it describes an older
+ * year than the standalone one. A group that stopped consolidating (it sold
+ * its subsidiaries, say) can leave a consolidated page frozen in the past.
+ */
+export function preferConsolidated(
+  standalone: StockFundamentals,
+  consolidated: StockFundamentals
+): boolean {
+  if (consolidated.periodEnd && standalone.periodEnd) {
+    return consolidated.periodEnd >= standalone.periodEnd;
+  }
+  return true;
+}
+
 function symbolToSlug(symbol: string): string {
   return symbol.replace(/\.NS$/i, '').toUpperCase();
 }
 
 function buildProvenance(params: {
   cacheHit: boolean;
+  basis?: StockFundamentals['basis'];
   lastUpdated: Date;
   warnings?: string[];
   /** True when the figures come from a stored reading rather than a live one. */
@@ -305,7 +343,9 @@ function buildProvenance(params: {
 }): Provenance {
   const confidenceLevel = params.cacheAge ? 'medium' : params.warnings?.length ? 'medium' : 'high';
   return {
-    source: 'Screener.in (public company page)',
+    source: params.basis
+      ? `Screener.in (public company page, ${params.basis} figures)`
+      : 'Screener.in (public company page)',
     cacheTTL: '30d',
     cacheHit: params.cacheHit,
     lastUpdated: params.lastUpdated.toISOString(),
@@ -377,8 +417,83 @@ export function parseFundamentalsHtml(html: string, symbol: string): StockFundam
   };
 }
 
+/** One company page, or a thrown error naming why it could not be read. */
+async function requestPage(url: string, slug: string): Promise<string> {
+  return withProviderSlot(async () => {
+    const response = await fetchText(url, { headers: { 'User-Agent': UA } }, REQUEST_TIMEOUT_MS);
+
+    if (response.status === 404) {
+      throw new Error(
+        `Screener.in has no page for ${slug}. Its ticker may differ from the NSE symbol.`
+      );
+    }
+    if (response.status === 429) {
+      throw new RateLimited(parseRetryAfter(response.headers['retry-after']));
+    }
+    if (!response.ok) {
+      throw new Error(`Screener.in returned HTTP ${response.status}`);
+    }
+
+    return response.text;
+  });
+}
+
+interface FundamentalsReading {
+  fundamentals: StockFundamentals;
+  warnings: string[];
+}
+
+/**
+ * Read a company's figures, preferring the consolidated view.
+ *
+ * For a group, the standalone page describes the listed parent alone. Reliance
+ * standalone shows a P/E near 40 and ROE under 8%, while the group it owns
+ * (Jio, Retail) trades at a P/E near 22, which moves the verdict from
+ * "Cautious" to "Mixed". So when the standalone page links to a consolidated
+ * view, that view is read too and used if it parses, validates and is not
+ * older. Any failure on the consolidated page keeps the standalone figures,
+ * with a warning, rather than failing the request.
+ */
+async function readFundamentals(slug: string): Promise<FundamentalsReading> {
+  const base = `https://www.screener.in/company/${encodeURIComponent(slug)}/`;
+  const html = await requestPage(base, slug);
+  const parsed = parseFundamentalsHtml(html, slug);
+
+  if (!parsed) {
+    throw new Error('Screener.in page did not contain recognisable company figures');
+  }
+  if (!isValidFundamentals(parsed)) {
+    throw new Error('Parsed fundamentals failed validation and were discarded');
+  }
+
+  const standalone: StockFundamentals = { ...parsed, basis: 'standalone' };
+  if (!linksToConsolidated(html)) {
+    return { fundamentals: standalone, warnings: [] };
+  }
+
+  const fallback = {
+    fundamentals: standalone,
+    warnings: [
+      'Consolidated figures could not be read, so these are standalone figures for the listed company alone, without its subsidiaries.',
+    ],
+  };
+
+  try {
+    const consolidatedHtml = await requestPage(`${base}consolidated/`, slug);
+    const consolidated = parseFundamentalsHtml(consolidatedHtml, slug);
+    if (!consolidated || !isValidFundamentals(consolidated)) return fallback;
+    if (!preferConsolidated(standalone, consolidated)) return fallback;
+    return { fundamentals: { ...consolidated, basis: 'consolidated' }, warnings: [] };
+  } catch (err) {
+    console.warn(logDetail('fundamentals', err));
+    return fallback;
+  }
+}
+
 export async function fetchFundamentals(symbol: string): Promise<FundamentalsResult> {
-  const cacheKey = `fundamentals_v2_${symbol.replace(/\.NS$/i, '').toUpperCase()}`;
+  // v3: records carry `basis`, and group companies switched to consolidated
+  // figures, so readings stored under v2 are not reused.
+  const cacheKey = `fundamentals_v3_${symbol.replace(/\.NS$/i, '').toUpperCase()}`;
   const cached = cache.getEntry<StockFundamentals>(cacheKey);
   increment('finalysis_cache_events_total', {
     cache: 'fundamentals',
@@ -389,6 +504,7 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
       fundamentals: cached.data,
       provenance: buildProvenance({
         cacheHit: true,
+        basis: cached.data.basis,
         lastUpdated: new Date(cached.data.fetchedAt),
         // A cache hit can be up to 30 days old, which is not the same as a
         // figure that was just read from the source.
@@ -399,51 +515,27 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
   }
 
   const slug = symbolToSlug(symbol);
-  const url = `https://www.screener.in/company/${encodeURIComponent(slug)}/`;
   const warnings: string[] = [];
 
   try {
-    const html = await cache.dedupe(cacheKey, async () => {
-      const res = await withProviderSlot(async () => {
-        const response = await fetchText(
-          url,
-          { headers: { 'User-Agent': UA } },
-          REQUEST_TIMEOUT_MS
-        );
-
-        if (response.status === 404) {
-          throw new Error(
-            `Screener.in has no page for ${slug}. Its ticker may differ from the NSE symbol.`
-          );
-        }
-        if (response.status === 429) {
-          throw new RateLimited(parseRetryAfter(response.headers['retry-after']));
-        }
-        if (!response.ok) {
-          throw new Error(`Screener.in returned HTTP ${response.status}`);
-        }
-
-        return response.text;
-      });
-
-      return res;
-    });
-
-    const fundamentals = parseFundamentalsHtml(html, slug);
-
-    if (!fundamentals) {
-      throw new Error('Screener.in page did not contain recognisable company figures');
-    }
-    if (!isValidFundamentals(fundamentals)) {
-      throw new Error('Parsed fundamentals failed validation and were discarded');
-    }
+    const reading = await cache.dedupe(cacheKey, () => readFundamentals(slug));
+    const { fundamentals } = reading;
 
     increment('finalysis_upstream_requests_total', { provider: 'fundamentals', result: 'success' });
-    cache.set(cacheKey, fundamentals, FUNDAMENTALS_TTL_MS);
+    cache.set(
+      cacheKey,
+      fundamentals,
+      reading.warnings.length > 0 ? CONSOLIDATED_RETRY_TTL_MS : FUNDAMENTALS_TTL_MS
+    );
 
     return {
       fundamentals,
-      provenance: buildProvenance({ cacheHit: false, lastUpdated: new Date() }),
+      provenance: buildProvenance({
+        cacheHit: false,
+        basis: fundamentals.basis,
+        lastUpdated: new Date(),
+        warnings: reading.warnings,
+      }),
     };
   } catch (err) {
     console.warn(logDetail('fundamentals', err));
@@ -463,6 +555,7 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
         fundamentals: stale.data,
         provenance: buildProvenance({
           cacheHit: true,
+          basis: stale.data.basis,
           lastUpdated: new Date(stale.data.fetchedAt),
           warnings,
         }),

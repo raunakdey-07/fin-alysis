@@ -55,7 +55,7 @@ happened.
 | Data | Source | Refresh |
 | --- | --- | --- |
 | Share price | Yahoo Finance chart API | 30 minutes, per instance |
-| Company figures | Screener.in public company page | 30 days, per instance |
+| Company figures | Screener.in public company page: consolidated view when the company has one, standalone otherwise | 30 days, per instance |
 | Headlines | Google News RSS | 1 hour, per instance |
 | End-of-day close | Redis snapshot, written by a scheduled job | rotating slice, weekdays |
 | Ticker list | `data/stocks.json`, checked in | manual |
@@ -276,6 +276,12 @@ Vercel would silently bump on a future major.
   date of that same column. Stock P/E is the provider's published TTM ratio.
   Figures reflect the values reported by the source at retrieval and are not
   adjusted for later restatements.
+- Company figures are consolidated (the listed company plus its subsidiaries)
+  whenever Screener.in offers a consolidated view, and standalone otherwise. The
+  data status note says which. For a group, standalone figures describe the
+  parent alone: Reliance's standalone P/E is close to double its consolidated
+  one. If a consolidated page exists but cannot be read, the standalone figures
+  are shown with a warning and the consolidated page is tried again within hours.
 - Screener.in does not publish a debt-to-equity figure on the pages Fin-alysis
   reads, so leverage is not shown and is not scored.
 - The cache is per instance, so upstream request volume scales with traffic.

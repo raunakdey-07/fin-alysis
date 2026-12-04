@@ -19,7 +19,7 @@ export function ResearchLinks({
   symbol: string;
   fundamentals: StockFundamentals | null;
 }) {
-  const links = buildResearchLinks(symbol, fundamentals?.companyName ?? null);
+  const links = buildResearchLinks(symbol, fundamentals?.companyName ?? null, fundamentals?.basis);
 
   return (
     <section aria-labelledby="research-heading" className="mb-12">

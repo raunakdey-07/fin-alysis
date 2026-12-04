@@ -249,3 +249,86 @@ export const SCREENER_WITH_PROSE = `
 `;
 
 export const SCREENER_NOT_A_COMPANY = `<html><body><h1>Page not found</h1></body></html>`;
+
+/**
+ * A group company, read on 4 Dec 2026: Reliance Industries. The standalone page
+ * (the listed parent alone) labels each table "Standalone Figures in Rs.
+ * Crores / View Consolidated" and links to the consolidated view. Values are
+ * the ones screener.in showed on each view; tables trimmed to EPS.
+ */
+function groupPage(view: 'standalone' | 'consolidated', ratios: Record<string, string>, eps: [string, string]) {
+  const other = view === 'standalone' ? 'consolidated/' : '';
+  const otherText = view === 'standalone' ? 'View Consolidated' : 'View Standalone';
+  const rows = Object.entries(ratios)
+    .map(
+      ([name, value]) => `
+    <li class="flex flex-space-between" data-source="default">
+      <span class="name">${name}</span>
+      <span class="nowrap value"><span class="number">${value}</span></span>
+    </li>`
+    )
+    .join('');
+  return `
+<html><body>
+  <ul id="top-ratios">${rows}
+  </ul>
+  <h1 class="h2 flex"><span class="min-width-0">Reliance Industries Ltd</span></h1>
+  <p class="sub">
+    <a href="/market/IN03/IN0301/" title="Sector">Oil, Gas &amp; Consumable Fuels</a>
+  </p>
+  <section id="profit-loss">
+    <div class="flex-row">
+      <p class="sub">${view === 'standalone' ? 'Standalone' : 'Consolidated'} Figures in Rs. Crores /
+        <a href="/company/RELIANCE/${other}#profit-loss" class="">${otherText}</a>
+      </p>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="text"></th>
+          <th class="" data-date-key="2025-03-31"> Mar 2025 </th>
+          <th class="" data-date-key="2026-03-31"> Mar 2026 </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="stripe">
+          <td class="text"> EPS in Rs </td>
+          <td class=""> ${eps[0]} </td>
+          <td class=""> ${eps[1]} </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</body></html>
+`;
+}
+
+export const SCREENER_GROUP_STANDALONE = groupPage(
+  'standalone',
+  {
+    'Market Cap': '18,07,541',
+    'Current Price': '1,336',
+    'Stock P/E': '39.8',
+    'Book Value': '434',
+    'Dividend Yield': '0.45',
+    ROCE: '7.78',
+    ROE: '7.77',
+    'Face Value': '10.0',
+  },
+  ['30.12', '33.57']
+);
+
+export const SCREENER_GROUP_CONSOLIDATED = groupPage(
+  'consolidated',
+  {
+    'Market Cap': '18,09,029',
+    'Current Price': '1,337',
+    'Stock P/E': '22.0',
+    'Book Value': '698',
+    'Dividend Yield': '0.45',
+    ROCE: '10.3',
+    ROE: '8.91',
+    'Face Value': '10.0',
+  },
+  ['51.47', '59.69']
+);

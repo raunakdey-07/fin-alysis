@@ -66,6 +66,11 @@ export interface StockFundamentals {
   roce: number | null;
   /** Reporting date of the latest annual figures, e.g. "2026-03-31". */
   periodEnd: string | null;
+  /**
+   * Whether the figures cover the whole group (parent plus subsidiaries) or the
+   * listed parent alone. Absent on records read before this was tracked.
+   */
+  basis?: 'consolidated' | 'standalone';
   /** When we read the page. */
   fetchedAt: string;
 }
