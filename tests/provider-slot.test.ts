@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { withProviderSlot } from '@/lib/fundamentals';
 
 describe('withProviderSlot', () => {
@@ -20,6 +20,22 @@ describe('withProviderSlot', () => {
     expect(peak).toBe(2);
     expect(completed).toBe(5);
   }, 15_000);
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('does not stall when the clock steps backwards', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2030-01-01T00:00:00Z'));
+    await withProviderSlot(async () => 'first');
+
+    // Ten days back: the last start now looks ten days in the future.
+    vi.setSystemTime(new Date('2029-12-22T00:00:00Z'));
+    const started = performance.now();
+    await expect(withProviderSlot(async () => 'second')).resolves.toBe('second');
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
 
   it('releases the slot when a task throws', async () => {
     await expect(withProviderSlot(async () => { throw new Error('boom'); })).rejects.toThrow('boom');
