@@ -453,6 +453,52 @@ function rawRangePosition(price: StockPrice | null): number | null {
  * with two narrow ones cannot produce the composite's own extremes, which left
  * the scale occupying 28 to 76 of its available 0 to 100.
  */
+const DAY_MS = 86_400_000;
+const IST_OFFSET_MS = 330 * 60_000;
+/** NSE's normal session opens at 09:15 IST. */
+const SESSION_OPEN_MS = (9 * 60 + 15) * 60_000;
+
+/**
+ * True when an NSE session opened after `sinceMs` and no later than `nowMs`.
+ *
+ * Sessions are weekdays from 09:15 IST. Exchange holidays are not known here,
+ * so a holiday counts as a session. That errs the cautious way: a fallback
+ * price's move is left out on a holiday rather than passed off as today's.
+ */
+export function sessionOpenedBetween(sinceMs: number, nowMs: number): boolean {
+  if (!Number.isFinite(sinceMs) || !Number.isFinite(nowMs) || nowMs <= sinceMs) return false;
+  // Any span longer than a weekend plus a day contains a weekday open.
+  if (nowMs - sinceMs > 4 * DAY_MS) return true;
+
+  const firstDay = Math.floor((sinceMs + IST_OFFSET_MS) / DAY_MS);
+  const lastDay = Math.floor((nowMs + IST_OFFSET_MS) / DAY_MS);
+  for (let day = firstDay; day <= lastDay; day += 1) {
+    // Day 0 (1 Jan 1970) was a Thursday; 0 = Sunday, 6 = Saturday.
+    const weekday = (day + 4) % 7;
+    if (weekday === 0 || weekday === 6) continue;
+    const open = day * DAY_MS - IST_OFFSET_MS + SESSION_OPEN_MS;
+    if (open > sinceMs && open <= nowMs) return true;
+  }
+  return false;
+}
+
+/**
+ * Whether a price's session move and recent move describe the latest session.
+ *
+ * A live quote is the provider's answer now, so its moves are current, even on
+ * a holiday when that answer is the last close. Every other price (a cached
+ * quote, the stale cache, the end-of-day snapshot) was obtained earlier. If a
+ * session has opened since we last asked the provider, the moves it carries
+ * belong to an earlier session and must not be read as today's (#22).
+ */
+export function movesAreCurrent(price: StockPrice | null, now: number = Date.now()): boolean {
+  if (!price || price.freshness.kind === 'live') return true;
+  const asked = Date.parse(price.fetchedAt);
+  const since = Number.isNaN(asked) ? Date.parse(price.quotedAt ?? '') : asked;
+  if (Number.isNaN(since)) return false;
+  return !sessionOpenedBetween(since, now);
+}
+
 function movePosition(changePercent: number | null, scale: number): number | null {
   if (changePercent === null || !Number.isFinite(changePercent)) return null;
   return Math.max(0, Math.min(100, 50 + changePercent * scale));
@@ -505,7 +551,8 @@ export function isToneReported(news: {
 export function calculateSignalsScore(
   price: StockPrice | null,
   tone: 'positive' | 'negative' | 'neutral' | 'unknown' | null,
-  toneReported: boolean
+  toneReported: boolean,
+  now: number = Date.now()
 ): {
   score: number | null;
   state: SignalsState | null;
@@ -517,11 +564,20 @@ export function calculateSignalsScore(
   const rangeScore =
     rawRange === null ? null : Math.max(0, Math.min(100, 50 + (rawRange - RANGE_PRACTICAL_MIDPOINT)));
   const rangeNote = rawRange === null ? '' : describeRange(rawRange);
+  // A fallback price from before the latest session still says where the price
+  // sits in its range, but its moves are an earlier session's, so both move
+  // inputs are left out rather than scored as today's.
+  const current = movesAreCurrent(price, now);
+  // One line for both inputs: the card states the reason once, with the date,
+  // under its rows, so the popover only points to it.
+  const earlierSession = "Today's move and recent movement are not used; the note in this card says why.";
   const inputs: {
     label: string;
     value: number | null;
     weight: number;
     note: (value: number) => string;
+    /** Said instead of "not available" when the input was dropped on purpose. */
+    missing?: string;
   }[] = [
     {
       label: '12-month range position',
@@ -535,8 +591,9 @@ export function calculateSignalsScore(
     },
     {
       label: 'Recent movement',
-      value: movePosition(price?.recentChangePercent ?? null, WEEKLY_SCALE),
+      value: current ? movePosition(price?.recentChangePercent ?? null, WEEKLY_SCALE) : null,
       weight: 1,
+      missing: current ? undefined : earlierSession,
       note: (value) =>
         value >= 50
           ? `Up over the last few sessions, at ${value.toFixed(0)} on the movement scale.`
@@ -544,8 +601,9 @@ export function calculateSignalsScore(
     },
     {
       label: "Today's move",
-      value: movePosition(price?.changePercent ?? null, DAILY_SCALE),
+      value: current ? movePosition(price?.changePercent ?? null, DAILY_SCALE) : null,
       weight: 1,
+      missing: current ? undefined : earlierSession,
       note: (value) =>
         value >= 50
           ? `The session is up, at ${value.toFixed(0)} on the day's scale.`
@@ -583,7 +641,8 @@ export function calculateSignalsScore(
 
   for (const input of inputs) {
     if (input.value === null) {
-      notes.push(`${input.label} was not available, so it contributed nothing.`);
+      const missing = input.missing ?? `${input.label} was not available, so it contributed nothing.`;
+      if (!notes.includes(missing)) notes.push(missing);
       continue;
     }
     available += 1;

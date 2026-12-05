@@ -1,9 +1,9 @@
 "use client";
 
 import type { StockMetrics } from "@/lib/metrics";
-import { calculateSignalsScore, isToneReported, readMarketSignals } from "@/lib/metrics";
+import { calculateSignalsScore, isToneReported, movesAreCurrent, readMarketSignals } from "@/lib/metrics";
 import type { StockFundamentals, StockPrice } from "@/types";
-import { formatMultiple, formatPercent, formatRupees, formatSignedPercent } from "@/lib/format";
+import { formatExchangeDate, formatMultiple, formatPercent, formatRupees, formatSignedPercent } from "@/lib/format";
 import { MetricExplanation, ScoreExplanation } from "@/components/ui/metric-explanation";
 import { styleFor } from "./score-style";
 import { decideFigureCards } from "./figure-card-state";
@@ -165,6 +165,17 @@ function RecentSignalsCard({
   const signals = readMarketSignals(price);
   const change = signals.dailyChangePercent;
   const direction = change === null ? null : change > 0 ? "up" : change < 0 ? "down" : "flat";
+  // A fallback price from before the latest session: its move is shown in the
+  // sentence below with its own date, never in the row as today's (#22).
+  const movesCurrent = movesAreCurrent(price);
+  // The header already says the price is not live and gives its date; this
+  // says only what that means for the reading.
+  const recordedOn = formatExchangeDate(price?.quotedAt ?? price?.fetchedAt);
+  const priceNote = movesCurrent
+    ? null
+    : `The moves${recordedOn ? ` from ${recordedOn}` : ""}${
+        change !== null ? ` (${formatSignedPercent(change)} that session)` : ""
+      } predate the latest session, so this reading leaves them out.`;
   const display = describeSignals({ news, loading, unknownSymbol, priceRetrieved: price !== null });
 
   const toneReported = isToneReported(news);
@@ -211,34 +222,46 @@ function RecentSignalsCard({
             missing={[]}
             emptyReason={display.notScoredReason}
             note={`Built from ${reading.available} of 4 inputs.`}
-            lines={[
-              ...reading.notes,
-              "This reads where the price sits and what the headlines say. It is not a measure of company quality, and a high number is not a good investment.",
-            ]}
+            // The explanation above these lines already says this is not a
+            // quality measure; repeating it here said it twice in one popover.
+            lines={reading.notes}
           />
 
           <dl className="mt-5 space-y-2.5 border-t border-stone-100 pt-4">
             <MetricRow
               label="Session"
               explain="freshness"
-              value={unknownSymbol ? "Not requested" : change === null ? "Not reported" : formatSignedPercent(change)}
-              status={unknownSymbol || change === null}
+              value={
+                unknownSymbol
+                  ? "Not requested"
+                  : !movesCurrent
+                    ? "Not current"
+                    : change === null
+                      ? "Not reported"
+                      : formatSignedPercent(change)
+              }
+              status={unknownSymbol || !movesCurrent || change === null}
               tone={direction ?? "flat"}
             />
+            {/*
+              No "?" on the two news rows: it opened the same Recent signals
+              explanation as the "?" beside the score, three times in one card.
+            */}
             <MetricRow
               label="News tone"
-              explain="recentSignals"
               value={display.tone.text}
               status={display.tone.status}
             />
             <MetricRow
               label="Articles found"
-              explain="recentSignals"
               value={display.articles.text}
               status={display.articles.status}
             />
           </dl>
 
+          {priceNote ? (
+            <p className="mt-3 text-xs leading-relaxed text-stone-600">{priceNote}</p>
+          ) : null}
           {display.newsNote ? (
             <p className="mt-3 text-xs leading-relaxed text-stone-600">{display.newsNote}</p>
           ) : null}
