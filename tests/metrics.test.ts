@@ -179,9 +179,9 @@ describe('score construction', () => {
     expect(valuation.missing).toEqual(['P/B']);
   });
 
-  it('does not treat an invalid P/B as a cheap signal', () => {
-    // Unreachable from the parser, which suppresses P/B for negative net worth,
-    // but a negative ratio must never score as a discount if one ever arrives.
+  it('reads a negative P/B as negative net worth, never as a discount', () => {
+    // Unreachable from the parser, which leaves P/B blank on negative net worth,
+    // but a negative ratio must never score as cheap if one ever arrives (#28).
     const withNegative = calculateValuationScore(
       fundamentals({ pbRatio: -1 }),
       inferSectorProfile('Information Technology').profile
@@ -191,21 +191,31 @@ describe('score construction', () => {
       inferSectorProfile('Information Technology').profile
     );
 
-    // Same P/E input, so the only difference is whether P/B contributed a
-    // "cheap" bonus.
-    expect(withNegative.score).toBe(without.score);
-    expect(withNegative.highlights.join(' ')).toMatch(/not meaningful/i);
+    expect(withNegative.score!).toBeLessThan(without.score!);
+    expect(withNegative.highlights.join(' ')).toMatch(/net worth is negative/i);
   });
 
   it('keeps a loss-making company out of the cheap end of the valuation score', () => {
-    // A loss-maker publishes no P/E, so the score rests on P/B alone and says so.
+    // A loss-maker publishes no P/E. Its losses are read as a finding, so a
+    // low P/B can no longer carry the score alone (#28).
     const loss = calculateValuationScore(
-      fundamentals({ peRatio: null, pbRatio: 0.5 }),
+      fundamentals({ peRatio: null, eps: -4, pbRatio: 0.5 }),
       inferSectorProfile('Information Technology').profile
     );
-    expect(loss.available).toBe(1);
-    expect(loss.missing).toEqual(['P/E']);
+    expect(loss.available).toBe(2);
+    expect(loss.missing).toEqual([]);
+    expect(loss.highlights.join(' ')).toMatch(/Loss-making/);
     expect(loss.highlights.join(' ')).not.toMatch(/value-friendly/);
+    expect(loss.verdict).not.toBe('favourable');
+  });
+
+  it('still lists P/E as not published when the company was not loss-making', () => {
+    const blank = calculateValuationScore(
+      fundamentals({ peRatio: null, eps: 4, pbRatio: 0.5 }),
+      inferSectorProfile('Information Technology').profile
+    );
+    expect(blank.available).toBe(1);
+    expect(blank.missing).toEqual(['P/E']);
   });
 });
 

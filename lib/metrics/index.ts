@@ -201,6 +201,34 @@ interface InputSpec {
   label: string;
   value: number | null;
   read: (value: number) => Reading;
+  /**
+   * A reading for when the value is blank for a known reason. Screener leaves
+   * P/E blank for a loss-maker and P/B and ROE blank on negative net worth.
+   * Those blanks are information, not missing data, so they are read here
+   * instead of being listed as "not published" (#28).
+   */
+  whenBlank?: () => Reading | null;
+}
+
+/**
+ * Penalties for the blanks that are themselves a finding. Each matches the
+ * worst band of its own figure: having no earnings is no cheaper than the
+ * dearest P/E band, and having no equity is no better than the weakest ROE.
+ */
+const LOSS_MAKING_PE_DELTA = -18;
+const NEGATIVE_EQUITY_PB_DELTA = -15;
+const NEGATIVE_EQUITY_ROE_DELTA = -18;
+
+/** The latest full year lost money. */
+export function isLossMaking(fundamentals: Pick<StockFundamentals, 'eps'>): boolean {
+  return fundamentals.eps !== null && Number.isFinite(fundamentals.eps) && fundamentals.eps < 0;
+}
+
+/** Liabilities exceed assets: book value per share is below zero. */
+export function hasNegativeEquity(fundamentals: Pick<StockFundamentals, 'bookValue'>): boolean {
+  return (
+    fundamentals.bookValue !== null && Number.isFinite(fundamentals.bookValue) && fundamentals.bookValue < 0
+  );
 }
 
 const BASE_SCORE = 50;
@@ -229,12 +257,13 @@ function combine(specs: InputSpec[]): MetricScore {
   let available = 0;
 
   for (const spec of specs) {
-    if (spec.value === null || !Number.isFinite(spec.value)) {
+    const hasValue = spec.value !== null && Number.isFinite(spec.value);
+    const reading = hasValue ? spec.read(spec.value as number) : (spec.whenBlank?.() ?? null);
+    if (reading === null) {
       missing.push(spec.label);
       continue;
     }
     available += 1;
-    const reading = spec.read(spec.value);
     total += reading.delta;
     highlights.push(reading.note);
   }
@@ -274,14 +303,28 @@ export function calculateValuationScore(
   fundamentals: StockFundamentals,
   profile: SectorProfile
 ): MetricScore {
+  const lossMaking: Reading = {
+    delta: LOSS_MAKING_PE_DELTA,
+    note:
+      fundamentals.eps !== null && fundamentals.eps < 0
+        ? `Loss-making: the latest full year's EPS was ${fundamentals.eps.toFixed(2)}, so there are no earnings to support the price`
+        : 'Loss-making: there are no earnings to support the price',
+  };
+  const negativeEquity: Reading = {
+    delta: NEGATIVE_EQUITY_PB_DELTA,
+    note:
+      fundamentals.bookValue !== null && fundamentals.bookValue < 0
+        ? `Net worth is negative (book value ${fundamentals.bookValue.toFixed(2)} a share), so the price is not backed by equity`
+        : 'Net worth is negative, so the price is not backed by equity',
+  };
+
   return combine([
     {
       label: 'P/E',
       value: fundamentals.peRatio,
+      whenBlank: () => (isLossMaking(fundamentals) ? lossMaking : null),
       read: (value) => {
-        if (value <= 0) {
-          return { delta: 0, note: 'P/E is not meaningful for a loss-making company' };
-        }
+        if (value <= 0) return lossMaking;
         if (value < profile.peLow) {
           return { delta: 15, note: `P/E is ${value.toFixed(2)}, below the ${profile.label} band of ${profile.peLow}, which is usually value-friendly` };
         }
@@ -297,10 +340,9 @@ export function calculateValuationScore(
     {
       label: 'P/B',
       value: fundamentals.pbRatio,
+      whenBlank: () => (hasNegativeEquity(fundamentals) ? negativeEquity : null),
       read: (value) => {
-        if (value <= 0) {
-          return { delta: 0, note: 'P/B is not meaningful on negative net worth' };
-        }
+        if (value <= 0) return negativeEquity;
         if (value < profile.pbLow) {
           return { delta: 10, note: `P/B is ${value.toFixed(2)}, below the ${profile.label} band of ${profile.pbLow}` };
         }
@@ -320,10 +362,20 @@ export function calculateBusinessQualityScore(
   fundamentals: StockFundamentals,
   profile: SectorProfile
 ): MetricScore {
+  const negativeEquity = hasNegativeEquity(fundamentals);
   const specs: InputSpec[] = [
     {
       label: 'ROE',
-      value: fundamentals.roe,
+      // On negative equity a loss over a negative denominator comes out as a
+      // positive ROE. Never score that: read the negative equity instead.
+      value: negativeEquity ? null : fundamentals.roe,
+      whenBlank: () =>
+        negativeEquity
+          ? {
+              delta: NEGATIVE_EQUITY_ROE_DELTA,
+              note: 'Net worth is negative, so there is no equity to earn a return on, which is weaker than any ROE band',
+            }
+          : null,
       read: (value) => {
         if (value >= profile.roeStrong) {
           return { delta: 18, note: `ROE is ${value.toFixed(1)}%, strong against the ${profile.label} band` };
