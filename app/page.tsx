@@ -156,15 +156,15 @@ function buildVerdictDetail(
     strengths.push("The price is at or near its 52-week high.");
   }
 
-  if (fundamentals.peRatio === null) {
-    nextChecks.push(
-      "No P/E is shown. For a company not in profit, work from cash, debt and book value instead."
-    );
+  // The loss and the negative net worth are already concerns above, so the
+  // checks here say what to do about them rather than restating them.
+  if (fundamentals.eps !== null && fundamentals.eps < 0) {
+    nextChecks.push("Work from cash, debt and book value rather than earnings.");
+  } else if (fundamentals.peRatio === null) {
+    nextChecks.push("No P/E was published although the latest full year was not loss-making. Confirm earnings in the annual report.");
   }
-  if (fundamentals.roe === null) {
-    nextChecks.push(
-      "No return on equity is shown. That usually means negative or very small net worth, or that it was not reported."
-    );
+  if (fundamentals.roe === null && !(fundamentals.bookValue !== null && fundamentals.bookValue < 0)) {
+    nextChecks.push("No return on equity was published. Confirm it in the annual report.");
   }
   if (fundamentals.bookValue !== null && fundamentals.bookValue < 0) {
     nextChecks.push("Check the balance sheet and the debt schedule before reading anything into the price.");

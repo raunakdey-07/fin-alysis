@@ -1,7 +1,14 @@
 "use client";
 
 import type { StockMetrics } from "@/lib/metrics";
-import { calculateSignalsScore, isToneReported, movesAreCurrent, readMarketSignals } from "@/lib/metrics";
+import {
+  calculateSignalsScore,
+  hasNegativeEquity,
+  isLossMaking,
+  isToneReported,
+  movesAreCurrent,
+  readMarketSignals,
+} from "@/lib/metrics";
 import type { StockFundamentals, StockPrice } from "@/types";
 import { formatExchangeDate, formatMultiple, formatPercent, formatRupees, formatSignedPercent } from "@/lib/format";
 import { MetricExplanation, ScoreExplanation } from "@/components/ui/metric-explanation";
@@ -329,7 +336,7 @@ export function AnalysisCards({
                 explain="businessQuality"
                 style={qualityStyle}
                 missing={decision.businessQuality.missing}
-                note={`Built from ${decision.businessQuality.available} of ${decision.businessQuality.considered} published figure${decision.businessQuality.considered === 1 ? "" : "s"}.`}
+                note={`Built from ${decision.businessQuality.available} of ${decision.businessQuality.considered} figure${decision.businessQuality.considered === 1 ? "" : "s"}.`}
                 lines={[
                   ...decision.businessQuality.highlights,
                   ...(decision.businessQuality.missing.length > 0
@@ -340,7 +347,13 @@ export function AnalysisCards({
                 ]}
               />
               <dl className="mt-5 space-y-2.5 border-t border-stone-100 pt-4">
-                <MetricRow label="ROE" explain="roe" value={formatPercent(fundamentals?.roe)} />
+                {/* Blank for a reason the score reads (#28): say the reason, not "—". */}
+                <MetricRow
+                  label="ROE"
+                  explain="roe"
+                  value={fundamentals && hasNegativeEquity(fundamentals) ? "Negative equity" : formatPercent(fundamentals?.roe)}
+                  status={fundamentals ? hasNegativeEquity(fundamentals) : false}
+                />
                 <MetricRow label="ROCE" explain="roce" value={formatPercent(fundamentals?.roce)} />
                 <MetricRow
                   label="Dividend"
@@ -367,13 +380,12 @@ export function AnalysisCards({
                 explain="valuation"
                 style={valuationStyle}
                 missing={decision.valuation.missing}
-                note={`Built from ${decision.valuation.available} of ${decision.valuation.considered} published figure${decision.valuation.considered === 1 ? "" : "s"}.`}
+                note={`Built from ${decision.valuation.available} of ${decision.valuation.considered} figure${decision.valuation.considered === 1 ? "" : "s"}.`}
                 lines={[
                   ...decision.valuation.highlights,
                   ...(decision.valuation.missing.length > 0
                     ? [
                         `Not published: ${decision.valuation.missing.join(", ")}. These contributed nothing to the score.`,
-                        "A P/E is left blank for a company that is not profitable, and a P/B when net worth is negative, because neither ratio says anything useful in those cases.",
                       ]
                     : []),
                 ]}
@@ -382,12 +394,22 @@ export function AnalysisCards({
                 <MetricRow
                   label="P/E"
                   explain="peRatio"
-                  value={formatMultiple(fundamentals?.peRatio)}
+                  value={
+                    fundamentals?.peRatio == null && fundamentals && isLossMaking(fundamentals)
+                      ? "Loss-making"
+                      : formatMultiple(fundamentals?.peRatio)
+                  }
+                  status={fundamentals?.peRatio == null && fundamentals ? isLossMaking(fundamentals) : false}
                 />
                 <MetricRow
                   label="P/B"
                   explain="pbRatio"
-                  value={formatMultiple(fundamentals?.pbRatio)}
+                  value={
+                    fundamentals?.pbRatio == null && fundamentals && hasNegativeEquity(fundamentals)
+                      ? "Negative equity"
+                      : formatMultiple(fundamentals?.pbRatio)
+                  }
+                  status={fundamentals?.pbRatio == null && fundamentals ? hasNegativeEquity(fundamentals) : false}
                 />
                 <MetricRow
                   label="Book value"
