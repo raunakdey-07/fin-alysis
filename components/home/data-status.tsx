@@ -5,6 +5,7 @@ import type { Provenance, StockFundamentals, StockPrice } from "@/types";
 import { describePriceFreshness, formatExchangeDate } from "@/lib/format";
 import { getConfidenceMessage } from "@/lib/education";
 import { MetricExplanation } from "@/components/ui/metric-explanation";
+import { describeDataSources } from "./data-status-lines";
 
 const FRESHNESS_TONE_CLASS: Record<FreshnessTone, string> = {
   live: "text-stone-500",
@@ -62,24 +63,18 @@ export function DataStatus({
     )
   );
 
-  // One line per fact, joined into a single sentence rather than a label and a
-  // value as separate bullets. The old shape produced ten short bullets where
-  // one paragraph was meant, and repeated the price timestamp the page already
-  // shows directly above the trigger.
-  const strip = (text: string) => text.replace(/\.\s*$/, '');
-
   const detailLines = [
-    unknownSymbol
-      ? "No lookup was made. Fin-alysis only covers the NSE tickers in its own list."
-      : [
-          freshness ? `Price: ${strip(freshness.detail)}` : "Price: not retrieved",
-          figuresDate
-            ? `${fundamentals?.basis ? `${fundamentals.basis} ` : ""}company figures for the year to ${figuresDate}${fetchedOn ? `, read ${fetchedOn}` : ""}`
-            : "company figures: not retrieved",
-          `sources: ${sources.length > 0 ? sources.join(" and ") : "none asked for"}`,
-          `confidence: ${unknownSymbol ? "no lookup was made" : strip(getConfidenceMessage(quoteProvenance?.confidenceLevel ?? "unavailable")).toLowerCase()}`,
-          `held for price ${quoteProvenance?.cacheTTL ?? "—"}, company figures ${fundamentalsProvenance?.cacheTTL ?? "—"}`,
-        ].join(". ") + ".",
+    describeDataSources({
+      unknownSymbol,
+      priceDetail: freshness?.detail ?? null,
+      basis: fundamentals?.basis,
+      figuresDate,
+      fetchedOn,
+      sources,
+      confidence: getConfidenceMessage(quoteProvenance?.confidenceLevel ?? "unavailable"),
+      priceHeldFor: quoteProvenance?.cacheTTL,
+      figuresHeldFor: fundamentalsProvenance?.cacheTTL,
+    }),
   ];
 
   return (

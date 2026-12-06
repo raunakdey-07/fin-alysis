@@ -60,7 +60,8 @@ describe('inferSectorProfile', () => {
   });
 
   it('treats capital markets as financial rather than industrial', () => {
-    expect(inferSectorProfile('Capital Markets').profile.key).toBe('banking');
+    // Its own bands since #26: exchanges and AMCs on bank bands all read as expensive.
+    expect(inferSectorProfile('Capital Markets').profile.key).toBe('capitalMarkets');
   });
 
   it('falls back to general bands and says so when the sector is unknown', () => {

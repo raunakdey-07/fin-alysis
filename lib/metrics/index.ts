@@ -21,6 +21,12 @@ export type SectorProfileKey =
   | 'capital'
   | 'energy'
   | 'metals'
+  | 'capitalMarkets'
+  | 'telecom'
+  | 'media'
+  | 'chemicals'
+  | 'realty'
+  | 'textiles'
   | 'general';
 
 export interface SectorProfile {
@@ -94,6 +100,68 @@ const SECTOR_PROFILES: Record<SectorProfileKey, SectorProfile> = {
     roeStrong: 15, roeHealthy: 10, roeWeak: 6,
     roceStrong: 14, roceWeak: 8,
   },
+  /*
+   * The six profiles below were added for #26. Their P/E and P/B bands sit
+   * around the sector's own NSE index (31 Oct 2026 index dashboard) with the
+   * same spacing the general bands have around the Nifty 500 (P/E 21.0, P/B
+   * 3.07): low 0.7x, fair 1.65x, high 2.6x the index P/E, and 0.65x, 1.95x and
+   * 3.25x its P/B. Their return bands are the general ones: what equity costs
+   * does not depend on the sector, so a 10% ROE is no better in textiles than
+   * anywhere else. Capital markets is the exception, being capital-light.
+   */
+  capitalMarkets: {
+    // Exchanges, depositories, AMCs, brokers and rating agencies. They earn
+    // fees on little capital, so on bank bands (P/B fair 3) every one of them
+    // read as expensive. Nifty Capital Markets: P/E 42.0, P/B 10.9.
+    key: 'capitalMarkets', label: 'Capital Markets',
+    peLow: 30, peFair: 70, peHigh: 110,
+    pbLow: 7, pbFair: 21, pbHigh: 35,
+    roeStrong: 30, roeHealthy: 20, roeWeak: 14,
+    roceStrong: 26, roceWeak: 18,
+  },
+  telecom: {
+    // Nifty Telecommunications: P/B 7.85. Its P/E (14.0) is flattered by
+    // one-off gains, so the P/E bands use the telecom industry's P/E of about
+    // 32 instead; Bharti Airtel alone trades near 40.
+    key: 'telecom', label: 'Telecom',
+    peLow: 22, peFair: 53, peHigh: 83,
+    pbLow: 5, pbFair: 15, pbHigh: 25,
+    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
+    roceStrong: 15, roceWeak: 10,
+  },
+  media: {
+    // Nifty Media: P/E 37.6, P/B 1.77.
+    key: 'media', label: 'Media & Entertainment',
+    peLow: 26, peFair: 62, peHigh: 98,
+    pbLow: 1.2, pbFair: 3.5, pbHigh: 5.8,
+    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
+    roceStrong: 15, roceWeak: 10,
+  },
+  chemicals: {
+    // Nifty Chemicals: P/E 39.4, P/B 3.51.
+    key: 'chemicals', label: 'Chemicals',
+    peLow: 28, peFair: 65, peHigh: 102,
+    pbLow: 2.3, pbFair: 6.8, pbHigh: 11.4,
+    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
+    roceStrong: 15, roceWeak: 10,
+  },
+  realty: {
+    // Nifty Realty: P/E 34.4, P/B 3.55.
+    key: 'realty', label: 'Real Estate',
+    peLow: 24, peFair: 57, peHigh: 89,
+    pbLow: 2.3, pbFair: 6.9, pbHigh: 11.5,
+    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
+    roceStrong: 15, roceWeak: 10,
+  },
+  textiles: {
+    // NSE has no textiles index. The listed textile industry's P/E is about
+    // 32; without a published P/B, the general P/B bands are kept.
+    key: 'textiles', label: 'Textiles & Apparel',
+    peLow: 22, peFair: 53, peHigh: 83,
+    pbLow: 2, pbFair: 6, pbHigh: 10,
+    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
+    roceStrong: 15, roceWeak: 10,
+  },
   general: {
     // No "the": the label is used inside "below the X band" and "the X bands",
     // and "the the general market bands" reached the page.
@@ -114,7 +182,7 @@ type KeywordRule = SectorProfileKey;
  */
 const SECTOR_KEYWORDS: Record<KeywordRule, string[]> = {
   banking: ['bank', 'banking', 'financial', 'finance', 'insurance', 'nbfc', 'stockbroking', 'broking'],
-  technology: ['technology', 'software', 'internet', 'computer', 'telecom', 'it'],
+  technology: ['technology', 'software', 'internet', 'computer', 'it'],
   consumer: ['consumer', 'fmcg', 'retail', 'food', 'hotel', 'beverage', 'tobacco', 'personal care'],
   pharma: ['pharma', 'healthcare', 'hospital', 'biotech', 'therapeutic', 'laborator'],
   capital: [
@@ -122,7 +190,14 @@ const SECTOR_KEYWORDS: Record<KeywordRule, string[]> = {
     'infrastructure', 'machinery', 'defence', 'auto', 'transport', 'cement', 'electrical',
   ],
   energy: ['energy', 'power', 'oil', 'gas', 'fuel', 'utility', 'utilities', 'refinery', 'electricity'],
-  metals: ['metal', 'steel', 'mining', 'cement', 'aluminium', 'zinc', 'copper', 'alloy'],
+  // Cement is a building material, scored with capital goods above.
+  metals: ['metal', 'steel', 'mining', 'aluminium', 'zinc', 'copper', 'alloy'],
+  capitalMarkets: [],
+  telecom: ['telecom'],
+  media: ['media', 'entertainment', 'broadcast', 'publication', 'publishing', 'film'],
+  chemicals: ['chemical', 'fertiliser', 'fertilizer', 'pesticide', 'paint'],
+  realty: ['realty', 'real estate', 'residential'],
+  textiles: ['textile', 'apparel', 'garment', 'yarn'],
   general: [],
 };
 
@@ -144,30 +219,81 @@ function keywordMatches(tokens: string[], joined: string, keyword: string): bool
 }
 
 /**
- * Choose valuation bands from the company's sector.
+ * Industries whose bands differ from the rest of their sector.
  *
- * The sector is the broad classification the provider publishes
- * ("Energy", "Financial Services"), not the narrow industry. When it is
- * missing we fall back to general-market bands and say so, because silently
- * scoring a bank on software multiples is the error this avoids.
+ * The bundled stock list files companies into about a dozen sectors, and a
+ * sector is too coarse in a few places: "Telecom & Media" holds Bharti Airtel
+ * and Zee, and "Banking & Financial Services" holds banks and stock exchanges.
+ * The industry (NSE's basic industry, as Screener.in and the list both name it)
+ * settles those. Checked in order, before the sector.
  */
-export function inferSectorProfile(sector: string | null | undefined): {
+const INDUSTRY_RULES: [SectorProfileKey, RegExp][] = [
+  [
+    'capitalMarkets',
+    /\b(?:exchange and data platform|depositories|asset management|stockbroking|capital market|ratings|financial products distributor)\b/,
+  ],
+  ['telecom', /\btelecom/],
+  ['media', /\b(?:media|entertainment|broadcasting|film production|publication|e-learning)\b/],
+  ['realty', /\b(?:residential|real estate)\b/],
+];
+
+/** The stock list's sectors, by name. Agriculture and Other keep the general bands. */
+const LISTED_SECTORS: Record<string, SectorProfileKey> = {
+  'banking & financial services': 'banking',
+  'information technology': 'technology',
+  'fmcg & consumer': 'consumer',
+  'pharma & healthcare': 'pharma',
+  'infrastructure & industrials': 'capital',
+  'auto & mobility': 'capital',
+  'energy & utilities': 'energy',
+  'metals & mining': 'metals',
+  'chemicals': 'chemicals',
+  'real estate': 'realty',
+  'telecom & media': 'telecom',
+  'textiles & apparel': 'textiles',
+};
+
+/**
+ * Choose valuation bands from the company's industry and sector.
+ *
+ * The sector is the broad classification ("Energy & Utilities", or a provider's
+ * "Financial Services"); the industry is the narrow one ("Exchange and Data
+ * Platform"). When neither is recognised we fall back to general-market bands
+ * and say so, because silently scoring a bank on software multiples is the
+ * error this avoids.
+ */
+export function inferSectorProfile(
+  sector: string | null | undefined,
+  industry?: string | null
+): {
   profile: SectorProfile;
   recognised: boolean;
 } {
+  const recognise = (key: SectorProfileKey) => ({ profile: SECTOR_PROFILES[key], recognised: true });
+
+  const industryText = (industry ?? '').toLowerCase();
+  if (industryText) {
+    for (const [key, pattern] of INDUSTRY_RULES) {
+      if (pattern.test(industryText)) return recognise(key);
+    }
+  }
+
+  const listed = LISTED_SECTORS[(sector ?? '').trim().toLowerCase()];
+  if (listed) return recognise(listed);
+
   const tokens = tokenize(sector ?? '');
   const joined = tokens.join(' ');
 
   if (tokens.length > 0) {
     // A capital-markets business is a financial one, so it is checked first.
     if (tokens.includes('capital') && tokens.includes('markets')) {
-      return { profile: SECTOR_PROFILES.banking, recognised: true };
+      return recognise('capitalMarkets');
     }
 
     for (const [rule, keywords] of Object.entries(SECTOR_KEYWORDS)) {
       if (keywords.length === 0) continue;
       if (keywords.some((keyword) => keywordMatches(tokens, joined, keyword))) {
-        return { profile: SECTOR_PROFILES[rule as SectorProfileKey], recognised: true };
+        return recognise(rule as SectorProfileKey);
       }
     }
   }
@@ -769,7 +895,7 @@ function combineOverall(valuation: MetricScore, quality: MetricScore): {
 }
 
 export function calculateMetrics(fundamentals: StockFundamentals): StockMetrics {
-  const { profile } = inferSectorProfile(fundamentals.sector);
+  const { profile } = inferSectorProfile(fundamentals.sector, fundamentals.industry);
 
   const valuation = calculateValuationScore(fundamentals, profile);
   const businessQuality = calculateBusinessQualityScore(fundamentals, profile);
