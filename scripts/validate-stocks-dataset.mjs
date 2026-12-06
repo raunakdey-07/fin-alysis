@@ -19,6 +19,9 @@ const allowedSectors = new Set([
   'Telecom & Media',
   'Textiles & Apparel',
   'Agriculture',
+  // A company whose sector the sync could not infer. Kept, and listed in the
+  // sync's summary for an override, rather than failing every future sync.
+  'Other',
 ]);
 
 if (!Array.isArray(data)) {

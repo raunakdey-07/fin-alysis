@@ -167,8 +167,15 @@ rather than trusted.
 
 ## Maintenance
 
+The stock list (`data/stocks.json`) is refreshed from NSE's equity list every
+Monday by `.github/workflows/stocks-sync.yml`. It opens a PR listing what was
+added, removed, or could not be given a sector. New listings get their NSE
+industry from Screener.in and the sector the list already uses for that
+industry. To run it by hand:
+
 ```bash
-pnpm run stocks:sync
+pnpm run stocks:sync --dry-run   # show what would change
+pnpm run stocks:sync             # update data/stocks.json
 pnpm run stocks:validate
 ```
 

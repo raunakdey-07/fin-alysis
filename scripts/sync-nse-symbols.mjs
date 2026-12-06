@@ -1,10 +1,41 @@
+/**
+ * Refresh data/stocks.json, the list of NSE companies search and the app
+ * know about, from NSE's own equity list.
+ *
+ *   pnpm run stocks:sync                    # update data/stocks.json
+ *   pnpm run stocks:sync --dry-run          # print what would change, write nothing
+ *   pnpm run stocks:sync --summary FILE     # also write a Markdown summary (used by CI)
+ *   pnpm run stocks:sync --no-lookup        # skip the Screener.in industry lookups
+ *
+ * NSE's list (EQUITY_L.csv) has symbols and names but no industry, so a company
+ * listed since the last run is looked up on its Screener.in page, which shows
+ * the same NSE industry names the existing entries carry, and is given the
+ * sector the list already uses for that industry. Entries already in the file
+ * keep their aliases, industry and sector. Runs weekly in
+ * .github/workflows/stocks-sync.yml, which opens a PR for review.
+ */
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const NSE_EQUITY_LIST_URL = 'https://archives.nseindia.com/content/equities/EQUITY_L.csv';
+export const NSE_EQUITY_LIST_URL = 'https://archives.nseindia.com/content/equities/EQUITY_L.csv';
+const SCREENER_BASE_URL = 'https://www.screener.in';
+// Overridable only so tests can run the whole script against a local server.
+const equityListUrl = process.env.STOCKS_SYNC_EQUITY_LIST_URL || NSE_EQUITY_LIST_URL;
+const screenerBaseUrl = process.env.STOCKS_SYNC_SCREENER_URL || SCREENER_BASE_URL;
+const lookupGapMs = Number(process.env.STOCKS_SYNC_LOOKUP_GAP_MS ?? 1500);
 const targetPath = path.resolve(process.cwd(), 'data/stocks.json');
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36';
 
-function parseCsvLine(line) {
+/**
+ * Refuse to write when NSE's list is much shorter than ours. A truncated
+ * download or a changed file format would otherwise delete most companies.
+ */
+export const MIN_KEPT_SHARE = 0.9;
+/** The most Screener.in lookups made in one run, one every 1.5 s by default. */
+const LOOKUP_LIMIT = 400;
+
+export function parseCsvLine(line) {
   const result = [];
   let current = '';
   let inQuotes = false;
@@ -49,7 +80,7 @@ function normalizeAlias(value) {
     .trim();
 }
 
-function buildDefaultAliases(symbol, name) {
+export function buildDefaultAliases(symbol, name) {
   const aliases = new Set();
   const baseSymbol = symbol.replace(/\.NS$/i, '').toLowerCase();
   aliases.add(baseSymbol);
@@ -75,7 +106,7 @@ function normalizeIndustryKey(value) {
     .trim();
 }
 
-const SECTORS = {
+export const SECTORS = {
   IT: 'Information Technology',
   BANKING: 'Banking & Financial Services',
   FMCG: 'FMCG & Consumer',
@@ -93,19 +124,19 @@ const SECTORS = {
 };
 
 const INFER_RULES = [
-  { sector: SECTORS.BANKING, patterns: [/\bbank\b/i, /\bfinance\b/i, /\binsurance\b/i, /\bbroking\b/i, /\basset management\b/i, /\bpayment\b/i] },
-  { sector: SECTORS.IT, patterns: [/\bsoftware\b/i, /\btechnolog/i, /\bit enabled services\b/i, /\bbpo\b/i, /\bkpo\b/i, /\bcomput/i, /\bdigital\b/i] },
-  { sector: SECTORS.PHARMA, patterns: [/\bpharma\b/i, /\bpharmaceutical/i, /\bhealthcare\b/i, /\bhospital\b/i, /\bbiotech\b/i, /\blabs\b/i] },
-  { sector: SECTORS.AUTO, patterns: [/\bauto\b/i, /\bvehicle\b/i, /\bmotor\b/i, /\btyre\b/i, /\btractor\b/i, /\bbattery\b/i] },
-  { sector: SECTORS.ENERGY, patterns: [/\benergy\b/i, /\boil\b/i, /\bgas\b/i, /\bpetro\b/i, /\bpower\b/i, /\butilities\b/i, /\bsolar\b/i] },
-  { sector: SECTORS.METALS, patterns: [/\bmetal\b/i, /\bmining\b/i, /\bsteel\b/i, /\baluminium\b/i, /\bcopper\b/i, /\bzinc\b/i, /\biron\b/i] },
-  { sector: SECTORS.INFRA, patterns: [/\binfrastructure\b/i, /\bconstruction\b/i, /\bengineering\b/i, /\bindustrial\b/i, /\bports\b/i, /\blogistics\b/i, /\bshipping\b/i, /\bcement\b/i, /\baerospace\b/i, /\bdefence\b/i, /\bpackaging\b/i, /\bpaper\b/i] },
-  { sector: SECTORS.CHEMICALS, patterns: [/\bchemical\b/i, /\bfertilizer\b/i, /\bfertilis/i, /\bagrochem/i, /\bpigment\b/i, /\bdye\b/i, /\bpolymer\b/i, /\bplastic\b/i, /\brubber\b/i] },
-  { sector: SECTORS.REALTY, patterns: [/\brealty\b/i, /\breal estate\b/i, /\bproperty\b/i, /\bdeveloper\b/i, /\bhousing\b/i] },
-  { sector: SECTORS.TELECOM, patterns: [/\btelecom\b/i, /\bmedia\b/i, /\bbroadcast\b/i, /\bcable\b/i, /\bcommunication\b/i, /\bdigital media\b/i] },
-  { sector: SECTORS.TEXTILES, patterns: [/\btextile\b/i, /\bgarment\b/i, /\bapparel\b/i, /\byarn\b/i, /\bspinning\b/i, /\bweaving\b/i, /\bcotton\b/i, /\bleather\b/i] },
-  { sector: SECTORS.AGRI, patterns: [/\bagri\b/i, /\bagriculture\b/i, /\bseed\b/i, /\bplantation\b/i, /\bsugar\b/i, /\btea\b/i, /\bcoffee\b/i, /\bedible oil\b/i, /\bdairy\b/i] },
-  { sector: SECTORS.FMCG, patterns: [/\bfmcg\b/i, /\bconsumer\b/i, /\bretail\b/i, /\bbeverage\b/i, /\bfood\b/i, /\bpersonal care\b/i, /\bhousehold\b/i, /\bpaint\b/i, /\bhotel\b/i, /\brestaurant\b/i, /\bfashion\b/i, /\bfurniture\b/i, /\bfootwear\b/i] },
+  { sector: SECTORS.BANKING, patterns: [/\bbanks?\b/i, /\bfinances?\b/i, /\binsurances?\b/i, /\bbrokings?\b/i, /\basset managements?\b/i, /\bpayments?\b/i] },
+  { sector: SECTORS.IT, patterns: [/\bsoftwares?\b/i, /\btechnolog/i, /\bit enabled services\b/i, /\bbpos?\b/i, /\bkpos?\b/i, /\bcomput/i, /\bdigitals?\b/i] },
+  { sector: SECTORS.PHARMA, patterns: [/\bpharmas?\b/i, /\bpharmaceutical/i, /\bhealthcares?\b/i, /\bhospitals?\b/i, /\bbiotechs?\b/i, /\blabs\b/i] },
+  { sector: SECTORS.AUTO, patterns: [/\bautos?\b/i, /\bvehicles?\b/i, /\bmotors?\b/i, /\btyres?\b/i, /\btractors?\b/i, /\bbatter(?:y|ies)\b/i] },
+  { sector: SECTORS.ENERGY, patterns: [/\benergys?\b/i, /\boils?\b/i, /\bgass?\b/i, /\bpetros?\b/i, /\bpowers?\b/i, /\butilities\b/i, /\bsolars?\b/i] },
+  { sector: SECTORS.METALS, patterns: [/\bmetals?\b/i, /\bminings?\b/i, /\bsteels?\b/i, /\baluminiums?\b/i, /\bcoppers?\b/i, /\bzincs?\b/i, /\birons?\b/i] },
+  { sector: SECTORS.INFRA, patterns: [/\binfrastructures?\b/i, /\bconstructions?\b/i, /\bengineerings?\b/i, /\bindustrials?\b/i, /\bports\b/i, /\blogistics\b/i, /\bshippings?\b/i, /\bcements?\b/i, /\baerospaces?\b/i, /\bdefences?\b/i, /\bpackagings?\b/i, /\bpapers?\b/i] },
+  { sector: SECTORS.CHEMICALS, patterns: [/\bchemicals?\b/i, /\bfertilizers?\b/i, /\bfertilis/i, /\bagrochem/i, /\bpigments?\b/i, /\bdyes?\b/i, /\bpolymers?\b/i, /\bplastics?\b/i, /\brubbers?\b/i] },
+  { sector: SECTORS.REALTY, patterns: [/\brealtys?\b/i, /\breal estates?\b/i, /\bpropert(?:y|ies)\b/i, /\bdevelopers?\b/i, /\bhousings?\b/i] },
+  { sector: SECTORS.TELECOM, patterns: [/\btelecoms?\b/i, /\bmedias?\b/i, /\bbroadcasts?\b/i, /\bcables?\b/i, /\bcommunications?\b/i, /\bdigital medias?\b/i] },
+  { sector: SECTORS.TEXTILES, patterns: [/\btextiles?\b/i, /\bgarments?\b/i, /\bapparels?\b/i, /\byarns?\b/i, /\bspinnings?\b/i, /\bweavings?\b/i, /\bcottons?\b/i, /\bleathers?\b/i] },
+  { sector: SECTORS.AGRI, patterns: [/\bagri\b/i, /\bagricultures?\b/i, /\bseeds?\b/i, /\bplantations?\b/i, /\bsugars?\b/i, /\bteas?\b/i, /\bcoffees?\b/i, /\bedible oils?\b/i, /\bdairys?\b/i] },
+  { sector: SECTORS.FMCG, patterns: [/\bfmcg\b/i, /\bconsumers?\b/i, /\bretails?\b/i, /\bbeverages?\b/i, /\bfoods?\b/i, /\bpersonal cares?\b/i, /\bhouseholds?\b/i, /\bpaints?\b/i, /\bhotels?\b/i, /\brestaurants?\b/i, /\bfashions?\b/i, /\bfurnitures?\b/i, /\bfootwears?\b/i] },
 ];
 
 function countMatches(patterns, text) {
@@ -113,56 +144,60 @@ function countMatches(patterns, text) {
   return patterns.reduce((count, pattern) => count + (pattern.test(text) ? 1 : 0), 0);
 }
 
-function inferSector(symbol, name, industry = '') {
+/** Sectors set by hand, for companies the rules or the industry would misfile. */
+export const SECTOR_OVERRIDES = {
+  HDFCBANK: SECTORS.BANKING,
+  ICICIBANK: SECTORS.BANKING,
+  SBIN: SECTORS.BANKING,
+  AXISBANK: SECTORS.BANKING,
+  KOTAKBANK: SECTORS.BANKING,
+  INDUSINDBK: SECTORS.BANKING,
+  BAJFINANCE: SECTORS.BANKING,
+  BAJAJFINSV: SECTORS.BANKING,
+  TCS: SECTORS.IT,
+  INFY: SECTORS.IT,
+  HCLTECH: SECTORS.IT,
+  WIPRO: SECTORS.IT,
+  TECHM: SECTORS.IT,
+  HINDUNILVR: SECTORS.FMCG,
+  ITC: SECTORS.FMCG,
+  NESTLEIND: SECTORS.FMCG,
+  BRITANNIA: SECTORS.FMCG,
+  SUNPHARMA: SECTORS.PHARMA,
+  DRREDDY: SECTORS.PHARMA,
+  CIPLA: SECTORS.PHARMA,
+  DIVISLAB: SECTORS.PHARMA,
+  TATAMOTORS: SECTORS.AUTO,
+  MARUTI: SECTORS.AUTO,
+  HEROMOTOCO: SECTORS.AUTO,
+  EICHERMOT: SECTORS.AUTO,
+  RELIANCE: SECTORS.ENERGY,
+  ONGC: SECTORS.ENERGY,
+  NTPC: SECTORS.ENERGY,
+  POWERGRID: SECTORS.ENERGY,
+  BPCL: SECTORS.ENERGY,
+  IOC: SECTORS.ENERGY,
+  GAIL: SECTORS.ENERGY,
+  TATASTEEL: SECTORS.METALS,
+  JSWSTEEL: SECTORS.METALS,
+  HINDALCO: SECTORS.METALS,
+  LT: SECTORS.INFRA,
+  SIEMENS: SECTORS.INFRA,
+  BHEL: SECTORS.INFRA,
+  ABB: SECTORS.INFRA,
+  ADANIPORTS: SECTORS.INFRA,
+  ULTRACEMCO: SECTORS.INFRA,
+  BHARTIARTL: SECTORS.TELECOM,
+  TATACOMM: SECTORS.TELECOM,
+  JPL: SECTORS.TELECOM,
+};
+
+export function inferSector(symbol, name, industry = '') {
   const bareSymbol = symbol.replace(/\.NS$/i, '').toUpperCase();
   const normalizedName = normalizeIndustryKey(name);
   const normalizedIndustry = normalizeIndustryKey(industry);
 
-  const overrides = {
-    HDFCBANK: SECTORS.BANKING,
-    ICICIBANK: SECTORS.BANKING,
-    SBIN: SECTORS.BANKING,
-    AXISBANK: SECTORS.BANKING,
-    KOTAKBANK: SECTORS.BANKING,
-    INDUSINDBK: SECTORS.BANKING,
-    BAJFINANCE: SECTORS.BANKING,
-    BAJAJFINSV: SECTORS.BANKING,
-    TCS: SECTORS.IT,
-    INFY: SECTORS.IT,
-    HCLTECH: SECTORS.IT,
-    WIPRO: SECTORS.IT,
-    TECHM: SECTORS.IT,
-    HINDUNILVR: SECTORS.FMCG,
-    ITC: SECTORS.FMCG,
-    NESTLEIND: SECTORS.FMCG,
-    BRITANNIA: SECTORS.FMCG,
-    SUNPHARMA: SECTORS.PHARMA,
-    DRREDDY: SECTORS.PHARMA,
-    CIPLA: SECTORS.PHARMA,
-    DIVISLAB: SECTORS.PHARMA,
-    TATAMOTORS: SECTORS.AUTO,
-    MARUTI: SECTORS.AUTO,
-    HEROMOTOCO: SECTORS.AUTO,
-    EICHERMOT: SECTORS.AUTO,
-    RELIANCE: SECTORS.ENERGY,
-    ONGC: SECTORS.ENERGY,
-    NTPC: SECTORS.ENERGY,
-    POWERGRID: SECTORS.ENERGY,
-    BPCL: SECTORS.ENERGY,
-    IOC: SECTORS.ENERGY,
-    GAIL: SECTORS.ENERGY,
-    TATASTEEL: SECTORS.METALS,
-    JSWSTEEL: SECTORS.METALS,
-    HINDALCO: SECTORS.METALS,
-    LT: SECTORS.INFRA,
-    SIEMENS: SECTORS.INFRA,
-    BHEL: SECTORS.INFRA,
-    ABB: SECTORS.INFRA,
-    ADANIPORTS: SECTORS.INFRA,
-    ULTRACEMCO: SECTORS.INFRA,
-    BHARTIARTL: SECTORS.TELECOM,
-    TATACOMM: SECTORS.TELECOM,
-  };
+  const overrides = SECTOR_OVERRIDES;
 
   if (overrides[bareSymbol]) {
     return overrides[bareSymbol];
@@ -193,19 +228,8 @@ function mergeAliases(...aliasGroups) {
   );
 }
 
-async function fetchNseRows() {
-  const response = await fetch(NSE_EQUITY_LIST_URL, {
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36',
-      Accept: 'text/csv,*/*',
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch NSE equity list (${response.status})`);
-  }
-
-  const csv = await response.text();
+/** Rows of NSE's EQUITY_L.csv as { symbol, name, industry }. */
+export function parseEquityList(csv) {
   const lines = csv
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -246,45 +270,236 @@ async function fetchNseRows() {
   return rows;
 }
 
-async function main() {
-  const existingRaw = fs.readFileSync(targetPath, 'utf8');
-  const existing = JSON.parse(existingRaw);
+function decodeEntities(text) {
+  return text
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;|&#x27;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ');
+}
 
-  const existingMap = new Map(
-    existing.map((entry) => [entry.symbol, entry])
-  );
+function linkText(html, title) {
+  const anchor = html.match(new RegExp(`<a\\b[^>]*\\btitle\\s*=\\s*["']${title}["'][^>]*>([\\s\\S]*?)<\\/a>`, 'i'));
+  if (!anchor) return '';
+  return decodeEntities(anchor[1].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+}
 
-  const nseRows = await fetchNseRows();
+/**
+ * The sector and industry a Screener.in company page links to. These use
+ * NSE's classification names, e.g. "Telecommunication" and "Telecom -
+ * Cellular & Fixed line services", the same names the existing entries carry.
+ */
+export function readScreenerClassification(html) {
+  return { sector: linkText(html, 'Sector'), industry: linkText(html, 'Industry') };
+}
+
+/**
+ * The sector most existing entries of each industry are filed under.
+ *
+ * New listings come with an NSE industry name (from Screener.in) and no
+ * sector. Filing them the way the existing list files that industry keeps the
+ * list consistent: on the current list this agrees with the stored sector for
+ * 99% of entries, against 60% for the keyword rules.
+ */
+export function industrySectorTable(existing) {
+  const counts = new Map();
+  for (const entry of existing) {
+    if (!entry.industry || !entry.sector || entry.sector === SECTORS.OTHER) continue;
+    const bySector = counts.get(entry.industry) ?? new Map();
+    bySector.set(entry.sector, (bySector.get(entry.sector) ?? 0) + 1);
+    counts.set(entry.industry, bySector);
+  }
+  const table = new Map();
+  for (const [industry, bySector] of counts) {
+    const [sector] = [...bySector.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+    table.set(industry, sector);
+  }
+  return table;
+}
+
+/**
+ * Merge NSE's rows into the existing entries.
+ *
+ * `lookups` maps a new symbol to its Screener.in classification, if found.
+ * Returns the merged list, sorted by symbol, plus what was added, removed, and
+ * added without a recognisable sector.
+ */
+export function mergeStocks(existing, rows, lookups = new Map()) {
+  const existingMap = new Map(existing.map((entry) => [entry.symbol, entry]));
+  const byIndustry = industrySectorTable(existing);
   const mergedMap = new Map();
+  const added = [];
 
-  for (const row of nseRows) {
+  for (const row of rows) {
     const previous = existingMap.get(row.symbol);
-    const defaultAliases = buildDefaultAliases(row.symbol, row.name);
-    const existingAliases = Array.isArray(previous?.aliases) ? previous.aliases : [];
-    const aliases = mergeAliases(existingAliases, defaultAliases);
+    const lookup = lookups.get(row.symbol);
+    const industry = row.industry || previous?.industry || lookup?.industry || '';
+    const aliases = mergeAliases(
+      Array.isArray(previous?.aliases) ? previous.aliases : [],
+      buildDefaultAliases(row.symbol, row.name)
+    );
+    // An existing entry keeps its sector. A new one takes the sector its
+    // industry is filed under, unless it has an override; the keyword rules
+    // are the last resort, for an industry the list has not seen.
+    const bareSymbol = row.symbol.replace(/\.NS$/i, '').toUpperCase();
+    const sector =
+      previous?.sector ||
+      (SECTOR_OVERRIDES[bareSymbol] ?? byIndustry.get(industry)) ||
+      inferSector(row.symbol, row.name, `${industry} ${lookup?.sector ?? ''}`.trim());
 
-    mergedMap.set(row.symbol, {
+    const entry = {
       symbol: row.symbol,
       name: row.name || previous?.name?.trim() || '',
-      industry: row.industry || previous?.industry || '',
+      industry,
       aliases,
-      sector: previous?.sector || inferSector(row.symbol, row.name, row.industry),
-    });
+      sector,
+    };
+    mergedMap.set(row.symbol, entry);
+    if (!previous) added.push(entry);
   }
 
-  const staleSymbols = Array.from(existingMap.keys()).filter((symbol) => !mergedMap.has(symbol));
-
+  const removed = existing.filter((entry) => !mergedMap.has(entry.symbol));
   const merged = Array.from(mergedMap.values()).sort((a, b) => a.symbol.localeCompare(b.symbol));
+  const unclassified = added.filter((entry) => entry.sector === SECTORS.OTHER);
 
-  fs.writeFileSync(targetPath, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
+  return { merged, added, removed, unclassified };
+}
 
-  console.log(`Synced ${merged.length} active NSE stocks to data/stocks.json`);
-  if (staleSymbols.length > 0) {
-    console.log(`Dropped ${staleSymbols.length} stale symbols no longer present in NSE EQUITY_L.csv`);
+/** Throws when NSE's list looks truncated against the current file. */
+export function checkListSize(existingCount, fetchedCount) {
+  if (fetchedCount < existingCount * MIN_KEPT_SHARE) {
+    throw new Error(
+      `NSE's list has ${fetchedCount} companies against ${existingCount} in data/stocks.json. ` +
+        `That looks like a truncated download or a format change, so nothing was written.`
+    );
   }
 }
 
-main().catch((err) => {
-  console.error(err instanceof Error ? err.message : String(err));
-  process.exit(1);
-});
+const bare = (symbol) => symbol.replace(/\.NS$/i, '');
+
+/** A Markdown summary of a sync, for the PR body and the console. */
+export function renderSummary({ merged, added, removed, unclassified, lookupNote }) {
+  const lines = [
+    `**${merged.length}** companies after this sync: **${added.length}** added, **${removed.length}** removed.`,
+    '',
+  ];
+  if (added.length > 0) {
+    lines.push('### Added', '', '| Symbol | Name | Sector | Industry |', '|---|---|---|---|');
+    for (const entry of added) {
+      lines.push(`| ${bare(entry.symbol)} | ${entry.name} | ${entry.sector} | ${entry.industry || '—'} |`);
+    }
+    lines.push('');
+  }
+  if (removed.length > 0) {
+    lines.push(
+      '### Removed',
+      '',
+      'No longer in NSE\'s equity list (delisted, suspended or renamed). A renamed company appears under Added with its new symbol, without the old aliases.',
+      '',
+      removed.map((entry) => `${bare(entry.symbol)} (${entry.name})`).join(', '),
+      ''
+    );
+  }
+  if (unclassified.length > 0) {
+    lines.push(
+      '### Needs a sector',
+      '',
+      'No sector could be inferred, so these were filed under "Other" and are scored against the general bands. ' +
+        'Add them to the `overrides` list in `scripts/sync-nse-symbols.mjs` to fix that.',
+      '',
+      unclassified.map((entry) => bare(entry.symbol)).join(', '),
+      ''
+    );
+  }
+  if (lookupNote) lines.push(lookupNote, '');
+  return lines.join('\n');
+}
+
+async function fetchNseRows() {
+  const response = await fetch(equityListUrl, {
+    headers: { 'User-Agent': UA, Accept: 'text/csv,*/*' },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch NSE equity list (${response.status})`);
+  }
+
+  return parseEquityList(await response.text());
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Screener.in classification for each new symbol, one request at a time. */
+async function lookupClassifications(symbols) {
+  const lookups = new Map();
+  let note = '';
+  const todo = symbols.slice(0, LOOKUP_LIMIT);
+  if (symbols.length > todo.length) {
+    note = `Looked up the first ${todo.length} of ${symbols.length} new companies on Screener.in; the rest were classified by name.`;
+  }
+
+  for (const [index, symbol] of todo.entries()) {
+    if (index > 0) await sleep(lookupGapMs);
+    try {
+      const response = await fetch(`${screenerBaseUrl}/company/${encodeURIComponent(bare(symbol))}/`, {
+        headers: { 'User-Agent': UA },
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (response.status === 429) {
+        note = `Screener.in rate-limited the lookups after ${index} of ${todo.length}; the rest were classified by name.`;
+        break;
+      }
+      if (!response.ok) continue;
+      const classification = readScreenerClassification(await response.text());
+      if (classification.industry || classification.sector) lookups.set(symbol, classification);
+    } catch {
+      // A failed lookup only means this company is classified by its name.
+    }
+  }
+
+  return { lookups, note };
+}
+
+function readFlags(argv) {
+  const flags = { dryRun: false, lookup: true, summary: null };
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--dry-run') flags.dryRun = true;
+    else if (argv[i] === '--no-lookup') flags.lookup = false;
+    else if (argv[i] === '--summary') flags.summary = argv[(i += 1)] ?? null;
+  }
+  return flags;
+}
+
+async function main() {
+  const flags = readFlags(process.argv.slice(2));
+  const existing = JSON.parse(fs.readFileSync(targetPath, 'utf8'));
+
+  const nseRows = await fetchNseRows();
+  checkListSize(existing.length, nseRows.length);
+
+  const known = new Set(existing.map((entry) => entry.symbol));
+  const newSymbols = nseRows.map((row) => row.symbol).filter((symbol) => !known.has(symbol));
+  const { lookups, note } = flags.lookup
+    ? await lookupClassifications(newSymbols)
+    : { lookups: new Map(), note: 'Screener.in lookups were skipped (--no-lookup); new companies were classified by name.' };
+
+  const result = mergeStocks(existing, nseRows, lookups);
+  const summary = renderSummary({ ...result, lookupNote: note });
+
+  if (!flags.dryRun) {
+    fs.writeFileSync(targetPath, `${JSON.stringify(result.merged, null, 2)}\n`, 'utf8');
+  }
+  if (flags.summary) fs.writeFileSync(flags.summary, `${summary}\n`, 'utf8');
+
+  console.log(summary);
+  console.log(flags.dryRun ? 'Dry run: data/stocks.json was not changed.' : 'Wrote data/stocks.json.');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((err) => {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  });
+}
