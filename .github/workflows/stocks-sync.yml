@@ -1,0 +1,96 @@
+name: Stock list sync
+
+# Weekly refresh of data/stocks.json from NSE's equity list, so new listings
+# (Jio Platforms joined on 28 Oct 2026) and delistings reach search without
+# anyone remembering to run the sync. Changes arrive as a PR for review;
+# nothing is pushed to main.
+#
+# Needs one repository setting: Settings -> Actions -> General -> Workflow
+# permissions -> "Allow GitHub Actions to create and approve pull requests".
+#
+# A PR opened with GITHUB_TOKEN does not start other workflows, so CI does not
+# run on it by itself. This job runs the checks before opening it; close and
+# reopen the PR to run CI as well.
+#
+# The PR branch belongs to this workflow and is rebuilt from main on every
+# run. Make other changes (a sector override, say) in a separate PR to main.
+
+on:
+  schedule:
+    # Mondays 01:23 UTC (06:53 IST), before the market opens.
+    - cron: '23 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: stocks-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BRANCH: automation/stocks-sync
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        # Reads the version from package.json#packageManager, as in ci.yml.
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync from NSE
+        run: node scripts/sync-nse-symbols.mjs --summary "$RUNNER_TEMP/summary.md"
+
+      - name: Validate, typecheck and test
+        run: |
+          pnpm run stocks:validate
+          pnpm run typecheck
+          pnpm test
+
+      - name: Open or update the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/stocks.json; then
+            echo "data/stocks.json already matches NSE's list."
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B "$BRANCH"
+          git add data/stocks.json
+          git commit -m "chore(stocks): sync the stock list with NSE"
+          git push --force origin "$BRANCH"
+
+          {
+            echo "Weekly sync of \`data/stocks.json\` with NSE's equity list. Review the changes below, then squash-merge."
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo "The sync job ran \`stocks:validate\`, \`typecheck\` and \`test\`, and all passed. CI does not start on PRs opened by GitHub Actions: close and reopen this PR to run it."
+          } > "$RUNNER_TEMP/body.md"
+
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
+            echo "Updated PR #$number."
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore(stocks): sync the stock list with NSE" \
+              --body-file "$RUNNER_TEMP/body.md"
+          fi
