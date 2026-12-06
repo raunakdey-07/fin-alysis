@@ -480,8 +480,26 @@ function normalizeWords(value: string): string {
  * is occasionally dropped, but an article that is not about the company never
  * appears, and a news panel is judged on what it wrongly shows.
  */
+/**
+ * A ticker written with a foreign exchange, as in "Tecsys (TSX:TCS)" or
+ * "TCS.TO". NSE and BSE are deliberately absent: "NSE: TCS" is this company.
+ */
+const FOREIGN_EXCHANGE_PREFIX =
+  /\b(?:TSXV?|TSX-V|NYSE(?:\s+(?:American|Arca))?|NASDAQ(?:GS|GM|CM)?|AMEX|OTC(?:QX|QB|MKTS)?|LSE|LON|AIM|ASX|NZX|CSE|NEO|HKEX|HKG|SGX|TYO|KRX|KOSDAQ|JSE|SIX|ETR|XETRA|FRA|EPA|AMS|BIT|BME|STO|OSL|CPH|HEL|WSE|TASE|SET|IDX|KLSE|BMV|BVMF)\s*:\s*[A-Z0-9][A-Z0-9.-]*/gi;
+const FOREIGN_LISTING_SUFFIX =
+  /\b[A-Z0-9]{1,10}\.(?:TO|V|CN|NE|L|AX|NZ|HK|SI|T|KS|KQ|JO|SW|DE|F|PA|AS|MI|MC|ST|OL|CO|HE|WA|TA|BK|JK|KL|MX|SA)\b/g;
+
+/**
+ * Remove tickers listed on foreign exchanges before matching. Several NSE
+ * tickers are also tickers abroad: TCS is Tecsys on the Toronto exchange, and
+ * "Tecsys Inc. (TSX:TCS) shares rise" would otherwise read as TCS news.
+ */
+export function withoutForeignTickers(text: string): string {
+  return text.replace(FOREIGN_EXCHANGE_PREFIX, ' ').replace(FOREIGN_LISTING_SUFFIX, ' ');
+}
+
 export function matchesCompany(text: string, input: CompanyMatcherInput): boolean {
-  const words = normalizeWords(text).split(' ').filter(Boolean);
+  const words = normalizeWords(withoutForeignTickers(text)).split(' ').filter(Boolean);
   if (words.length === 0) return false;
 
   const hasAdjacentMarketContext = (index: number): boolean => {

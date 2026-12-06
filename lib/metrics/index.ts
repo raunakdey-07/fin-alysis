@@ -95,7 +95,9 @@ const SECTOR_PROFILES: Record<SectorProfileKey, SectorProfile> = {
     roceStrong: 14, roceWeak: 8,
   },
   general: {
-    key: 'general', label: 'the general market',
+    // No "the": the label is used inside "below the X band" and "the X bands",
+    // and "the the general market bands" reached the page.
+    key: 'general', label: 'general market',
     peLow: 15, peFair: 35, peHigh: 55,
     pbLow: 2, pbFair: 6, pbHigh: 10,
     roeStrong: 18, roeHealthy: 12, roeWeak: 8,
@@ -347,7 +349,7 @@ export function calculateValuationScore(
           return { delta: 10, note: `P/B is ${value.toFixed(2)}, below the ${profile.label} band of ${profile.pbLow}` };
         }
         if (value <= profile.pbFair) {
-          return { delta: 0, note: `P/B is ${value.toFixed(2)}, a normal-to-premium level for ${profile.label}` };
+          return { delta: 0, note: `P/B is ${value.toFixed(2)}, a normal-to-premium level for ${profile.label} companies` };
         }
         if (value <= profile.pbHigh) {
           return { delta: -8, note: `P/B is ${value.toFixed(2)}, above the ${profile.label} fair band` };
