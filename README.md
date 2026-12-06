@@ -44,11 +44,13 @@ not recommend buying or selling anything.
 
 ## Coverage
 
-Fin-alysis covers a fixed dataset of NSE tickers held in `data/stocks.json`
-(2,364 at the time of writing), not every listed company. Within that set,
-figures are available only for companies the source pages cover, so some
-symbols will return a price but no company figures. The page says which
-happened.
+Fin-alysis covers the companies on NSE's main equity list, held in
+`data/stocks.json`: 2,641 after the 6 Dec 2026 sync. SME platform listings are
+not included. The list is refreshed from NSE every week (see
+[Maintenance](#maintenance)), so a new listing arrives within about a week, once
+the sync's PR is merged. Within that set, figures are available only for
+companies the source pages cover, so some symbols will return a price but no
+company figures. The page says which happened.
 
 ## Sources
 
@@ -58,14 +60,14 @@ happened.
 | Company figures | Screener.in public company page: consolidated view when the company has one, standalone otherwise | 30 days, per instance |
 | Headlines | Google News RSS | 1 hour, per instance |
 | End-of-day close | Redis snapshot, written by a scheduled job | rotating slice, weekdays |
-| Ticker list | `data/stocks.json`, checked in | manual |
+| Ticker list | NSE equity list, stored in `data/stocks.json`; new listings classified from their Screener.in page | weekly, through a reviewed PR |
 
 Caching is per server instance, not shared. A cold instance always pays the
 full upstream cost.
 
 ## Local setup
 
-Requires Node 20.11 or newer. This project uses pnpm.
+Requires Node 22 (see `engines` in `package.json`). This project uses pnpm.
 
 ```bash
 pnpm install
@@ -168,10 +170,25 @@ rather than trusted.
 ## Maintenance
 
 The stock list (`data/stocks.json`) is refreshed from NSE's equity list every
-Monday by `.github/workflows/stocks-sync.yml`. It opens a PR listing what was
-added, removed, or could not be given a sector. New listings get their NSE
-industry from Screener.in and the sector the list already uses for that
-industry. To run it by hand:
+Monday at 06:53 IST by `.github/workflows/stocks-sync.yml`, and can be run any
+time from the Actions tab ("Stock list sync" → "Run workflow"). It never pushes
+to main. It runs `stocks:validate`, `typecheck` and `test`, then opens or
+updates one PR from `automation/stocks-sync` listing what was added, removed or
+could not be given a sector. A company renamed under the same symbol keeps its
+old name as a search alias; one that changed symbol shows as removed and added.
+
+- **New listings.** Each one gets its NSE industry from its Screener.in page,
+  and the sector the list already uses for that industry. A company with no
+  recognisable sector is filed under "Other" and named in the PR, so it can be
+  given one in `SECTOR_OVERRIDES` in `scripts/sync-nse-symbols.mjs`.
+- **Safety.** If NSE's list comes back under 90% of the current one, nothing is
+  written.
+- **Settings.** It needs "Allow GitHub Actions to create and approve pull
+  requests" under Settings → Actions → General. It only creates PRs.
+- **CI.** GitHub does not start CI on a PR opened by a workflow. Close and
+  reopen the PR to run it.
+
+To run it by hand:
 
 ```bash
 pnpm run stocks:sync --dry-run   # show what would change
@@ -187,9 +204,11 @@ serverless invocation. Configure it in `vercel.json`:
 { "crons": [{ "path": "/api/cron/update-prices", "schedule": "45 10 * * 1-5" }] }
 ```
 
-A slice of 300 out of 2,364 symbols means a given symbol is re-fetched roughly
-every eight days, so a close can be up to three weeks old by the time it is
-read. That window is enforced per symbol rather than on the snapshot as a whole:
+A slice of 300 out of roughly 2,600 symbols means a full sweep takes about nine
+runs. The slice is chosen by calendar day while the job runs only on weekdays,
+so for now a symbol can go up to a month between refreshes (#57). A close older
+than three weeks is not used. That window is enforced per symbol rather than on
+the snapshot as a whole:
 because each run merges into the same record, the snapshot's own timestamp is
 when the *newest* symbol in it was captured, and a symbol that keeps failing
 would otherwise keep serving a quote far older than that. A quote with no
