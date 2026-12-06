@@ -68,17 +68,46 @@ export interface FreshnessDescription {
 /**
  * A quote the exchange recorded more than this long ago is the previous
  * session's close, not a live price. Over a weekend the gap is days, and the
- * page must say so rather than showing a teal "live" treatment.
+ * page must say so rather than showing a teal "live" treatment. This is only
+ * the fallback for when the time of the read is unknown; `isQuoteFromOpenSession`
+ * decides otherwise.
  */
 const LIVE_QUOTE_MAX_AGE_MS = 20 * 60 * 60 * 1000;
+
+const DAY_MS = 86_400_000;
+const IST_OFFSET_MS = 330 * 60_000;
+/** NSE's normal session runs 09:15 to 15:30 IST on weekdays. */
+const SESSION_OPEN_MS = (9 * 60 + 15) * 60_000;
+const SESSION_CLOSE_MS = (15 * 60 + 30) * 60_000;
+
+/**
+ * True when `nowMs` falls inside an NSE session and the quote was recorded
+ * during that same session, so it is a live price rather than a close.
+ *
+ * Age alone cannot tell. On a weekday evening the day's close is three hours
+ * old, and before the open the previous close is under eighteen, yet neither
+ * is live. Holidays are not known here, but on one the provider's quote
+ * predates that day's open, so it still reads as the last close.
+ */
+export function isQuoteFromOpenSession(quotedMs: number, nowMs: number): boolean {
+  if (!Number.isFinite(quotedMs) || !Number.isFinite(nowMs)) return false;
+  const day = Math.floor((nowMs + IST_OFFSET_MS) / DAY_MS);
+  // Day 0 (1 Jan 1970) was a Thursday; 0 = Sunday, 6 = Saturday.
+  const weekday = (day + 4) % 7;
+  if (weekday === 0 || weekday === 6) return false;
+  const midnight = day * DAY_MS - IST_OFFSET_MS;
+  const open = midnight + SESSION_OPEN_MS;
+  const close = midnight + SESSION_CLOSE_MS;
+  return nowMs >= open && nowMs <= close && quotedMs >= open;
+}
 
 /**
  * Describe how current a price is.
  *
  * Two independent facts are combined. `freshness.kind` says how the value
  * reached us. The quote timestamp says when it was true. A value fetched live
- * during a market holiday is still an old close, so the age decides the
- * wording.
+ * on a weekend, a holiday or after the close is still a close, so whether the
+ * market was trading when we answered decides the wording, not how we got it.
  */
 export function describePriceFreshness(params: {
   quotedAt: string | null;
@@ -96,6 +125,20 @@ export function describePriceFreshness(params: {
     tone: 'recent' as const,
   });
 
+  /**
+   * Whether the quote is a close rather than a live price, judged at the moment
+   * the server answered. That moment is derived from the ages the server sent,
+   * not read from the reader's clock, so the server and the browser render the
+   * same words.
+   */
+  const quotedMs = quotedAt ? Date.parse(quotedAt) : NaN;
+  const isClose = (answeredMs: number): boolean => {
+    if (Number.isFinite(quotedMs) && Number.isFinite(answeredMs)) {
+      return !isQuoteFromOpenSession(quotedMs, answeredMs);
+    }
+    return freshness.ageMs !== null && freshness.ageMs > LIVE_QUOTE_MAX_AGE_MS;
+  };
+
   switch (freshness.kind) {
     case 'live':
       if (!quoteTime) {
@@ -105,14 +148,20 @@ export function describePriceFreshness(params: {
           tone: 'recent',
         };
       }
-      if (freshness.ageMs !== null && freshness.ageMs > LIVE_QUOTE_MAX_AGE_MS) {
+      // For a live read, ageMs is how long before the answer the quote was recorded.
+      if (isClose(freshness.ageMs === null ? NaN : quotedMs + freshness.ageMs)) {
         return previousCloseWording();
       }
       return { label: `Accurate as of ${quoteTime}`, detail: 'Live quote from the exchange.', tone: 'live' };
 
     case 'cached': {
       const age = formatDuration(freshness.ageMs ?? 0);
-      if (freshness.ageMs !== null && freshness.ageMs > LIVE_QUOTE_MAX_AGE_MS) {
+      // For a cached value, ageMs is how long ago the cache filled, not when the
+      // price was true. A quote cached seconds ago can still be Friday's close on
+      // a Sunday, so the quote's own timestamp decides, just as it does for 'live'.
+      // The cache filled when the quote was fetched, so the answer came ageMs later.
+      const fetchedMs = Date.parse(fetchedAt);
+      if (isClose(freshness.ageMs === null ? NaN : fetchedMs + freshness.ageMs)) {
         return previousCloseWording();
       }
       return {

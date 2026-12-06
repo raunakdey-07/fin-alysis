@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   describePriceFreshness,
   formatDuration,
+  isQuoteFromOpenSession,
   formatMultiple,
   formatPercent,
   formatRupees,
   formatSignedPercent,
 } from '@/lib/format';
 
-const QUOTED_AT = '2026-09-28T10:00:00.000Z'; // 15:30 IST
-const FETCHED_AT = '2026-09-28T10:02:00.000Z';
+// Mid-session on a Monday, so a live or freshly cached quote is current.
+const QUOTED_AT = '2026-09-28T05:30:00.000Z'; // 11:00 IST
+const FETCHED_AT = '2026-09-28T05:32:00.000Z';
 
 describe('freshness wording', () => {
   it('names the exchange timestamp for a live quote', () => {
@@ -50,6 +52,76 @@ describe('freshness wording', () => {
     expect(described.label).toMatch(/Accurate as of/);
     expect(described.detail).toMatch(/retrieved 4 minutes ago/);
     expect(described.tone).toBe('recent');
+  });
+
+  it('calls a cached copy of an old close the last recorded price, not a live quote', () => {
+    // Friday's 15:28 IST close, cached seconds before a Sunday read.
+    const described = describePriceFreshness({
+      quotedAt: '2026-12-04T09:58:41.000Z',
+      fetchedAt: '2026-12-06T13:57:24.931Z',
+      freshness: { kind: 'cached', ageMs: 4883 },
+    });
+    expect(described.label).toMatch(/^Last recorded price, as of /);
+    expect(described.label).not.toMatch(/Accurate as of/);
+    expect(described.detail).toMatch(/most recent close rather than a live quote/);
+  });
+
+  /**
+   * A close is not live just because it is recent. Each case is a quote the
+   * provider answered while the market was shut. The first three fall inside
+   * the old 20-hour cut-off, which called them live.
+   */
+  it.each([
+    // Monday 15:29 IST close, read at 18:00 IST the same evening.
+    ['a weekday evening', '2026-12-07T09:59:00.000Z', 2.5 * 60 * 60 * 1000],
+    // Monday's close, read at 09:05 IST on Tuesday before the open.
+    ['the next morning before the open', '2026-12-07T09:59:00.000Z', 17.6 * 60 * 60 * 1000],
+    // Monday's close, read at 11:00 IST on Tuesday, a holiday with no trades.
+    ['a weekday holiday', '2026-12-07T09:59:00.000Z', 19.5 * 60 * 60 * 1000],
+    // Friday 15:28 IST close, read at 19:28 IST on Saturday.
+    ['a Saturday', '2026-12-04T09:58:00.000Z', 28 * 60 * 60 * 1000 - 1],
+  ])('calls a live read of the close on %s the last recorded price', (_when, quotedAt, ageMs) => {
+    const live = describePriceFreshness({
+      quotedAt,
+      fetchedAt: new Date(Date.parse(quotedAt) + ageMs).toISOString(),
+      freshness: { kind: 'live', ageMs },
+    });
+    expect(live.label).toMatch(/^Last recorded price, as of /);
+    expect(live.detail).not.toMatch(/^Live quote/);
+    expect(live.tone).not.toBe('live');
+
+    // The same close cached a minute before that read.
+    const cached = describePriceFreshness({
+      quotedAt,
+      fetchedAt: new Date(Date.parse(quotedAt) + ageMs - 60_000).toISOString(),
+      freshness: { kind: 'cached', ageMs: 60_000 },
+    });
+    expect(cached.label).toMatch(/^Last recorded price, as of /);
+    expect(cached.detail).not.toMatch(/^Live quote/);
+  });
+
+  it('still calls a quote from the session in progress live', () => {
+    // Monday 14:50 IST, read at 14:52 IST.
+    const described = describePriceFreshness({
+      quotedAt: '2026-12-07T09:20:00.000Z',
+      fetchedAt: '2026-12-07T09:22:00.000Z',
+      freshness: { kind: 'live', ageMs: 120_000 },
+    });
+    expect(described.label).toMatch(/^Accurate as of /);
+    expect(described.tone).toBe('live');
+  });
+
+  it('places the session between 09:15 and 15:30 IST on weekdays only', () => {
+    const at = (iso: string) => Date.parse(iso);
+    // Monday 7 Dec 2026. 09:15 IST is 03:45Z, 15:30 IST is 10:00Z.
+    expect(isQuoteFromOpenSession(at('2026-12-07T03:45:00Z'), at('2026-12-07T03:46:00Z'))).toBe(true);
+    expect(isQuoteFromOpenSession(at('2026-12-07T09:59:00Z'), at('2026-12-07T10:00:00Z'))).toBe(true);
+    expect(isQuoteFromOpenSession(at('2026-12-07T09:59:00Z'), at('2026-12-07T10:00:01Z'))).toBe(false);
+    // Read in session, but the quote is from before today's open.
+    expect(isQuoteFromOpenSession(at('2026-12-07T03:40:00Z'), at('2026-12-07T03:50:00Z'))).toBe(false);
+    // Sunday 6 Dec at 11:00 IST.
+    expect(isQuoteFromOpenSession(at('2026-12-06T05:29:00Z'), at('2026-12-06T05:30:00Z'))).toBe(false);
+    expect(isQuoteFromOpenSession(Number.NaN, at('2026-12-07T05:30:00Z'))).toBe(false);
   });
 
   it('never presents a scheduled close as a live price', () => {
