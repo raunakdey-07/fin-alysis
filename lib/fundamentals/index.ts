@@ -225,17 +225,21 @@ export function extractSector(html: string): string | null {
 }
 
 /**
- * Put the bundled stock list's sector on a reading.
+ * Put the bundled stock list's classification on a reading.
  *
  * The list classifies every covered company into one of a dozen sectors,
  * maintained with the list itself, so the bands no longer depend on how a
  * provider's page happens to label things. Screener.in's own classification
- * is kept for a company the list files under "Other" or does not cover.
+ * is kept for a company the list files under "Other" or does not cover. The
+ * list's industry fills in only when the page gave none: it is the same NSE
+ * industry name, and it decides the bands where a sector is too coarse (#26).
  */
 export function withListedSector(fundamentals: StockFundamentals): StockFundamentals {
-  const listed = getSymbolEntry(fundamentals.symbol)?.sector;
-  if (!listed || listed === 'Other' || listed === fundamentals.sector) return fundamentals;
-  return { ...fundamentals, sector: listed };
+  const entry = getSymbolEntry(fundamentals.symbol);
+  const sector = entry?.sector && entry.sector !== 'Other' ? entry.sector : fundamentals.sector;
+  const industry = fundamentals.industry || entry?.industry || null;
+  if (sector === fundamentals.sector && industry === fundamentals.industry) return fundamentals;
+  return { ...fundamentals, sector, industry };
 }
 
 export function extractIndustry(html: string): string | null {

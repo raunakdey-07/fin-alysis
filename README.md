@@ -129,8 +129,15 @@ figures:
   band, and dividend yield.
 - **Valuation**: P/E and P/B against the sector bands.
 
-Sector bands come from the broad sector the source publishes. When the sector
-is missing, the general-market bands are used and the page says so.
+Sector bands come from the company's sector in the bundled stock list, or from
+Screener.in's classification for a company the list does not cover. A few
+industries get their own bands where the sector is too coarse: exchanges,
+depositories, AMCs and brokers (capital markets), telecom against media, and
+real estate. There are 14 sets of bands. The six added in December 2026
+(capital markets, telecom, media, chemicals, real estate, textiles) are set
+around each sector's NSE index P/E and P/B, with the same spacing the general
+bands have around the Nifty 500. Agriculture, and any sector that is not
+recognised, uses the general-market bands, and the page says so.
 
 A published figure moves the score. A missing one does not. If no figure a
 score needs was published, the score is absent rather than 50, because a neutral
