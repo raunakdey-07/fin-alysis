@@ -3,6 +3,7 @@ import { Provenance, StockFundamentals } from '@/types';
 import { describeOutage, logDetail, parseRetryAfter, RateLimited } from '@/lib/errors';
 import { fetchText } from '@/lib/utils/fetch-with-timeout';
 import { isValidFundamentals } from './validate';
+import { getSymbolEntry } from '@/lib/symbol-resolver';
 import { increment } from '@/lib/observability/metrics';
 import '@/lib/observability/definitions';
 
@@ -198,17 +199,43 @@ export function extractCompanyName(html: string): string | null {
   return name.length >= 2 ? name : null;
 }
 
+/** Text of the classification link with exactly this title, e.g. "Industry". */
+function classificationLink(html: string, title: string): string | null {
+  const anchor = html.match(new RegExp(`<a\\b[^>]*\\btitle\\s*=\\s*["']${title}["'][^>]*>([\\s\\S]*?)<\\/a>`, 'i'));
+  if (!anchor) return null;
+  const text = textOf(anchor[1]);
+  return text.length >= 2 ? text : null;
+}
+
 /**
- * The sector link is the only element carrying a literal title="Sector"
- * attribute. "Broad Sector", "Broad Industry" and "Industry" are distinct
- * attributes and must not match.
+ * The broadest classification the page links to.
+ *
+ * Screener.in used to link a "Sector" (e.g. "Information Technology"). By
+ * December 2026 its pages carried only "Broad Industry" ("IT - Software") and
+ * "Industry", so this fell to null for every company and every score used the
+ * general market bands. Each title is matched exactly, so "Broad Sector" never
+ * matches "Sector".
  */
 export function extractSector(html: string): string | null {
-  const anchor = html.match(/<a\b[^>]*\btitle\s*=\s*["']Sector["'][^>]*>([\s\S]*?)<\/a>/i);
-  if (!anchor) return null;
+  return (
+    classificationLink(html, 'Sector') ??
+    classificationLink(html, 'Broad Sector') ??
+    classificationLink(html, 'Broad Industry')
+  );
+}
 
-  const sector = textOf(anchor[1]);
-  return sector.length >= 2 ? sector : null;
+/**
+ * Put the bundled stock list's sector on a reading.
+ *
+ * The list classifies every covered company into one of a dozen sectors,
+ * maintained with the list itself, so the bands no longer depend on how a
+ * provider's page happens to label things. Screener.in's own classification
+ * is kept for a company the list files under "Other" or does not cover.
+ */
+export function withListedSector(fundamentals: StockFundamentals): StockFundamentals {
+  const listed = getSymbolEntry(fundamentals.symbol)?.sector;
+  if (!listed || listed === 'Other' || listed === fundamentals.sector) return fundamentals;
+  return { ...fundamentals, sector: listed };
 }
 
 export function extractIndustry(html: string): string | null {
@@ -504,7 +531,7 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
   });
   if (cached) {
     return {
-      fundamentals: cached.data,
+      fundamentals: withListedSector(cached.data),
       provenance: buildProvenance({
         cacheHit: true,
         basis: cached.data.basis,
@@ -532,7 +559,7 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
     );
 
     return {
-      fundamentals,
+      fundamentals: withListedSector(fundamentals),
       provenance: buildProvenance({
         cacheHit: false,
         basis: fundamentals.basis,
@@ -555,7 +582,7 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
       increment('finalysis_cache_events_total', { cache: 'fundamentals', event: 'stale_fallback' });
       increment('finalysis_degraded_responses_total', { reason: 'fundamentals_unavailable' });
       return {
-        fundamentals: stale.data,
+        fundamentals: withListedSector(stale.data),
         provenance: buildProvenance({
           cacheHit: true,
           basis: stale.data.basis,

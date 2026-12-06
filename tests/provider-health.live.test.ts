@@ -90,6 +90,7 @@ live('live provider health', () => {
     async () => {
       const results: string[] = [];
       let parsed = 0;
+      let classified = 0;
 
       for (const symbol of SAMPLE) {
         const html = await fetchCompanyPage(symbol);
@@ -107,6 +108,7 @@ live('live provider health', () => {
           continue;
         }
         parsed += 1;
+        if (fundamentals.sector) classified += 1;
         results.push(
           `${symbol}: ok (${fundamentals.companyName}, ROE ${fundamentals.roe ?? 'n/a'}, sector ${fundamentals.sector ?? 'n/a'}, ` +
             `consolidated view ${linksToConsolidated(html) ? 'linked' : 'not linked'})`
@@ -115,7 +117,7 @@ live('live provider health', () => {
 
       const coverage = parsed / SAMPLE.length;
       // Printed either way, so a partial failure is readable in the log.
-      console.log(`\n  fundamentals coverage ${(coverage * 100).toFixed(0)}%`);
+      console.log(`\n  fundamentals coverage ${(coverage * 100).toFixed(0)}%, page classification read for ${classified}/${parsed}`);
       for (const line of results) console.log(`    ${line}`);
 
       expect(
@@ -123,6 +125,14 @@ live('live provider health', () => {
         `Only ${parsed}/${SAMPLE.length} company pages parsed. If this is a markup change, ` +
           `lib/fundamentals parsing needs updating; if it is the provider, the site will show ` +
           `no company figures for every company at once.`
+      ).toBeGreaterThanOrEqual(MIN_FUNDAMENTALS_COVERAGE);
+      // Screener.in dropped its "Sector" link and every company fell to the
+      // general market bands without any test noticing. The stock list's
+      // sector now covers that, but a page with no classification at all is
+      // still worth knowing about.
+      expect(
+        classified / Math.max(parsed, 1),
+        `Only ${classified}/${parsed} pages carried a sector or industry link. extractSector in lib/fundamentals needs updating.`
       ).toBeGreaterThanOrEqual(MIN_FUNDAMENTALS_COVERAGE);
     },
     180_000
