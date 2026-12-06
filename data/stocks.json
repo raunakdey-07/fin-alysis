@@ -242,6 +242,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "AASTHA.NS",
+    "name": "Aastha Spintex Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "aastha",
+      "aastha spintex limited",
+      "aastha spintex"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
     "symbol": "AAVAS.NS",
     "name": "Aavas Financiers Limited",
     "industry": "Housing Finance Company",
@@ -251,6 +262,17 @@
       "aavas financiers"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "ABAN.NS",
+    "name": "Aban Offshore Limited",
+    "industry": "Offshore Support Solution Drilling",
+    "aliases": [
+      "aban",
+      "aban offshore limited",
+      "aban offshore"
+    ],
+    "sector": "Energy & Utilities"
   },
   {
     "symbol": "ABANSENT.NS",
@@ -297,13 +319,13 @@
     "sector": "Banking & Financial Services"
   },
   {
-    "symbol": "ABCOTS.NS",
-    "name": "A B Cotspin India Limited",
+    "symbol": "ABCIND.NS",
+    "name": "ABC Industries India Limited",
     "industry": "Other Textile Products",
     "aliases": [
-      "abcots",
-      "a b cotspin india limited",
-      "a b cotspin india"
+      "abcind",
+      "abc industries india limited",
+      "abc industries india"
     ],
     "sector": "Textiles & Apparel"
   },
@@ -453,6 +475,27 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "ACEVECTOR.NS",
+    "name": "AceVector Limited",
+    "industry": "E-Retail/ E-Commerce",
+    "aliases": [
+      "acevector",
+      "acevector limited"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "ACGL.NS",
+    "name": "Automobile Corporation of Goa Limited",
+    "industry": "Auto Components & Equipments",
+    "aliases": [
+      "acgl",
+      "automobile corporation of goa limited",
+      "automobile of goa"
+    ],
+    "sector": "Auto & Mobility"
+  },
+  {
     "symbol": "ACI.NS",
     "name": "Archean Chemical Industries Limited",
     "industry": "Specialty Chemicals",
@@ -567,6 +610,17 @@
     "sector": "Energy & Utilities"
   },
   {
+    "symbol": "ADDIND.NS",
+    "name": "Addi Industries Limited",
+    "industry": "Garments & Apparels",
+    "aliases": [
+      "addind",
+      "addi industries limited",
+      "addi industries"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
     "symbol": "ADFFOODS.NS",
     "name": "ADF Foods Limited",
     "industry": "Packaged Foods",
@@ -598,6 +652,17 @@
       "ador welding"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "ADROITIND.NS",
+    "name": "Adroit Industries (India) Limited",
+    "industry": "Auto Components & Equipments",
+    "aliases": [
+      "adroitind",
+      "adroit industries (india) limited",
+      "adroit industries india"
+    ],
+    "sector": "Auto & Mobility"
   },
   {
     "symbol": "ADROITINFO.NS",
@@ -677,6 +742,17 @@
     "sector": "Pharma & Healthcare"
   },
   {
+    "symbol": "ADVIKCA.NS",
+    "name": "Advik Capital Limited",
+    "industry": "Non Banking Financial Company (NBFC)",
+    "aliases": [
+      "advikca",
+      "advik capital limited",
+      "advik capital"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "AEGISLOG.NS",
     "name": "Aegis Logistics Limited",
     "industry": "Trading - Gas",
@@ -752,6 +828,17 @@
       "aeroflex neu"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "AEROPLANE.NS",
+    "name": "Amir Chand Jagdish Kumar (Exports) Limited",
+    "industry": "Other Agricultural Products",
+    "aliases": [
+      "aeroplane",
+      "amir chand jagdish kumar (exports) limited",
+      "amir chand jagdish kumar exports"
+    ],
+    "sector": "Agriculture"
   },
   {
     "symbol": "AETHER.NS",
@@ -842,6 +929,18 @@
     "sector": "Pharma & Healthcare"
   },
   {
+    "symbol": "AGASTYAEN.NS",
+    "name": "Agastya Energy and Infrastructure Limited",
+    "industry": "Specialty Chemicals",
+    "aliases": [
+      "agastyaen",
+      "agastya energy and infrastructure limited",
+      "agastya energy and infrastructure",
+      "agastya energy & infrastructure"
+    ],
+    "sector": "Chemicals"
+  },
+  {
     "symbol": "AGI.NS",
     "name": "AGI Greenpac Limited",
     "industry": "Packaging",
@@ -864,6 +963,28 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "AGL.NS",
+    "name": "Allcargo Global Limited",
+    "industry": "Logistics Solution Provider",
+    "aliases": [
+      "agl",
+      "allcargo global limited",
+      "allcargo global"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "AGOL.NS",
+    "name": "Ashapuri Gold Ornament Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "agol",
+      "ashapuri gold ornament limited",
+      "ashapuri gold ornament"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "AGRITECH.NS",
     "name": "Agri-Tech (India) Limited",
     "industry": "Other Agricultural Products",
@@ -884,6 +1005,17 @@
       "agro phos india"
     ],
     "sector": "Chemicals"
+  },
+  {
+    "symbol": "AGSTRA.NS",
+    "name": "AGS Transact Technologies Limited",
+    "industry": "Financial Technology (Fintech)",
+    "aliases": [
+      "agstra",
+      "ags transact technologies limited",
+      "ags transact technologies"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "AHCL.NS",
@@ -1149,6 +1281,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "ALFREDHE.NS",
+    "name": "Alfred Herbert India Limited",
+    "industry": "Non Banking Financial Company (NBFC)",
+    "aliases": [
+      "alfredhe",
+      "alfred herbert india limited",
+      "alfred herbert india"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "ALGOQUANT.NS",
     "name": "Algoquant Fintech Limited",
     "industry": "Other Financial Services",
@@ -1292,6 +1435,28 @@
     "sector": "Energy & Utilities"
   },
   {
+    "symbol": "ALPINETEX.NS",
+    "name": "Alpine Texworld Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "alpinetex",
+      "alpine texworld limited",
+      "alpine texworld"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
+    "symbol": "ALUFLUOR.NS",
+    "name": "Alufluoride Limited",
+    "industry": "Commodity Chemicals",
+    "aliases": [
+      "alufluor",
+      "alufluoride limited",
+      "alufluoride"
+    ],
+    "sector": "Chemicals"
+  },
+  {
     "symbol": "AMAGI.NS",
     "name": "Amagi Media Labs Limited",
     "industry": "IT Enabled Services",
@@ -1303,6 +1468,16 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "AMAL.NS",
+    "name": "Amal Limited",
+    "industry": "Specialty Chemicals",
+    "aliases": [
+      "amal",
+      "amal limited"
+    ],
+    "sector": "Chemicals"
+  },
+  {
     "symbol": "AMANTA.NS",
     "name": "Amanta Healthcare Limited",
     "industry": "Pharmaceuticals",
@@ -1312,6 +1487,17 @@
       "amanta healthcare"
     ],
     "sector": "Pharma & Healthcare"
+  },
+  {
+    "symbol": "AMARJOTHI.NS",
+    "name": "Amarjothi Spinning Mills Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "amarjothi",
+      "amarjothi spinning mills limited",
+      "amarjothi spinning mills"
+    ],
+    "sector": "Textiles & Apparel"
   },
   {
     "symbol": "AMBALALSA.NS",
@@ -1379,17 +1565,6 @@
       "amd industries"
     ],
     "sector": "Infrastructure & Industrials"
-  },
-  {
-    "symbol": "AMIRCHAND.NS",
-    "name": "Amir Chand Jagdish Kumar (Exports) Limited",
-    "industry": "Other Agricultural Products",
-    "aliases": [
-      "amirchand",
-      "amir chand jagdish kumar (exports) limited",
-      "amir chand jagdish kumar exports"
-    ],
-    "sector": "Agriculture"
   },
   {
     "symbol": "AMJLAND.NS",
@@ -1469,6 +1644,17 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "ANDREWYU.NS",
+    "name": "Andrew Yule & Company Limited",
+    "industry": "Tea & Coffee",
+    "aliases": [
+      "andrewyu",
+      "andrew yule & company limited",
+      "andrew yule &"
+    ],
+    "sector": "Agriculture"
+  },
+  {
     "symbol": "ANGELONE.NS",
     "name": "Angel One Limited",
     "industry": "Stockbroking & Allied",
@@ -1513,6 +1699,28 @@
     "sector": "Metals & Mining"
   },
   {
+    "symbol": "ANNAPURNA.NS",
+    "name": "Annapurna Swadisht Limited",
+    "industry": "Packaged Foods",
+    "aliases": [
+      "annapurna",
+      "annapurna swadisht limited",
+      "annapurna swadisht"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "ANNU.NS",
+    "name": "Annu Projects Limited",
+    "industry": "Civil Construction",
+    "aliases": [
+      "annu",
+      "annu projects limited",
+      "annu projects"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "ANSALAPI.NS",
     "name": "Ansal Properties & Infrastructure Limited",
     "industry": "Residential Commercial Projects",
@@ -1522,6 +1730,17 @@
       "ansal properties & infrastructure"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "ANSALBU.NS",
+    "name": "Ansal Buildwell Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "ansalbu",
+      "ansal buildwell limited",
+      "ansal buildwell"
+    ],
+    "sector": "Other"
   },
   {
     "symbol": "ANTELOPUS.NS",
@@ -1588,6 +1807,17 @@
       "anupam rasayan india"
     ],
     "sector": "Chemicals"
+  },
+  {
+    "symbol": "AONESTEELS.NS",
+    "name": "A-One Steels India Limited",
+    "industry": "Iron & Steel Products",
+    "aliases": [
+      "aonesteels",
+      "a-one steels india limited",
+      "a one steels india"
+    ],
+    "sector": "Metals & Mining"
   },
   {
     "symbol": "APARINDS.NS",
@@ -1713,6 +1943,18 @@
     "sector": "FMCG & Consumer"
   },
   {
+    "symbol": "APOORVA.NS",
+    "name": "Apoorva Leasing Finance and Investment Company Limited",
+    "industry": "Other Financial Services",
+    "aliases": [
+      "apoorva",
+      "apoorva leasing finance and investment company limited",
+      "apoorva leasing finance and investment",
+      "apoorva leasing finance & investment"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "APTECHT.NS",
     "name": "Aptech Limited",
     "industry": "Education",
@@ -1767,6 +2009,39 @@
     "sector": "FMCG & Consumer"
   },
   {
+    "symbol": "ARCIL.NS",
+    "name": "Asset Reconstruction Company (India) Limited",
+    "industry": "Other Financial Services",
+    "aliases": [
+      "arcil",
+      "asset reconstruction company (india) limited",
+      "asset reconstruction india"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "ARCL.NS",
+    "name": "ARCL Organics Limited",
+    "industry": "Commodity Chemicals",
+    "aliases": [
+      "arcl",
+      "arcl organics limited",
+      "arcl organics"
+    ],
+    "sector": "Chemicals"
+  },
+  {
+    "symbol": "ARDEE.NS",
+    "name": "Ardee Industries Limited",
+    "industry": "Diversified Metals",
+    "aliases": [
+      "ardee",
+      "ardee industries limited",
+      "ardee industries"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "ARE&M.NS",
     "name": "Amara Raja Energy & Mobility Limited",
     "industry": "Auto Components & Equipments",
@@ -1798,6 +2073,17 @@
       "arfin india"
     ],
     "sector": "Metals & Mining"
+  },
+  {
+    "symbol": "ARHAM.NS",
+    "name": "Arham Technologies Limited",
+    "industry": "Consumer Electronics",
+    "aliases": [
+      "arham",
+      "arham technologies limited",
+      "arham technologies"
+    ],
+    "sector": "Information Technology"
   },
   {
     "symbol": "ARIES.NS",
@@ -1875,6 +2161,17 @@
       "arman financial services"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "ARMEE.NS",
+    "name": "ArMee Infotech Limited",
+    "industry": "IT Enabled Services",
+    "aliases": [
+      "armee",
+      "armee infotech limited",
+      "armee infotech"
+    ],
+    "sector": "Information Technology"
   },
   {
     "symbol": "AROGRANITE.NS",
@@ -1986,6 +2283,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "ARYAMAN.NS",
+    "name": "Aryaman Financial Services Limited",
+    "industry": "Non Banking Financial Company (NBFC)",
+    "aliases": [
+      "aryaman",
+      "aryaman financial services limited",
+      "aryaman financial services"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "ASAHIINDIA.NS",
     "name": "Asahi India Glass Limited",
     "industry": "Auto Components & Equipments",
@@ -2053,13 +2361,13 @@
     "sector": "Infrastructure & Industrials"
   },
   {
-    "symbol": "ASHIKA.NS",
-    "name": "Ashika Credit Capital Limited",
+    "symbol": "ASHIKAG.NS",
+    "name": "Ashika Global Securities Limited",
     "industry": "Non Banking Financial Company (NBFC)",
     "aliases": [
-      "ashika",
-      "ashika credit capital limited",
-      "ashika credit capital"
+      "ashikag",
+      "ashika global securities limited",
+      "ashika global securities"
     ],
     "sector": "Banking & Financial Services"
   },
@@ -2152,6 +2460,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "ASIANTNE.NS",
+    "name": "Asian Tea & Exports Limited",
+    "industry": "Trading & Distributors",
+    "aliases": [
+      "asiantne",
+      "asian tea & exports limited",
+      "asian tea & exports"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "ASKAUTOLTD.NS",
     "name": "ASK Automotive Limited",
     "industry": "Auto Components & Equipments",
@@ -2164,12 +2483,14 @@
   },
   {
     "symbol": "ASMS.NS",
-    "name": "Bartronics India Limited",
+    "name": "Avio Smart Market Stack Limited",
     "industry": "IT Enabled Services",
     "aliases": [
       "asms",
       "bartronics india limited",
-      "bartronics india"
+      "bartronics india",
+      "avio smart market stack limited",
+      "avio smart market stack"
     ],
     "sector": "Information Technology"
   },
@@ -2183,6 +2504,17 @@
       "aspinwall and"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "ASSAMENT.NS",
+    "name": "Assam Entrade Limited",
+    "industry": "Non Banking Financial Company (NBFC)",
+    "aliases": [
+      "assament",
+      "assam entrade limited",
+      "assam entrade"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "ASTAR.NS",
@@ -2208,12 +2540,14 @@
   },
   {
     "symbol": "ASTERDM.NS",
-    "name": "Aster DM Healthcare Limited",
+    "name": "Aster DM Quality Care Limited",
     "industry": "Hospital",
     "aliases": [
       "asterdm",
       "aster dm healthcare limited",
-      "aster dm healthcare"
+      "aster dm healthcare",
+      "aster dm quality care limited",
+      "aster dm quality care"
     ],
     "sector": "Pharma & Healthcare"
   },
@@ -2381,15 +2715,15 @@
     "sector": "Banking & Financial Services"
   },
   {
-    "symbol": "AURIGROW.NS",
-    "name": "Auri Grow India Limited",
-    "industry": "Cables - Electricals",
+    "symbol": "AUGMONT.NS",
+    "name": "Augmont Enterprises Limited",
+    "industry": "Precious Metals",
     "aliases": [
-      "aurigrow",
-      "auri grow india limited",
-      "auri grow india"
+      "augmont",
+      "augmont enterprises limited",
+      "augmont enterprises"
     ],
-    "sector": "Infrastructure & Industrials"
+    "sector": "Metals & Mining"
   },
   {
     "symbol": "AURIONPRO.NS",
@@ -2425,6 +2759,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "AURUS.NS",
+    "name": "AURUS GEM CORPORATION LIMITED",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "aurus",
+      "aurus gem corporation limited",
+      "aurus gem"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "AUSOMENT.NS",
     "name": "Ausom Enterprise Limited",
     "industry": "Gems Jewellery And Watches",
@@ -2434,6 +2779,17 @@
       "ausom enterprise"
     ],
     "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "AUSTENG.NS",
+    "name": "Austin Engineering Company  Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "austeng",
+      "austin engineering company limited",
+      "austin engineering"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "AUTOAXLES.NS",
@@ -2469,17 +2825,6 @@
     "sector": "Agriculture"
   },
   {
-    "symbol": "AVAILFC.NS",
-    "name": "Available Finance Limited",
-    "industry": "Other Financial Services",
-    "aliases": [
-      "availfc",
-      "available finance limited",
-      "available finance"
-    ],
-    "sector": "Banking & Financial Services"
-  },
-  {
     "symbol": "AVALON.NS",
     "name": "Avalon Technologies Limited",
     "industry": "Other Electrical Equipment",
@@ -2489,6 +2834,17 @@
       "avalon technologies"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "AVANCE.NS",
+    "name": "Avance Technologies Limited",
+    "industry": "Software Products",
+    "aliases": [
+      "avance",
+      "avance technologies limited",
+      "avance technologies"
+    ],
+    "sector": "Information Technology"
   },
   {
     "symbol": "AVANTEL.NS",
@@ -2634,6 +2990,17 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "AXTEL.NS",
+    "name": "Axtel Industries Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "axtel",
+      "axtel industries limited",
+      "axtel industries"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "AYE.NS",
     "name": "Aye Finance Limited",
     "industry": "Non Banking Financial Company (NBFC)",
@@ -2667,6 +3034,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "AZADIND.NS",
+    "name": "Azad India Mobility Limited",
+    "industry": "Iron & Steel Products",
+    "aliases": [
+      "azadind",
+      "azad india mobility limited",
+      "azad india mobility"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "BAFNAPH.NS",
     "name": "Bafna Pharmaceuticals Limited",
     "industry": "Pharmaceuticals",
@@ -2688,6 +3066,17 @@
       "b a g films & media"
     ],
     "sector": "Information Technology"
+  },
+  {
+    "symbol": "BAHETI.NS",
+    "name": "Baheti Recycling Industries Limited",
+    "industry": "Aluminium, Copper & Zinc Products",
+    "aliases": [
+      "baheti",
+      "baheti recycling industries limited",
+      "baheti recycling industries"
+    ],
+    "sector": "Metals & Mining"
   },
   {
     "symbol": "BAIDFIN.NS",
@@ -3197,6 +3586,18 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "BCSSL.NS",
+    "name": "Bombay Coated and Special Steels Limited",
+    "industry": "",
+    "aliases": [
+      "bcssl",
+      "bombay coated and special steels limited",
+      "bombay coated and special steels",
+      "bombay coated & special steels"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "BDL.NS",
     "name": "Bharat Dynamics Limited",
     "industry": "Aerospace & Defense",
@@ -3262,6 +3663,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "BELDING.NS",
+    "name": "Belding India Limited",
+    "industry": "Aluminium, Copper & Zinc Products",
+    "aliases": [
+      "belding",
+      "belding india limited",
+      "belding india"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "BELLACASA.NS",
     "name": "Bella Casa Fashion & Retail Limited",
     "industry": "Garments & Apparels",
@@ -3292,6 +3704,17 @@
       "beml limited"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "BENARAS.NS",
+    "name": "Benares Hotels Limited",
+    "industry": "Hotels & Resorts",
+    "aliases": [
+      "benaras",
+      "benares hotels limited",
+      "benares hotels"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "BENGALASM.NS",
@@ -3572,6 +3995,17 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "BILVYAPAR.NS",
+    "name": "BIL VYAPAR LIMITED",
+    "industry": "Holding Company",
+    "aliases": [
+      "bilvyapar",
+      "bil vyapar limited",
+      "bil vyapar"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "BIMETAL.NS",
     "name": "Bimetal Bearings Limited",
     "industry": "AUTO ANCILLARIES",
@@ -3701,6 +4135,17 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "BLEL.NS",
+    "name": "Behari Lal Engineering Limited",
+    "industry": "Iron & Steel Products",
+    "aliases": [
+      "blel",
+      "behari lal engineering limited",
+      "behari lal engineering"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "BLIL.NS",
     "name": "Balmer Lawrie Investments Limited",
     "industry": "Non Banking Financial Company (NBFC)",
@@ -3757,6 +4202,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "BLSPOLY.NS",
+    "name": "BLS Polymers Limited",
+    "industry": "Specialty Chemicals",
+    "aliases": [
+      "blspoly",
+      "bls polymers limited",
+      "bls polymers"
+    ],
+    "sector": "Chemicals"
+  },
+  {
     "symbol": "BLUECHIP.NS",
     "name": "Blue Chip India Limited",
     "industry": "Investment Company",
@@ -3766,6 +4222,17 @@
       "blue chip india"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "BLUECLOUDS.NS",
+    "name": "Blue Cloud Softech Solutions Limited",
+    "industry": "Software Products",
+    "aliases": [
+      "blueclouds",
+      "blue cloud softech solutions limited",
+      "blue cloud softech solutions"
+    ],
+    "sector": "Information Technology"
   },
   {
     "symbol": "BLUECOAST.NS",
@@ -3901,6 +4368,39 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "BONDADA.NS",
+    "name": "Bondada Engineering Limited",
+    "industry": "Telecom - Infrastructure",
+    "aliases": [
+      "bondada",
+      "bondada engineering limited",
+      "bondada engineering"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "BONFIG.NS",
+    "name": "Bonfiglioli Transmissions Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "bonfig",
+      "bonfiglioli transmissions limited",
+      "bonfiglioli transmissions"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "BONLON-RE.NS",
+    "name": "Bonlon Industries Limited-RE",
+    "industry": "",
+    "aliases": [
+      "bonlon-re",
+      "bonlon industries limited-re",
+      "bonlon industries re"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "BONLON.NS",
     "name": "Bonlon Industries Limited",
     "industry": "Trading - Metals",
@@ -3999,6 +4499,39 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "BPLPHARMA.NS",
+    "name": "Bharat Parenterals Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "bplpharma",
+      "bharat parenterals limited",
+      "bharat parenterals"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
+    "symbol": "BRAHMINFRA.NS",
+    "name": "Brahmaputra Infrastructure Limited",
+    "industry": "Civil Construction",
+    "aliases": [
+      "brahminfra",
+      "brahmaputra infrastructure limited",
+      "brahmaputra infrastructure"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "BRAHMVIRAT.NS",
+    "name": "BRAHM VIRAT INDUSTRIES CORPORATION LIMITED",
+    "industry": "Garments & Apparels",
+    "aliases": [
+      "brahmvirat",
+      "brahm virat industries corporation limited",
+      "brahm virat industries"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
     "symbol": "BRIGADE.NS",
     "name": "Brigade Enterprises Limited",
     "industry": "Residential Commercial Projects",
@@ -4019,6 +4552,28 @@
       "brigade hotel ventures"
     ],
     "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "BRIGHTBR.NS",
+    "name": "Bright Brothers Limited",
+    "industry": "Plastic Products - Industrial",
+    "aliases": [
+      "brightbr",
+      "bright brothers limited",
+      "bright brothers"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "BRIGHTOUTD.NS",
+    "name": "Bright Outdoor Media Limited",
+    "industry": "Advertising & Media Agencies",
+    "aliases": [
+      "brightoutd",
+      "bright outdoor media limited",
+      "bright outdoor media"
+    ],
+    "sector": "Telecom & Media"
   },
   {
     "symbol": "BRITANNIA.NS",
@@ -4126,6 +4681,17 @@
       "buildpro",
       "shankara buildpro limited",
       "shankara buildpro"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "BURNPUR.NS",
+    "name": "Burnpur Cement Limited",
+    "industry": "Cement & Cement Products",
+    "aliases": [
+      "burnpur",
+      "burnpur cement limited",
+      "burnpur cement"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -4569,17 +5135,6 @@
     "sector": "Infrastructure & Industrials"
   },
   {
-    "symbol": "CEREBRAINT.NS",
-    "name": "Cerebra Integrated Technologies Limited",
-    "industry": "Computers Hardware & Equipments",
-    "aliases": [
-      "cerebraint",
-      "cerebra integrated technologies limited",
-      "cerebra integrated technologies"
-    ],
-    "sector": "Information Technology"
-  },
-  {
     "symbol": "CESC.NS",
     "name": "CESC Limited",
     "industry": "Integrated Power Utilities",
@@ -4597,6 +5152,17 @@
       "cewater",
       "concord enviro systems limited",
       "concord enviro systems"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "CFEL.NS",
+    "name": "Confidence Futuristic Energetech Limited",
+    "industry": "Trading & Distributors",
+    "aliases": [
+      "cfel",
+      "confidence futuristic energetech limited",
+      "confidence futuristic energetech"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -4623,6 +5189,17 @@
       "cg power & industrial solutions"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "CGVAK.NS",
+    "name": "CG Vak Software & Exports Limited",
+    "industry": "Computers - Software & Consulting",
+    "aliases": [
+      "cgvak",
+      "cg vak software & exports limited",
+      "cg vak software & exports"
+    ],
+    "sector": "Information Technology"
   },
   {
     "symbol": "CHALET.NS",
@@ -4676,6 +5253,17 @@
       "chemcon",
       "chemcon speciality chemicals limited",
       "chemcon speciality chemicals"
+    ],
+    "sector": "Chemicals"
+  },
+  {
+    "symbol": "CHEMCRUX.NS",
+    "name": "Chemcrux Enterprises Limited",
+    "industry": "Specialty Chemicals",
+    "aliases": [
+      "chemcrux",
+      "chemcrux enterprises limited",
+      "chemcrux enterprises"
     ],
     "sector": "Chemicals"
   },
@@ -4779,17 +5367,6 @@
     "sector": "Banking & Financial Services"
   },
   {
-    "symbol": "CIGNITITEC.NS",
-    "name": "Cigniti Technologies Limited",
-    "industry": "IT Enabled Services",
-    "aliases": [
-      "cignititec",
-      "cigniti technologies limited",
-      "cigniti technologies"
-    ],
-    "sector": "Information Technology"
-  },
-  {
     "symbol": "CINELINE.NS",
     "name": "Cineline India Limited",
     "industry": "Film Production Distribution & Exhibition",
@@ -4866,6 +5443,18 @@
     "sector": "Agriculture"
   },
   {
+    "symbol": "CMLL.NS",
+    "name": "Caliber Mining and Logistics Limited",
+    "industry": "Coal",
+    "aliases": [
+      "cmll",
+      "caliber mining and logistics limited",
+      "caliber mining and logistics",
+      "caliber mining & logistics"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "CMPDI.NS",
     "name": "Central Mine Planning & Design Institute Limited",
     "industry": "Consulting Services",
@@ -4875,6 +5464,17 @@
       "central mine planning & design institute"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "CMRGREEN.NS",
+    "name": "CMR Green Technologies Limited",
+    "industry": "Aluminium, Copper & Zinc Products",
+    "aliases": [
+      "cmrgreen",
+      "cmr green technologies limited",
+      "cmr green technologies"
+    ],
+    "sector": "Metals & Mining"
   },
   {
     "symbol": "CMSINFO.NS",
@@ -4998,15 +5598,15 @@
     "sector": "FMCG & Consumer"
   },
   {
-    "symbol": "COMPINFO.NS",
-    "name": "Compuage Infocom Limited",
-    "industry": "Computers Hardware & Equipments",
+    "symbol": "COMPEAU.NS",
+    "name": "Competent Automobiles Company Limited",
+    "industry": "Auto Dealer",
     "aliases": [
-      "compinfo",
-      "compuage infocom limited",
-      "compuage infocom"
+      "compeau",
+      "competent automobiles company limited",
+      "competent automobiles"
     ],
-    "sector": "Information Technology"
+    "sector": "Auto & Mobility"
   },
   {
     "symbol": "COMPUSOFT.NS",
@@ -5098,6 +5698,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "CORDELIA.NS",
+    "name": "Waterways Leisure Tourism Limited",
+    "industry": "Tour, Travel Related Services",
+    "aliases": [
+      "cordelia",
+      "waterways leisure tourism limited",
+      "waterways leisure tourism"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "CORDSCABLE.NS",
     "name": "Cords Cable Industries Limited",
     "industry": "Cables - Electricals",
@@ -5175,6 +5786,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "CPL.NS",
+    "name": "Captain Polyplast Limited",
+    "industry": "Plastic Products - Industrial",
+    "aliases": [
+      "cpl",
+      "captain polyplast limited",
+      "captain polyplast"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "CPPLUS.NS",
     "name": "Aditya Infotech Limited",
     "industry": "Industrial Products",
@@ -5206,6 +5828,16 @@
       "canara robeco asset management"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "CRAVATEX.NS",
+    "name": "Cravatex Limited",
+    "industry": "Trading & Distributors",
+    "aliases": [
+      "cravatex",
+      "cravatex limited"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "CREATIVEYE.NS",
@@ -5241,8 +5873,19 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "CRESTO.NS",
+    "name": "CRESTO TECHNO LIMITED",
+    "industry": "Media & Entertainment",
+    "aliases": [
+      "cresto",
+      "cresto techno limited",
+      "cresto techno"
+    ],
+    "sector": "Telecom & Media"
+  },
+  {
     "symbol": "CRISIL.NS",
-    "name": "CRISIL Limited",
+    "name": "Crisil Limited",
     "industry": "Other Financial Services",
     "aliases": [
       "crisil",
@@ -5284,6 +5927,28 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "CRSL.NS",
+    "name": "Cressanda Railway Solutions Limited",
+    "industry": "IT Enabled Services",
+    "aliases": [
+      "crsl",
+      "cressanda railway solutions limited",
+      "cressanda railway solutions"
+    ],
+    "sector": "Information Technology"
+  },
+  {
+    "symbol": "CRYSTALCP.NS",
+    "name": "Crystal Crop Protection Limited",
+    "industry": "Pesticides & Agrochemicals",
+    "aliases": [
+      "crystalcp",
+      "crystal crop protection limited",
+      "crystal crop protection"
+    ],
+    "sector": "Chemicals"
+  },
+  {
     "symbol": "CSBBANK.NS",
     "name": "CSB Bank Limited",
     "industry": "Private Sector Bank",
@@ -5304,6 +5969,17 @@
       "csl finance"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "CSM.NS",
+    "name": "CSM Technologies Limited",
+    "industry": "Computers - Software & Consulting",
+    "aliases": [
+      "csm",
+      "csm technologies limited",
+      "csm technologies"
+    ],
+    "sector": "Information Technology"
   },
   {
     "symbol": "CTE.NS",
@@ -5756,6 +6432,28 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "DEEP.NS",
+    "name": "Deep Polymers Limited",
+    "industry": "Specialty Chemicals",
+    "aliases": [
+      "deep",
+      "deep polymers limited",
+      "deep polymers"
+    ],
+    "sector": "Chemicals"
+  },
+  {
+    "symbol": "DEEPA.NS",
+    "name": "Deepa Jewellers Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "deepa",
+      "deepa jewellers limited",
+      "deepa jewellers"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "DEEPAKFERT.NS",
     "name": "Deepak Fertilizers and Petrochemicals Corporation Limited",
     "industry": "Commodity Chemicals",
@@ -5911,6 +6609,17 @@
     "sector": "Telecom & Media"
   },
   {
+    "symbol": "DHABRIYA.NS",
+    "name": "Dhabriya Polywood Limited",
+    "industry": "Plastic Products - Industrial",
+    "aliases": [
+      "dhabriya",
+      "dhabriya polywood limited",
+      "dhabriya polywood"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "DHAMPURSUG.NS",
     "name": "Dhampur Sugar Mills Limited",
     "industry": "Sugar",
@@ -5944,6 +6653,17 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "DHARAN.NS",
+    "name": "DHARAN INFRA-EPC LIMITED",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "dharan",
+      "dharan infra-epc limited",
+      "dharan infra epc"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "DHARMAJ.NS",
     "name": "Dharmaj Crop Guard Limited",
     "industry": "Pesticides & Agrochemicals",
@@ -5953,6 +6673,28 @@
       "dharmaj crop guard"
     ],
     "sector": "Chemicals"
+  },
+  {
+    "symbol": "DHATRE.NS",
+    "name": "Dhatre Udyog Limited",
+    "industry": "Iron & Steel Products",
+    "aliases": [
+      "dhatre",
+      "dhatre udyog limited",
+      "dhatre udyog"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
+    "symbol": "DHOOTTRANS.NS",
+    "name": "Dhoot Transmission Limited",
+    "industry": "Auto Components & Equipments",
+    "aliases": [
+      "dhoottrans",
+      "dhoot transmission limited",
+      "dhoot transmission"
+    ],
+    "sector": "Auto & Mobility"
   },
   {
     "symbol": "DHRUV.NS",
@@ -6232,6 +6974,17 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "DOLLEX.NS",
+    "name": "Dollex Agrotech Limited",
+    "industry": "Sugar",
+    "aliases": [
+      "dollex",
+      "dollex agrotech limited",
+      "dollex agrotech"
+    ],
+    "sector": "Agriculture"
+  },
+  {
     "symbol": "DOLPHIN.NS",
     "name": "Dolphin Offshore Enterprises (India) Limited",
     "industry": "Offshore Support Solution Drilling",
@@ -6298,17 +7051,6 @@
     "sector": "Metals & Mining"
   },
   {
-    "symbol": "DRAGARWQ.NS",
-    "name": "Dr Agarwals Eye Hospital Limited",
-    "industry": "Hospital",
-    "aliases": [
-      "dragarwq",
-      "dr agarwals eye hospital limited",
-      "dr agarwals eye hospital"
-    ],
-    "sector": "Pharma & Healthcare"
-  },
-  {
     "symbol": "DRCSYSTEMS.NS",
     "name": "DRC Systems India Limited",
     "industry": "Computers - Software & Consulting",
@@ -6364,6 +7106,17 @@
       "dcm shriram fine chemicals"
     ],
     "sector": "Chemicals"
+  },
+  {
+    "symbol": "DSKULKARNI.NS",
+    "name": "DS Kulkarni Developers Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "dskulkarni",
+      "ds kulkarni developers limited",
+      "ds kulkarni developers"
+    ],
+    "sector": "Real Estate"
   },
   {
     "symbol": "DSSL.NS",
@@ -6487,6 +7240,17 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "EASTWEST.NS",
+    "name": "East West Freight Carriers Limited",
+    "industry": "Logistics Solution Provider",
+    "aliases": [
+      "eastwest",
+      "east west freight carriers limited",
+      "east west freight carriers"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "EBGNG.NS",
     "name": "GNG Electronics Limited",
     "industry": "Computers Hardware & Equipments",
@@ -6496,6 +7260,16 @@
       "gng electronics"
     ],
     "sector": "Information Technology"
+  },
+  {
+    "symbol": "EBIX.NS",
+    "name": "EBIX Limited",
+    "industry": "2/3 Wheelers",
+    "aliases": [
+      "ebix",
+      "ebix limited"
+    ],
+    "sector": "Auto & Mobility"
   },
   {
     "symbol": "ECLERX.NS",
@@ -6509,6 +7283,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "ECORECO.NS",
+    "name": "Eco Recycling Limited",
+    "industry": "Waste Management",
+    "aliases": [
+      "ecoreco",
+      "eco recycling limited",
+      "eco recycling"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "ECOSMOBLTY.NS",
     "name": "Ecos (India) Mobility & Hospitality Limited",
     "industry": "Road Transport",
@@ -6518,6 +7303,17 @@
       "ecos india mobility & hospitality"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "EDELALTS.NS",
+    "name": "EAAA India Alternatives Limited",
+    "industry": "Asset Management Company",
+    "aliases": [
+      "edelalts",
+      "eaaa india alternatives limited",
+      "eaaa india alternatives"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "EDELWEISS.NS",
@@ -6630,6 +7426,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "EKI.NS",
+    "name": "EKI Energy Services Limited",
+    "industry": "Consulting Services",
+    "aliases": [
+      "eki",
+      "eki energy services limited",
+      "eki energy services"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "ELANTAS.NS",
     "name": "Elantas Beck India Limited",
     "industry": "Specialty Chemicals",
@@ -6697,6 +7504,17 @@
     "sector": "Metals & Mining"
   },
   {
+    "symbol": "ELEVATE.NS",
+    "name": "Elevate Campuses Limited",
+    "industry": "Diversified Commercial Services",
+    "aliases": [
+      "elevate",
+      "elevate campuses limited",
+      "elevate campuses"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "ELGIEQUIP.NS",
     "name": "Elgi Equipments Limited",
     "industry": "Compressors Pumps & Diesel Engines",
@@ -6752,17 +7570,6 @@
     "sector": "Infrastructure & Industrials"
   },
   {
-    "symbol": "ELPROINTL.NS",
-    "name": "Elpro International Limited",
-    "industry": "Residential Commercial Projects",
-    "aliases": [
-      "elprointl",
-      "elpro international limited",
-      "elpro international"
-    ],
-    "sector": "Infrastructure & Industrials"
-  },
-  {
     "symbol": "EMAMILTD.NS",
     "name": "Emami Limited",
     "industry": "Personal Care",
@@ -6794,6 +7601,17 @@
       "emami realty"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "EMBDL.NS",
+    "name": "Embassy Developments Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "embdl",
+      "embassy developments limited",
+      "embassy developments"
+    ],
+    "sector": "Other"
   },
   {
     "symbol": "EMCURE.NS",
@@ -6847,6 +7665,17 @@
       "emmvee",
       "emmvee photovoltaic power limited",
       "emmvee photovoltaic power"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "EMPIND.NS",
+    "name": "Empire Industries Limited",
+    "industry": "Diversified",
+    "aliases": [
+      "empind",
+      "empire industries limited",
+      "empire industries"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -6925,6 +7754,28 @@
       "entertainment network india"
     ],
     "sector": "Telecom & Media"
+  },
+  {
+    "symbol": "ENKEIWHEL.NS",
+    "name": "Enkei Wheels (India) Limited",
+    "industry": "Auto Components & Equipments",
+    "aliases": [
+      "enkeiwhel",
+      "enkei wheels (india) limited",
+      "enkei wheels india"
+    ],
+    "sector": "Auto & Mobility"
+  },
+  {
+    "symbol": "ENNATURE.NS",
+    "name": "Ennature Bio Pharma Limited",
+    "industry": "Biotechnology",
+    "aliases": [
+      "ennature",
+      "ennature bio pharma limited",
+      "ennature bio pharma"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "ENRIN.NS",
@@ -7057,6 +7908,28 @@
     "sector": "Auto & Mobility"
   },
   {
+    "symbol": "ESDS.NS",
+    "name": "ESDS Software Solution Limited",
+    "industry": "IT Enabled Services",
+    "aliases": [
+      "esds",
+      "esds software solution limited",
+      "esds software solution"
+    ],
+    "sector": "Information Technology"
+  },
+  {
+    "symbol": "ESFL.NS",
+    "name": "Essen Speciality Films Limited",
+    "industry": "Plastic Products - Consumer",
+    "aliases": [
+      "esfl",
+      "essen speciality films limited",
+      "essen speciality films"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
     "symbol": "ESSARSHPNG.NS",
     "name": "Essar Shipping Limited",
     "industry": "Shipping",
@@ -7176,6 +8049,17 @@
       "everest industries"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "EVONILE.NS",
+    "name": "Evonile Pharma Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "evonile",
+      "evonile pharma limited",
+      "evonile pharma"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "EXCELINDUS.NS",
@@ -7599,6 +8483,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "FOODLINK.NS",
+    "name": "Foodlink F&B Holdings (India) Limited",
+    "industry": "Restaurants",
+    "aliases": [
+      "foodlink",
+      "foodlink f&b holdings (india) limited",
+      "foodlink f&b holdings india"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
     "symbol": "FOODSIN.NS",
     "name": "Foods & Inns Limited",
     "industry": "Packaged Foods",
@@ -7654,6 +8549,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "FREDUN.NS",
+    "name": "Fredun Pharmaceuticals Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "fredun",
+      "fredun pharmaceuticals limited",
+      "fredun pharmaceuticals"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
     "symbol": "FRONTSP.NS",
     "name": "Frontier Springs Limited",
     "industry": "Auto Components & Equipments",
@@ -7687,6 +8593,17 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "FUSIONCX.NS",
+    "name": "Fusion CX Limited",
+    "industry": "Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO)",
+    "aliases": [
+      "fusioncx",
+      "fusion cx limited",
+      "fusion cx"
+    ],
+    "sector": "Information Technology"
+  },
+  {
     "symbol": "GABRIEL.NS",
     "name": "Gabriel India Limited",
     "industry": "Auto Components & Equipments",
@@ -7718,6 +8635,17 @@
       "gail (india) limited"
     ],
     "sector": "Energy & Utilities"
+  },
+  {
+    "symbol": "GAJA.NS",
+    "name": "Gaja Alternative Asset Management Limited",
+    "industry": "Asset Management Company",
+    "aliases": [
+      "gaja",
+      "gaja alternative asset management limited",
+      "gaja alternative asset management"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "GALAPREC.NS",
@@ -7998,6 +8926,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "GENSOL.NS",
+    "name": "Gensol Engineering Limited",
+    "industry": "Other Electrical Equipment",
+    "aliases": [
+      "gensol",
+      "gensol engineering limited",
+      "gensol engineering"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "GENUSPAPER.NS",
     "name": "Genus Paper & Boards Limited",
     "industry": "Paper & Paper Products",
@@ -8029,6 +8968,18 @@
       "geojit financial services"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "GERMAN.NS",
+    "name": "German Green Steel and Power Limited",
+    "industry": "Iron & Steel Products",
+    "aliases": [
+      "german",
+      "german green steel and power limited",
+      "german green steel and power",
+      "german green steel & power"
+    ],
+    "sector": "Metals & Mining"
   },
   {
     "symbol": "GESHIP.NS",
@@ -8152,6 +9103,17 @@
     "sector": "Energy & Utilities"
   },
   {
+    "symbol": "GKB.NS",
+    "name": "GKB Ophthalmics Limited",
+    "industry": "Medical Equipment & Supplies",
+    "aliases": [
+      "gkb",
+      "gkb ophthalmics limited",
+      "gkb ophthalmics"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
     "symbol": "GKENERGY.NS",
     "name": "GK Energy Limited",
     "industry": "Civil Construction",
@@ -8195,6 +9157,17 @@
       "gland pharma"
     ],
     "sector": "Pharma & Healthcare"
+  },
+  {
+    "symbol": "GLASSWALL.NS",
+    "name": "Glass Wall Systems (India) Limited",
+    "industry": "Other Construction Materials",
+    "aliases": [
+      "glasswall",
+      "glass wall systems (india) limited",
+      "glass wall systems india"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "GLAXO.NS",
@@ -8676,6 +9649,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "GRADIENTE.NS",
+    "name": "Gradiente Infotainment Limited",
+    "industry": "Advertising & Media Agencies",
+    "aliases": [
+      "gradiente",
+      "gradiente infotainment limited",
+      "gradiente infotainment"
+    ],
+    "sector": "Telecom & Media"
+  },
+  {
     "symbol": "GRANDOAK.NS",
     "name": "Grand Oak Canyons Distillery Limited",
     "industry": "Non Banking Financial Company (NBFC)",
@@ -8929,13 +9913,13 @@
     "sector": "Chemicals"
   },
   {
-    "symbol": "GSPL.NS",
-    "name": "Gujarat State Petronet Limited",
-    "industry": "Gas Transmission/Marketing",
+    "symbol": "GSPLTRANS.NS",
+    "name": "GSPL Transmission Limited",
+    "industry": "LPG/CNG/PNG/LNG Supplier",
     "aliases": [
-      "gspl",
-      "gujarat state petronet limited",
-      "gujarat state petronet"
+      "gspltrans",
+      "gspl transmission limited",
+      "gspl transmission"
     ],
     "sector": "Energy & Utilities"
   },
@@ -9028,13 +10012,13 @@
     "sector": "Infrastructure & Industrials"
   },
   {
-    "symbol": "GUJGASLTD.NS",
-    "name": "Gujarat Gas Limited",
+    "symbol": "GUJENERGY.NS",
+    "name": "GUJARAT ENERGY LIMITED",
     "industry": "LPG/CNG/PNG/LNG Supplier",
     "aliases": [
-      "gujgasltd",
-      "gujarat gas limited",
-      "gujarat gas"
+      "gujenergy",
+      "gujarat energy limited",
+      "gujarat energy"
     ],
     "sector": "Energy & Utilities"
   },
@@ -9138,6 +10122,16 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "GYFTR.NS",
+    "name": "Gyftr Limited",
+    "industry": "Other Financial Services",
+    "aliases": [
+      "gyftr",
+      "gyftr limited"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "HAL.NS",
     "name": "Hindustan Aeronautics Limited",
     "industry": "Aerospace & Defense",
@@ -9180,6 +10174,17 @@
       "haleos labs"
     ],
     "sector": "Pharma & Healthcare"
+  },
+  {
+    "symbol": "HAMPTON.NS",
+    "name": "Hampton Sky Realty Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "hampton",
+      "hampton sky realty limited",
+      "hampton sky realty"
+    ],
+    "sector": "Real Estate"
   },
   {
     "symbol": "HAPPSTMNDS.NS",
@@ -9304,6 +10309,17 @@
     "sector": "FMCG & Consumer"
   },
   {
+    "symbol": "HAZOOR.NS",
+    "name": "Hazoor Multi Projects Limited",
+    "industry": "Civil Construction",
+    "aliases": [
+      "hazoor",
+      "hazoor multi projects limited",
+      "hazoor multi projects"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "HBESD.NS",
     "name": "HB Estate Developers Limited",
     "industry": "Residential Commercial Projects",
@@ -9324,6 +10340,17 @@
       "hbl engineering"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "HBPOR.NS",
+    "name": "HB Portfolio Limited",
+    "industry": "Other Financial Services",
+    "aliases": [
+      "hbpor",
+      "hb portfolio limited",
+      "hb portfolio"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "HBSL.NS",
@@ -9429,6 +10456,17 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "HDFIRE.NS",
+    "name": "HD Fire Protect Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "hdfire",
+      "hd fire protect limited",
+      "hd fire protect"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "HDIL.NS",
     "name": "Housing Development and Infrastructure Limited",
     "industry": "Residential Commercial Projects",
@@ -9452,6 +10490,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "HEALTHX.NS",
+    "name": "Health X Platform Limited",
+    "industry": "Healthcare Service Provider",
+    "aliases": [
+      "healthx",
+      "health x platform limited",
+      "health x platform"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
     "symbol": "HECPROJECT.NS",
     "name": "HEC Infra Projects Limited",
     "industry": "Civil Construction",
@@ -9463,12 +10512,24 @@
     "sector": "Infrastructure & Industrials"
   },
   {
-    "symbol": "HEG.NS",
+    "symbol": "HEGAM.NS",
+    "name": "HEG Advanced Materials Limited",
+    "industry": "Electrodes & Refractories",
+    "aliases": [
+      "hegam",
+      "heg advanced materials limited",
+      "heg advanced materials"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
+    "symbol": "HEGRAPHITE.NS",
     "name": "HEG Limited",
     "industry": "Electrodes & Refractories",
     "aliases": [
-      "heg",
-      "heg limited"
+      "hegraphite",
+      "heg limited",
+      "heg"
     ],
     "sector": "Metals & Mining"
   },
@@ -9529,6 +10590,17 @@
     "sector": "Auto & Mobility"
   },
   {
+    "symbol": "HEROMOTORS.NS",
+    "name": "Hero Motors Limited",
+    "industry": "Auto Components & Equipments",
+    "aliases": [
+      "heromotors",
+      "hero motors limited",
+      "hero motors"
+    ],
+    "sector": "Auto & Mobility"
+  },
+  {
     "symbol": "HESTERBIO.NS",
     "name": "Hester Biosciences Limited",
     "industry": "Pharmaceuticals",
@@ -9538,6 +10610,17 @@
       "hester biosciences"
     ],
     "sector": "Pharma & Healthcare"
+  },
+  {
+    "symbol": "HEXAGON.NS",
+    "name": "Hexagon Nutrition Limited",
+    "industry": "Packaged Foods",
+    "aliases": [
+      "hexagon",
+      "hexagon nutrition limited",
+      "hexagon nutrition"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "HEXATRADEX.NS",
@@ -9648,6 +10731,17 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "HINDADH.NS",
+    "name": "Hindustan Adhesives Limited",
+    "industry": "Plastic Products - Industrial",
+    "aliases": [
+      "hindadh",
+      "hindustan adhesives limited",
+      "hindustan adhesives"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "HINDALCO.NS",
     "name": "Hindalco Industries Limited",
     "industry": "Aluminium",
@@ -9655,6 +10749,17 @@
       "hindalco",
       "hindalco industries",
       "hindalco industries limited"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
+    "symbol": "HINDALUMI.NS",
+    "name": "Hind Aluminium Industries Limited",
+    "industry": "Aluminium",
+    "aliases": [
+      "hindalumi",
+      "hind aluminium industries limited",
+      "hind aluminium industries"
     ],
     "sector": "Metals & Mining"
   },
@@ -9750,12 +10855,13 @@
   },
   {
     "symbol": "HIRECT.NS",
-    "name": "Hind Rectifiers Limited",
+    "name": "Hirect Limited",
     "industry": "Industrial Products",
     "aliases": [
       "hirect",
       "hind rectifiers limited",
-      "hind rectifiers"
+      "hind rectifiers",
+      "hirect limited"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -9913,6 +11019,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "HORIZONIND.NS",
+    "name": "Horizon Industrial Parks Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "horizonind",
+      "horizon industrial parks limited",
+      "horizon industrial parks"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "HPAL.NS",
     "name": "HP Adhesives Limited",
     "industry": "Specialty Chemicals",
@@ -9946,6 +11063,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "HRYNSHP.NS",
+    "name": "Hariyana Ship Breakers Limited",
+    "industry": "Ship Building & Allied Services",
+    "aliases": [
+      "hrynshp",
+      "hariyana ship breakers limited",
+      "hariyana ship breakers"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "HSCL.NS",
     "name": "Himadri Speciality Chemical Limited",
     "industry": "Carbon Black",
@@ -9955,6 +11083,17 @@
       "himadri speciality chemical"
     ],
     "sector": "Chemicals"
+  },
+  {
+    "symbol": "HTEL.NS",
+    "name": "Hy-Tech Engineers Limited",
+    "industry": "Other Industrial Products",
+    "aliases": [
+      "htel",
+      "hy-tech engineers limited",
+      "hy tech engineers"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "HTMEDIA.NS",
@@ -10089,13 +11228,13 @@
     "sector": "Banking & Financial Services"
   },
   {
-    "symbol": "ICICIPRULI.NS",
-    "name": "ICICI Prudential Life Insurance Company Limited",
+    "symbol": "ICICILIFE.NS",
+    "name": "ICICI Life Insurance Limited",
     "industry": "Life Insurance",
     "aliases": [
-      "icicipruli",
-      "icici prudential life insurance company limited",
-      "icici prudential life insurance"
+      "icicilife",
+      "icici life insurance limited",
+      "icici life insurance"
     ],
     "sector": "Banking & Financial Services"
   },
@@ -10242,12 +11381,14 @@
   },
   {
     "symbol": "IGIL.NS",
-    "name": "International Gemmological Institute (India) Limited",
+    "name": "International Gemological Institute Limited",
     "industry": "Diversified Commercial Services",
     "aliases": [
       "igil",
       "international gemmological institute (india) limited",
-      "international gemmological institute india"
+      "international gemmological institute india",
+      "international gemological institute limited",
+      "international gemological institute"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -10261,6 +11402,17 @@
       "indraprastha gas limited"
     ],
     "sector": "Energy & Utilities"
+  },
+  {
+    "symbol": "IGLSPIRITS.NS",
+    "name": "IGL Spirits Limited",
+    "industry": "Breweries & Distilleries",
+    "aliases": [
+      "iglspirits",
+      "igl spirits limited",
+      "igl spirits"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "IGPL.NS",
@@ -10294,6 +11446,17 @@
       "iifl capital services"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "IIRM.NS",
+    "name": "IIRM Holdings India Limited",
+    "industry": "Consulting Services",
+    "aliases": [
+      "iirm",
+      "iirm holdings india limited",
+      "iirm holdings india"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "IITL.NS",
@@ -10619,6 +11782,27 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "INDOKEM.NS",
+    "name": "Indokem Limited",
+    "industry": "Specialty Chemicals",
+    "aliases": [
+      "indokem",
+      "indokem limited"
+    ],
+    "sector": "Chemicals"
+  },
+  {
+    "symbol": "INDOMIM.NS",
+    "name": "INDO-MIM Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "indomim",
+      "indo-mim limited",
+      "indo mim"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "INDORAMA.NS",
     "name": "Indo Rama Synthetics (India) Limited",
     "industry": "Other Textile Products",
@@ -10729,6 +11913,17 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "INDTONER.NS",
+    "name": "Indian Toners & Developers Limited",
+    "industry": "Specialty Chemicals",
+    "aliases": [
+      "indtoner",
+      "indian toners & developers limited",
+      "indian toners & developers"
+    ],
+    "sector": "Chemicals"
+  },
+  {
     "symbol": "INDUSINDBK.NS",
     "name": "IndusInd Bank Limited",
     "industry": "Private Sector Bank",
@@ -10749,6 +11944,17 @@
       "indus towers"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "INFINIUM.NS",
+    "name": "Infinium Pharmachem Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "infinium",
+      "infinium pharmachem limited",
+      "infinium pharmachem"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "INFOBEAN.NS",
@@ -11015,6 +12221,17 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "IPRINGLTD.NS",
+    "name": "IP Rings Limited",
+    "industry": "Auto Components & Equipments",
+    "aliases": [
+      "ipringltd",
+      "ip rings limited",
+      "ip rings"
+    ],
+    "sector": "Auto & Mobility"
+  },
+  {
     "symbol": "IRB.NS",
     "name": "IRB Infrastructure Developers Limited",
     "industry": "Civil Construction",
@@ -11139,6 +12356,17 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "ISTLTD.NS",
+    "name": "I S T Limited",
+    "industry": "Auto Components & Equipments",
+    "aliases": [
+      "istltd",
+      "i s t limited",
+      "i s t"
+    ],
+    "sector": "Auto & Mobility"
+  },
+  {
     "symbol": "ITC.NS",
     "name": "ITC Limited",
     "industry": "Diversified FMCG",
@@ -11180,6 +12408,17 @@
       "iti limited"
     ],
     "sector": "Telecom & Media"
+  },
+  {
+    "symbol": "ITL.NS",
+    "name": "ITL Industries Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "itl",
+      "itl industries limited",
+      "itl industries"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "IVALUE.NS",
@@ -11412,17 +12651,6 @@
     "sector": "Agriculture"
   },
   {
-    "symbol": "JBCHEPHARM.NS",
-    "name": "JB Chemicals & Pharmaceuticals Limited",
-    "industry": "Pharmaceuticals",
-    "aliases": [
-      "jbchepharm",
-      "jb chemicals & pharmaceuticals limited",
-      "jb chemicals & pharmaceuticals"
-    ],
-    "sector": "Pharma & Healthcare"
-  },
-  {
     "symbol": "JBMA.NS",
     "name": "JBM Auto Limited",
     "industry": "Auto Components & Equipments",
@@ -11432,6 +12660,17 @@
       "jbm auto"
     ],
     "sector": "Auto & Mobility"
+  },
+  {
+    "symbol": "JENBURPH.NS",
+    "name": "Jenburkt Pharmaceuticals Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "jenburph",
+      "jenburkt pharmaceuticals limited",
+      "jenburkt pharmaceuticals"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "JETFREIGHT.NS",
@@ -11634,6 +12873,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "JKSHAH.NS",
+    "name": "J.K.Shah Commerce Education Limited",
+    "industry": "Education",
+    "aliases": [
+      "jkshah",
+      "j.k.shah commerce education limited",
+      "j k shah commerce education"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "JKTYRE.NS",
     "name": "JK Tyre & Industries Limited",
     "industry": "Tyres & Rubber Products",
@@ -11689,6 +12939,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "JNPR.NS",
+    "name": "Juniper Green Energy Limited",
+    "industry": "Power Generation",
+    "aliases": [
+      "jnpr",
+      "juniper green energy limited",
+      "juniper green energy"
+    ],
+    "sector": "Energy & Utilities"
+  },
+  {
     "symbol": "JOCIL.NS",
     "name": "Jocil Limited",
     "industry": "Commodity Chemicals",
@@ -11697,6 +12958,17 @@
       "jocil limited"
     ],
     "sector": "Chemicals"
+  },
+  {
+    "symbol": "JPL.NS",
+    "name": "Jio Platforms Limited",
+    "industry": "Telecom - Cellular & Fixed line services",
+    "aliases": [
+      "jpl",
+      "jio platforms limited",
+      "jio platforms"
+    ],
+    "sector": "Telecom & Media"
   },
   {
     "symbol": "JPOLYINVST.NS",
@@ -11731,6 +13003,17 @@
       "jana small finance bank"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "JSIPL.NS",
+    "name": "Jindal Supreme (India) Limited",
+    "industry": "Iron & Steel Products",
+    "aliases": [
+      "jsipl",
+      "jindal supreme (india) limited",
+      "jindal supreme india"
+    ],
+    "sector": "Metals & Mining"
   },
   {
     "symbol": "JSL.NS",
@@ -11943,6 +13226,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "JYOTIRES.NS",
+    "name": "Jyoti Resins & Adhesives Limited",
+    "industry": "Specialty Chemicals",
+    "aliases": [
+      "jyotires",
+      "jyoti resins & adhesives limited",
+      "jyoti resins & adhesives"
+    ],
+    "sector": "Chemicals"
+  },
+  {
     "symbol": "JYOTISTRUC.NS",
     "name": "Jyoti Structures Limited",
     "industry": "Heavy Electrical Equipment",
@@ -12053,6 +13347,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "KAMANWALA.NS",
+    "name": "Kamanwala Housing Construction Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "kamanwala",
+      "kamanwala housing construction limited",
+      "kamanwala housing construction"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "KAMATHOTEL.NS",
     "name": "Kamat Hotels (I) Limited",
     "industry": "Hotels & Resorts",
@@ -12107,6 +13412,28 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "KANCOTEA.NS",
+    "name": "Kanco Tea & Industries Limited",
+    "industry": "Tea & Coffee",
+    "aliases": [
+      "kancotea",
+      "kanco tea & industries limited",
+      "kanco tea & industries"
+    ],
+    "sector": "Agriculture"
+  },
+  {
+    "symbol": "KANOHAR.NS",
+    "name": "Kanohar Electricals Limited",
+    "industry": "Heavy Electrical Equipment",
+    "aliases": [
+      "kanohar",
+      "kanohar electricals limited",
+      "kanohar electricals"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "KANORICHEM.NS",
     "name": "Kanoria Chemicals & Industries Limited",
     "industry": "Industrial Products",
@@ -12147,6 +13474,17 @@
       "kapston",
       "kapston services limited",
       "kapston services"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "KARAMTARA.NS",
+    "name": "Karamtara Engineering Limited",
+    "industry": "Heavy Electrical Equipment",
+    "aliases": [
+      "karamtara",
+      "karamtara engineering limited",
+      "karamtara engineering"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -12247,6 +13585,17 @@
       "kddl limited"
     ],
     "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "KDGREEN.NS",
+    "name": "KD Green Industries Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "kdgreen",
+      "kd green industries limited",
+      "kd green industries"
+    ],
+    "sector": "Other"
   },
   {
     "symbol": "KEC.NS",
@@ -12403,6 +13752,17 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "KHAZANCHI.NS",
+    "name": "Khazanchi Jewellers Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "khazanchi",
+      "khazanchi jewellers limited",
+      "khazanchi jewellers"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "KICL.NS",
     "name": "Kalyani Investment Company Limited",
     "industry": "Investment Company",
@@ -12534,6 +13894,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "KISSHT.NS",
+    "name": "OnEMI Technology Solutions Limited",
+    "industry": "Other Financial Services",
+    "aliases": [
+      "kissht",
+      "onemi technology solutions limited",
+      "onemi technology solutions"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "KITEX.NS",
     "name": "Kitex Garments Limited",
     "industry": "Garments & Apparels",
@@ -12543,6 +13914,17 @@
       "kitex garments"
     ],
     "sector": "Textiles & Apparel"
+  },
+  {
+    "symbol": "KJMCFIN.NS",
+    "name": "KJMC Financial Services Limited",
+    "industry": "Non Banking Financial Company (NBFC)",
+    "aliases": [
+      "kjmcfin",
+      "kjmc financial services limited",
+      "kjmc financial services"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "KKCL.NS",
@@ -12567,6 +13949,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "KMCSHIL.NS",
+    "name": "K M C Speciality Hospitals (India) Limited",
+    "industry": "Hospital",
+    "aliases": [
+      "kmcshil",
+      "k m c speciality hospitals (india) limited",
+      "k m c speciality hospitals india"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
     "symbol": "KMEW.NS",
     "name": "Knowledge Marine & Engineering Works Limited",
     "industry": "Dredging",
@@ -12587,6 +13980,17 @@
       "k m sugar mills"
     ],
     "sector": "Agriculture"
+  },
+  {
+    "symbol": "KNACK.NS",
+    "name": "Knack Packaging Limited",
+    "industry": "Packaging",
+    "aliases": [
+      "knack",
+      "knack packaging limited",
+      "knack packaging"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "KNAGRI.NS",
@@ -12978,6 +14382,16 @@
     "sector": "Agriculture"
   },
   {
+    "symbol": "KSE.NS",
+    "name": "KSE Limited",
+    "industry": "Animal Feed",
+    "aliases": [
+      "kse",
+      "kse limited"
+    ],
+    "sector": "Agriculture"
+  },
+  {
     "symbol": "KSHINTL.NS",
     "name": "KSH International Limited",
     "industry": "Aluminium Copper & Zinc Products",
@@ -13055,6 +14469,16 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "KUSUMGAR.NS",
+    "name": "Kusumgar Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "kusumgar",
+      "kusumgar limited"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
     "symbol": "KWIL.NS",
     "name": "Kwality Wall's (India) Limited",
     "industry": "Dairy Products",
@@ -13064,6 +14488,17 @@
       "kwality wall s india"
     ],
     "sector": "Agriculture"
+  },
+  {
+    "symbol": "LADDERUP.NS",
+    "name": "Ladderup Finance Limited",
+    "industry": "Non Banking Financial Company (NBFC)",
+    "aliases": [
+      "ladderup",
+      "ladderup finance limited",
+      "ladderup finance"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "LAGNAM.NS",
@@ -13099,15 +14534,26 @@
     "sector": "Auto & Mobility"
   },
   {
-    "symbol": "LAL.NS",
-    "name": "Lorenzini Apparels Limited",
-    "industry": "Garments & Apparels",
+    "symbol": "LAKSHMIMIL.NS",
+    "name": "Lakshmi Mills Company Limited",
+    "industry": "Other Textile Products",
     "aliases": [
-      "lal",
-      "lorenzini apparels limited",
-      "lorenzini apparels"
+      "lakshmimil",
+      "lakshmi mills company limited",
+      "lakshmi mills"
     ],
     "sector": "Textiles & Apparel"
+  },
+  {
+    "symbol": "LALITHAA.NS",
+    "name": "Lalithaa Jewellery Mart Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "lalithaa",
+      "lalithaa jewellery mart limited",
+      "lalithaa jewellery mart"
+    ],
+    "sector": "Other"
   },
   {
     "symbol": "LALPATHLAB.NS",
@@ -13131,6 +14577,17 @@
       "lambodhara textiles"
     ],
     "sector": "Textiles & Apparel"
+  },
+  {
+    "symbol": "LANCER.NS",
+    "name": "Lancer Container Lines Limited",
+    "industry": "Logistics Solution Provider",
+    "aliases": [
+      "lancer",
+      "lancer container lines limited",
+      "lancer container lines"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "LANCORHOL.NS",
@@ -13177,15 +14634,15 @@
     "sector": "FMCG & Consumer"
   },
   {
-    "symbol": "LASA.NS",
-    "name": "Lasa Supergenerics Limited",
-    "industry": "Pharmaceuticals",
+    "symbol": "LASERPOWER.NS",
+    "name": "Laser Power & Infra Limited",
+    "industry": "Cables - Electricals",
     "aliases": [
-      "lasa",
-      "lasa supergenerics limited",
-      "lasa supergenerics"
+      "laserpower",
+      "laser power & infra limited",
+      "laser power & infra"
     ],
-    "sector": "Pharma & Healthcare"
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "LATENTVIEW.NS",
@@ -13263,6 +14720,50 @@
       "lcc infotech"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "LCCPROJECT.NS",
+    "name": "LCC Projects Limited",
+    "industry": "Civil Construction",
+    "aliases": [
+      "lccproject",
+      "lcc projects limited",
+      "lcc projects"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "LCL.NS",
+    "name": "Lohia Corp Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "lcl",
+      "lohia corp limited",
+      "lohia"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "LEAPIND.NS",
+    "name": "LEAP India Limited",
+    "industry": "Diversified Commercial Services",
+    "aliases": [
+      "leapind",
+      "leap india limited",
+      "leap india"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "LEENEE.NS",
+    "name": "Lee & Nee Softwares Exports Limited",
+    "industry": "IT Enabled Services",
+    "aliases": [
+      "leenee",
+      "lee & nee softwares exports limited",
+      "lee & nee softwares exports"
+    ],
+    "sector": "Information Technology"
   },
   {
     "symbol": "LEMERITE.NS",
@@ -13443,6 +14944,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "LKPSEC.NS",
+    "name": "LKP Securities Limited",
+    "industry": "Stockbroking & Allied",
+    "aliases": [
+      "lkpsec",
+      "lkp securities limited",
+      "lkp securities"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "LLOYDSENGG.NS",
     "name": "LLOYDS ENGINEERING WORKS LIMITED",
     "industry": "Industrial Products",
@@ -13518,6 +15030,17 @@
       "lords chloro alkali"
     ],
     "sector": "Chemicals"
+  },
+  {
+    "symbol": "LOTUSCHO.NS",
+    "name": "Lotus Chocolate Company Limited",
+    "industry": "Packaged Foods",
+    "aliases": [
+      "lotuscho",
+      "lotus chocolate company limited",
+      "lotus chocolate"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "LOTUSDEV.NS",
@@ -13657,6 +15180,17 @@
     "sector": "Auto & Mobility"
   },
   {
+    "symbol": "LUMINO.NS",
+    "name": "Lumino Industries Limited",
+    "industry": "Cables - Electricals",
+    "aliases": [
+      "lumino",
+      "lumino industries limited",
+      "lumino industries"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "LUPIN.NS",
     "name": "Lupin Limited",
     "industry": "Pharmaceuticals",
@@ -13698,17 +15232,6 @@
       "lyka labs"
     ],
     "sector": "Pharma & Healthcare"
-  },
-  {
-    "symbol": "LYPSAGEMS.NS",
-    "name": "Lypsa Gems & Jewellery Limited",
-    "industry": "Gems Jewellery And Watches",
-    "aliases": [
-      "lypsagems",
-      "lypsa gems & jewellery limited",
-      "lypsa gems & jewellery"
-    ],
-    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "M&M.NS",
@@ -13845,15 +15368,15 @@
     "sector": "Banking & Financial Services"
   },
   {
-    "symbol": "MAHAPE-RE.NS",
-    "name": "Maha Rashtra Apex Corporation Limited-RE",
-    "industry": "Other Financial Services",
+    "symbol": "MAHACOAL.NS",
+    "name": "Mahanadi Coalfields Limited",
+    "industry": "Coal",
     "aliases": [
-      "mahape-re",
-      "maha rashtra apex corporation limited-re",
-      "maha rashtra apex re"
+      "mahacoal",
+      "mahanadi coalfields limited",
+      "mahanadi coalfields"
     ],
-    "sector": "Banking & Financial Services"
+    "sector": "Metals & Mining"
   },
   {
     "symbol": "MAHAPEXLTD.NS",
@@ -13964,6 +15487,17 @@
       "majestic auto"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "MAKERSL.NS",
+    "name": "Makers Laboratories Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "makersl",
+      "makers laboratories limited",
+      "makers laboratories"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "MALLCOM.NS",
@@ -14110,6 +15644,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "MANIKA.NS",
+    "name": "Manika Plastech Limited",
+    "industry": "Plastic Products - Industrial",
+    "aliases": [
+      "manika",
+      "manika plastech limited",
+      "manika plastech"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "MANINDS.NS",
     "name": "Man Industries (India) Limited",
     "industry": "Iron & Steel Products",
@@ -14130,6 +15675,17 @@
       "man infraconstruction"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "MANIPALHOS.NS",
+    "name": "Manipal Health Enterprises Limited",
+    "industry": "Hospital",
+    "aliases": [
+      "manipalhos",
+      "manipal health enterprises limited",
+      "manipal health enterprises"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "MANKIND.NS",
@@ -14439,6 +15995,17 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "MBECL.NS",
+    "name": "Mcnally Bharat Engineering Company Limited",
+    "industry": "Civil Construction",
+    "aliases": [
+      "mbecl",
+      "mcnally bharat engineering company limited",
+      "mcnally bharat engineering"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "MBEL.NS",
     "name": "M & B Engineering Limited",
     "industry": "Civil Construction",
@@ -14473,12 +16040,14 @@
   },
   {
     "symbol": "MCL.NS",
-    "name": "Madhav Copper Limited",
+    "name": "M TEK COPPER LIMITED",
     "industry": "Investment Company",
     "aliases": [
       "mcl",
       "madhav copper limited",
-      "madhav copper"
+      "madhav copper",
+      "m tek copper limited",
+      "m tek copper"
     ],
     "sector": "Banking & Financial Services"
   },
@@ -14550,6 +16119,17 @@
     "sector": "Pharma & Healthcare"
   },
   {
+    "symbol": "MEDICAPQ.NS",
+    "name": "Medi Caps Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "medicapq",
+      "medi caps limited",
+      "medi caps"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
     "symbol": "MEDICO.NS",
     "name": "Medico Remedies Limited",
     "industry": "Pharmaceuticals",
@@ -14604,6 +16184,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "MELSTAR.NS",
+    "name": "Melstar Information Technologies Limited",
+    "industry": "IT Enabled Services",
+    "aliases": [
+      "melstar",
+      "melstar information technologies limited",
+      "melstar information technologies"
+    ],
+    "sector": "Information Technology"
+  },
+  {
     "symbol": "MENNPIS.NS",
     "name": "Menon Pistons Limited",
     "industry": "Auto Components & Equipments",
@@ -14646,6 +16237,17 @@
       "mercantile ventures"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "MERCURYEV.NS",
+    "name": "Mercury Ev-Tech Limited",
+    "industry": "Passenger Cars & Utility Vehicles",
+    "aliases": [
+      "mercuryev",
+      "mercury ev-tech limited",
+      "mercury ev tech"
+    ],
+    "sector": "Auto & Mobility"
   },
   {
     "symbol": "METROBRAND.NS",
@@ -14780,6 +16382,39 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "MIIL.NS",
+    "name": "Meghna Infracon Infrastructure Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "miil",
+      "meghna infracon infrastructure limited",
+      "meghna infracon infrastructure"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "MILKYMIST.NS",
+    "name": "Milky Mist Dairy Food Limited",
+    "industry": "Dairy Products",
+    "aliases": [
+      "milkymist",
+      "milky mist dairy food limited",
+      "milky mist dairy food"
+    ],
+    "sector": "Agriculture"
+  },
+  {
+    "symbol": "MINALIND.NS",
+    "name": "Minal Industries Limited",
+    "industry": "Trading & Distributors",
+    "aliases": [
+      "minalind",
+      "minal industries limited",
+      "minal industries"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "MINDACORP.NS",
     "name": "Minda Corporation Limited",
     "industry": "Auto Components & Equipments",
@@ -14798,17 +16433,6 @@
       "mindteck",
       "mindteck (india) limited",
       "mindteck india"
-    ],
-    "sector": "Information Technology"
-  },
-  {
-    "symbol": "MIRCELECTR.NS",
-    "name": "MIRC Electronics Limited",
-    "industry": "Consumer Electronics",
-    "aliases": [
-      "mircelectr",
-      "mirc electronics limited",
-      "mirc electronics"
     ],
     "sector": "Information Technology"
   },
@@ -14835,6 +16459,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "MITSU.NS",
+    "name": "Mitsu Chem Plast Limited",
+    "industry": "Packaging",
+    "aliases": [
+      "mitsu",
+      "mitsu chem plast limited",
+      "mitsu chem plast"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "MITTAL.NS",
     "name": "Mittal Life Style Limited",
     "industry": "Garments & Apparels",
@@ -14846,6 +16481,28 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "MKEXIM.NS",
+    "name": "M.K. Exim (India) Limited",
+    "industry": "Distributors",
+    "aliases": [
+      "mkexim",
+      "m.k. exim (india) limited",
+      "m k exim india"
+    ],
+    "sector": "Other"
+  },
+  {
+    "symbol": "MKJEWELS.NS",
+    "name": "M. K. Sons Fine Jewels Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "mkjewels",
+      "m. k. sons fine jewels limited",
+      "m k sons fine jewels"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "MKPL.NS",
     "name": "M K Proteins Limited",
     "industry": "Edible Oil",
@@ -14855,6 +16512,17 @@
       "m k proteins"
     ],
     "sector": "Energy & Utilities"
+  },
+  {
+    "symbol": "MLKFOOD.NS",
+    "name": "Milkfood Limited",
+    "industry": "Dairy Products",
+    "aliases": [
+      "mlkfood",
+      "milkfood limited",
+      "milkfood"
+    ],
+    "sector": "Agriculture"
   },
   {
     "symbol": "MMFL.NS",
@@ -14966,6 +16634,17 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "MOHITE.NS",
+    "name": "Mohite Industries Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "mohite",
+      "mohite industries limited",
+      "mohite industries"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
     "symbol": "MOHITIND.NS",
     "name": "Mohit Industries Limited",
     "industry": "Other Textile Products",
@@ -15009,6 +16688,17 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "MOLBIO.NS",
+    "name": "Molbio Diagnostics Limited",
+    "industry": "Medical Equipment & Supplies",
+    "aliases": [
+      "molbio",
+      "molbio diagnostics limited",
+      "molbio diagnostics"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
     "symbol": "MOLDTECH.NS",
     "name": "Mold-Tek Technologies Limited",
     "industry": "Civil Construction",
@@ -15029,6 +16719,17 @@
       "mold tek packaging"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "MOMSBELIEF.NS",
+    "name": "Rays of Belief Limited",
+    "industry": "Hospital",
+    "aliases": [
+      "momsbelief",
+      "rays of belief limited",
+      "rays of belief"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "MONARCH.NS",
@@ -15053,6 +16754,16 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "MONEYVIEW.NS",
+    "name": "Moneyview Limited",
+    "industry": "Financial Technology (Fintech)",
+    "aliases": [
+      "moneyview",
+      "moneyview limited"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "MONTECARLO.NS",
     "name": "Monte Carlo Fashions Limited",
     "industry": "Garments & Apparels",
@@ -15060,6 +16771,27 @@
       "montecarlo",
       "monte carlo fashions limited",
       "monte carlo fashions"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
+    "symbol": "MONTEIL.NS",
+    "name": "MONTEIL LIMITED",
+    "industry": "Garments & Apparels",
+    "aliases": [
+      "monteil",
+      "monteil limited"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
+    "symbol": "MORARJEE.NS",
+    "name": "Morarjee Textiles Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "morarjee",
+      "morarjee textiles limited",
+      "morarjee textiles"
     ],
     "sector": "Textiles & Apparel"
   },
@@ -15131,6 +16863,16 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "MPDL.NS",
+    "name": "MPDL Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "mpdl",
+      "mpdl limited"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "MPHASIS.NS",
     "name": "MphasiS Limited",
     "industry": "Computers - Software & Consulting",
@@ -15139,6 +16881,18 @@
       "mphasis limited"
     ],
     "sector": "Information Technology"
+  },
+  {
+    "symbol": "MPIMANIPAL.NS",
+    "name": "Manipal Payment and Identity Solutions Limited",
+    "industry": "Financial Technology (Fintech)",
+    "aliases": [
+      "mpimanipal",
+      "manipal payment and identity solutions limited",
+      "manipal payment and identity solutions",
+      "manipal payment & identity solutions"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "MPSLTD.NS",
@@ -15162,6 +16916,17 @@
     "sector": "Auto & Mobility"
   },
   {
+    "symbol": "MROTEK.NS",
+    "name": "MRO-TEK Networks Limited",
+    "industry": "Telecom - Equipment & Accessories",
+    "aliases": [
+      "mrotek",
+      "mro-tek networks limited",
+      "mro tek networks"
+    ],
+    "sector": "Telecom & Media"
+  },
+  {
     "symbol": "MRPL.NS",
     "name": "Mangalore Refinery and Petrochemicals Limited",
     "industry": "Refineries & Marketing",
@@ -15172,6 +16937,17 @@
       "mangalore refinery & petrochemicals"
     ],
     "sector": "Energy & Utilities"
+  },
+  {
+    "symbol": "MSL.NS",
+    "name": "Mangalam Seeds Limited",
+    "industry": "Other Agricultural Products",
+    "aliases": [
+      "msl",
+      "mangalam seeds limited",
+      "mangalam seeds"
+    ],
+    "sector": "Agriculture"
   },
   {
     "symbol": "MSPL.NS",
@@ -15273,6 +17049,17 @@
     "sector": "Metals & Mining"
   },
   {
+    "symbol": "MUKESHB.NS",
+    "name": "Mukesh Babu Financial Services Limited",
+    "industry": "Non Banking Financial Company (NBFC)",
+    "aliases": [
+      "mukeshb",
+      "mukesh babu financial services limited",
+      "mukesh babu financial services"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "MUKKA.NS",
     "name": "Mukka Proteins Limited",
     "industry": "Animal Feed",
@@ -15361,6 +17148,17 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "MVELECTRO.NS",
+    "name": "MV Electrosystems Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "mvelectro",
+      "mv electrosystems limited",
+      "mv electrosystems"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "MVGJL.NS",
     "name": "Manoj Vaibhav Gems N Jewellers Limited",
     "industry": "Gems Jewellery And Watches",
@@ -15383,6 +17181,17 @@
     "sector": "Metals & Mining"
   },
   {
+    "symbol": "MYSORPETRO.NS",
+    "name": "Mysore Petro Chemicals Limited",
+    "industry": "Trading - Chemicals",
+    "aliases": [
+      "mysorpetro",
+      "mysore petro chemicals limited",
+      "mysore petro chemicals"
+    ],
+    "sector": "Chemicals"
+  },
+  {
     "symbol": "NACLIND.NS",
     "name": "NACL Industries Limited",
     "industry": "Pesticides & Agrochemicals",
@@ -15390,18 +17199,6 @@
       "naclind",
       "nacl industries limited",
       "nacl industries"
-    ],
-    "sector": "Chemicals"
-  },
-  {
-    "symbol": "NAGAFERT.NS",
-    "name": "Nagarjuna Fertilizers and Chemicals Limited",
-    "industry": "Fertilizers",
-    "aliases": [
-      "nagafert",
-      "nagarjuna fertilizers and chemicals limited",
-      "nagarjuna fertilizers and chemicals",
-      "nagarjuna fertilizers & chemicals"
     ],
     "sector": "Chemicals"
   },
@@ -15844,6 +17641,16 @@
     "sector": "Telecom & Media"
   },
   {
+    "symbol": "NEUEON.NS",
+    "name": "Neueon Corporation Limited",
+    "industry": "Heavy Electrical Equipment",
+    "aliases": [
+      "neueon",
+      "neueon corporation limited"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "NEULANDLAB.NS",
     "name": "Neuland Laboratories Limited",
     "industry": "Pharmaceuticals",
@@ -15961,6 +17768,17 @@
       "nrb industrial bearings"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "NICCOPAR.NS",
+    "name": "Nicco Parks & Resorts Limited",
+    "industry": "Amusement Parks/ Other Recreation",
+    "aliases": [
+      "niccopar",
+      "nicco parks & resorts limited",
+      "nicco parks & resorts"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "NIITLTD.NS",
@@ -16135,6 +17953,18 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "NITYAS.NS",
+    "name": "Nityas Gems and Jewellery Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "nityas",
+      "nityas gems and jewellery limited",
+      "nityas gems and jewellery",
+      "nityas gems & jewellery"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "NIVABUPA.NS",
     "name": "Niva Bupa Health Insurance Company Limited",
     "industry": "General Insurance",
@@ -16232,17 +18062,6 @@
     "sector": "Chemicals"
   },
   {
-    "symbol": "NOVARTIND.NS",
-    "name": "Novartis India Limited",
-    "industry": "Pharmaceuticals",
-    "aliases": [
-      "novartind",
-      "novartis india limited",
-      "novartis india"
-    ],
-    "sector": "Pharma & Healthcare"
-  },
-  {
     "symbol": "NPST.NS",
     "name": "Network People Services Technologies Limited",
     "industry": "Financial Technology (Fintech)",
@@ -16307,6 +18126,17 @@
       "nmdc steel"
     ],
     "sector": "Metals & Mining"
+  },
+  {
+    "symbol": "NTCIND.NS",
+    "name": "NTC Industries Limited",
+    "industry": "Cigarettes & Tobacco Products",
+    "aliases": [
+      "ntcind",
+      "ntc industries limited",
+      "ntc industries"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "NTPC.NS",
@@ -16398,12 +18228,13 @@
   },
   {
     "symbol": "OBCL.NS",
-    "name": "Orissa Bengal Carrier Limited",
+    "name": "OBCL Limited",
     "industry": "Logistics Solution Provider",
     "aliases": [
       "obcl",
       "orissa bengal carrier limited",
-      "orissa bengal carrier"
+      "orissa bengal carrier",
+      "obcl limited"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -16439,6 +18270,17 @@
       "odigma consultancy solutions"
     ],
     "sector": "Information Technology"
+  },
+  {
+    "symbol": "ODYCORP.NS",
+    "name": "Odyssey Corporation Limited",
+    "industry": "Non Banking Financial Company (NBFC)",
+    "aliases": [
+      "odycorp",
+      "odyssey corporation limited",
+      "odyssey"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "OFSS.NS",
@@ -16497,6 +18339,17 @@
     "sector": "Auto & Mobility"
   },
   {
+    "symbol": "OLIL.NS",
+    "name": "Oneclick Logistics India Limited",
+    "industry": "Logistics Solution Provider",
+    "aliases": [
+      "olil",
+      "oneclick logistics india limited",
+      "oneclick logistics india"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "OMAXAUTO.NS",
     "name": "Omax Autos Limited",
     "industry": "Auto Components & Equipments",
@@ -16540,17 +18393,6 @@
     "sector": "Infrastructure & Industrials"
   },
   {
-    "symbol": "OMKARCHEM.NS",
-    "name": "Omkar Speciality Chemicals Limited",
-    "industry": "Specialty Chemicals",
-    "aliases": [
-      "omkarchem",
-      "omkar speciality chemicals limited",
-      "omkar speciality chemicals"
-    ],
-    "sector": "Chemicals"
-  },
-  {
     "symbol": "OMNI.NS",
     "name": "Omnitech Engineering Limited",
     "industry": "Industrial Products",
@@ -16571,6 +18413,17 @@
       "om power transmission"
     ],
     "sector": "Energy & Utilities"
+  },
+  {
+    "symbol": "ONEGLOBAL.NS",
+    "name": "One Global Service Provider Limited",
+    "industry": "Healthcare Service Provider",
+    "aliases": [
+      "oneglobal",
+      "one global service provider limited",
+      "one global service provider"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "ONELIFECAP.NS",
@@ -16618,6 +18471,28 @@
     "sector": "Energy & Utilities"
   },
   {
+    "symbol": "ONIDA.NS",
+    "name": "Onida Electronics Limited",
+    "industry": "Consumer Electronics",
+    "aliases": [
+      "onida",
+      "onida electronics limited",
+      "onida electronics"
+    ],
+    "sector": "Information Technology"
+  },
+  {
+    "symbol": "ONIXSOLAR.NS",
+    "name": "Onix Solar Energy Limited",
+    "industry": "Copper",
+    "aliases": [
+      "onixsolar",
+      "onix solar energy limited",
+      "onix solar energy"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "ONMOBILE.NS",
     "name": "OnMobile Global Limited",
     "industry": "Web based media and service",
@@ -16649,6 +18524,17 @@
       "optiemus infracom"
     ],
     "sector": "Telecom & Media"
+  },
+  {
+    "symbol": "OPTIFIN.NS",
+    "name": "Optimus Finance Limited",
+    "industry": "Non Banking Financial Company (NBFC)",
+    "aliases": [
+      "optifin",
+      "optimus finance limited",
+      "optimus finance"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "ORBTEXP.NS",
@@ -16714,6 +18600,17 @@
       "orient bell"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "ORIENTCABL.NS",
+    "name": "Orient Cables (India) Limited",
+    "industry": "Telecom - Equipment & Accessories",
+    "aliases": [
+      "orientcabl",
+      "orient cables (india) limited",
+      "orient cables india"
+    ],
+    "sector": "Telecom & Media"
   },
   {
     "symbol": "ORIENTCEM.NS",
@@ -16791,6 +18688,17 @@
       "orient technologies"
     ],
     "sector": "Information Technology"
+  },
+  {
+    "symbol": "ORIRAIL.NS",
+    "name": "Oriental Rail Infrastructure Limited",
+    "industry": "Other Industrial Products",
+    "aliases": [
+      "orirail",
+      "oriental rail infrastructure limited",
+      "oriental rail infrastructure"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "ORISSAMINE.NS",
@@ -16904,6 +18812,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "PACIFICI.NS",
+    "name": "Pacific Industries Limited",
+    "industry": "Granites & Marbles",
+    "aliases": [
+      "pacifici",
+      "pacific industries limited",
+      "pacific industries"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "PAGEIND.NS",
     "name": "Page Industries Limited",
     "industry": "Garments & Apparels",
@@ -16991,6 +18910,28 @@
     "sector": "Energy & Utilities"
   },
   {
+    "symbol": "PANCHMAHQ.NS",
+    "name": "Panchmahal Steel Limited",
+    "industry": "Iron & Steel Products",
+    "aliases": [
+      "panchmahq",
+      "panchmahal steel limited",
+      "panchmahal steel"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
+    "symbol": "PANORAMA.NS",
+    "name": "Panorama Studios International Limited",
+    "industry": "Film Production, Distribution & Exhibition",
+    "aliases": [
+      "panorama",
+      "panorama studios international limited",
+      "panorama studios international"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "PANSARI.NS",
     "name": "Pansari Developers Limited",
     "industry": "Residential Commercial Projects",
@@ -17059,6 +19000,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "PARASHLTH.NS",
+    "name": "Paras Healthcare Limited",
+    "industry": "Hospital",
+    "aliases": [
+      "parashlth",
+      "paras healthcare limited",
+      "paras healthcare"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
     "symbol": "PARASPETRO.NS",
     "name": "Paras Petrofils Limited",
     "industry": "Investment Company",
@@ -17068,6 +19020,17 @@
       "paras petrofils"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "PARIN.NS",
+    "name": "Parin Enterprises Limited",
+    "industry": "Furniture, Home Furnishing",
+    "aliases": [
+      "parin",
+      "parin enterprises limited",
+      "parin enterprises"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "PARKHOSPS.NS",
@@ -17090,6 +19053,17 @@
       "apeejay surrendra park hotels"
     ],
     "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "PARNAXLAB.NS",
+    "name": "Parnax Lab Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "parnaxlab",
+      "parnax lab limited",
+      "parnax lab"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "PARSVNATH.NS",
@@ -17202,6 +19176,17 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "PBMPOLY.NS",
+    "name": "PBM Polytex Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "pbmpoly",
+      "pbm polytex limited",
+      "pbm polytex"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
     "symbol": "PCBL.NS",
     "name": "PCBL Chemical Limited",
     "industry": "Carbon Black",
@@ -17277,6 +19262,28 @@
       "peninsula land"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "PERMAGN.NS",
+    "name": "Permanent Magnets Limited",
+    "industry": "Other Electrical Equipment",
+    "aliases": [
+      "permagn",
+      "permanent magnets limited",
+      "permanent magnets"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "PERNIASPOP.NS",
+    "name": "Purple Style Labs Limited",
+    "industry": "Speciality Retail",
+    "aliases": [
+      "perniaspop",
+      "purple style labs limited",
+      "purple style labs"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "PERSISTENT.NS",
@@ -17397,6 +19404,17 @@
       "phoenixltd",
       "the phoenix mills limited",
       "the phoenix mills"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "PHOENXINTL.NS",
+    "name": "Phoenix International Limited",
+    "industry": "Diversified Commercial Services",
+    "aliases": [
+      "phoenxintl",
+      "phoenix international limited",
+      "phoenix international"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -17623,12 +19641,15 @@
   },
   {
     "symbol": "PNC.NS",
-    "name": "Pritish Nandy Communications Limited",
+    "name": "PNC Media and Entertainment Limited",
     "industry": "Film Production Distribution & Exhibition",
     "aliases": [
       "pnc",
       "pritish nandy communications limited",
-      "pritish nandy communications"
+      "pritish nandy communications",
+      "pnc media and entertainment limited",
+      "pnc media and entertainment",
+      "pnc media & entertainment"
     ],
     "sector": "Energy & Utilities"
   },
@@ -17688,6 +19709,17 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "POEL.NS",
+    "name": "POCL Enterprises Limited",
+    "industry": "Commodity Chemicals",
+    "aliases": [
+      "poel",
+      "pocl enterprises limited",
+      "pocl enterprises"
+    ],
+    "sector": "Chemicals"
+  },
+  {
     "symbol": "POKARNA.NS",
     "name": "Pokarna Limited",
     "industry": "Granites & Marbles",
@@ -17737,6 +19769,17 @@
     "aliases": [
       "polyplex",
       "polyplex corporation limited"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "POLYSPIN.NS",
+    "name": "Polyspin Exports Limited",
+    "industry": "Packaging",
+    "aliases": [
+      "polyspin",
+      "polyspin exports limited",
+      "polyspin exports"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -17907,6 +19950,28 @@
     "sector": "Metals & Mining"
   },
   {
+    "symbol": "PRANAV.NS",
+    "name": "Pranav Constructions Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "pranav",
+      "pranav constructions limited",
+      "pranav constructions"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "PRASOLCHEM.NS",
+    "name": "Prasol Chemicals Limited",
+    "industry": "Specialty Chemicals",
+    "aliases": [
+      "prasolchem",
+      "prasol chemicals limited",
+      "prasol chemicals"
+    ],
+    "sector": "Chemicals"
+  },
+  {
     "symbol": "PRAVEG.NS",
     "name": "Praveg Limited",
     "industry": "Hotels & Resorts",
@@ -18067,6 +20132,28 @@
       "prince pipes and fittings limited",
       "prince pipes and fittings",
       "prince pipes & fittings"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "PRIORITY.NS",
+    "name": "Priority Jewels Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "priority",
+      "priority jewels limited",
+      "priority jewels"
+    ],
+    "sector": "Other"
+  },
+  {
+    "symbol": "PRISMX.NS",
+    "name": "Prismx Global Ventures Limited",
+    "industry": "Trading & Distributors",
+    "aliases": [
+      "prismx",
+      "prismx global ventures limited",
+      "prismx global ventures"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -18302,6 +20389,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "QMSMEDI.NS",
+    "name": "QMS Medical Allied Services Limited",
+    "industry": "Medical Equipment & Supplies",
+    "aliases": [
+      "qmsmedi",
+      "qms medical allied services limited",
+      "qms medical allied services"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
     "symbol": "QPOWER.NS",
     "name": "Quality Power Electrical Equipments Limited",
     "industry": "Heavy Electrical Equipment",
@@ -18354,6 +20452,17 @@
       "quint digital"
     ],
     "sector": "Telecom & Media"
+  },
+  {
+    "symbol": "QUINTEGRA.NS",
+    "name": "Quintegra Solutions Limited",
+    "industry": "Computers - Software & Consulting",
+    "aliases": [
+      "quintegra",
+      "quintegra solutions limited",
+      "quintegra solutions"
+    ],
+    "sector": "Information Technology"
   },
   {
     "symbol": "RACE.NS",
@@ -18596,6 +20705,17 @@
       "rama steel tubes"
     ],
     "sector": "Metals & Mining"
+  },
+  {
+    "symbol": "RAMBHAJO.NS",
+    "name": "Advit Jewels Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "rambhajo",
+      "advit jewels limited",
+      "advit jewels"
+    ],
+    "sector": "Other"
   },
   {
     "symbol": "RAMCOCEM.NS",
@@ -18917,6 +21037,17 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "RELINFRA.NS",
+    "name": "Reliance Infrastructure Limited",
+    "industry": "Integrated Power Utilities",
+    "aliases": [
+      "relinfra",
+      "reliance infrastructure limited",
+      "reliance infrastructure"
+    ],
+    "sector": "Energy & Utilities"
+  },
+  {
     "symbol": "RELTD.NS",
     "name": "Ravindra Energy Limited",
     "industry": "Other Electrical Equipment",
@@ -18937,6 +21068,16 @@
       "remsons industries"
     ],
     "sector": "Auto & Mobility"
+  },
+  {
+    "symbol": "RENTOMOJO.NS",
+    "name": "Rentomojo Limited",
+    "industry": "E-Retail/ E-Commerce",
+    "aliases": [
+      "rentomojo",
+      "rentomojo limited"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "RENUKA.NS",
@@ -19027,6 +21168,17 @@
     "sector": "Metals & Mining"
   },
   {
+    "symbol": "RHFL.NS",
+    "name": "Reliance Home Finance Limited",
+    "industry": "Housing Finance Company",
+    "aliases": [
+      "rhfl",
+      "reliance home finance limited",
+      "reliance home finance"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "RHIM.NS",
     "name": "RHI MAGNESITA INDIA LIMITED",
     "industry": "Electrodes & Refractories",
@@ -19067,6 +21219,17 @@
       "riil",
       "reliance industrial infrastructure limited",
       "reliance industrial infrastructure"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "RIR.NS",
+    "name": "RIR Power Electronics Limited",
+    "industry": "Other Electrical Equipment",
+    "aliases": [
+      "rir",
+      "rir power electronics limited",
+      "rir power electronics"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -19368,6 +21531,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "RRECL.NS",
+    "name": "RDB Real Estate Constructions Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "rrecl",
+      "rdb real estate constructions limited",
+      "rdb real estate constructions"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "RRIL.NS",
     "name": "RRIL Limited",
     "industry": "Other Textile Products",
@@ -19465,6 +21639,17 @@
     "sector": "Energy & Utilities"
   },
   {
+    "symbol": "RTSPOWR.NS",
+    "name": "RTS Power Corporation Limited",
+    "industry": "Other Electrical Equipment",
+    "aliases": [
+      "rtspowr",
+      "rts power corporation limited",
+      "rts power"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "RUBFILA.NS",
     "name": "Rubfila International Limited",
     "industry": "Rubber",
@@ -19529,6 +21714,17 @@
       "rudra global infra products"
     ],
     "sector": "Metals & Mining"
+  },
+  {
+    "symbol": "RUNWALENTR.NS",
+    "name": "Runwal Enterprises Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "runwalentr",
+      "runwal enterprises limited",
+      "runwal enterprises"
+    ],
+    "sector": "Other"
   },
   {
     "symbol": "RUPA.NS",
@@ -19615,6 +21811,17 @@
       "saatvikgl",
       "saatvik green energy limited",
       "saatvik green energy"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SAB.NS",
+    "name": "SAB Industries Limited",
+    "industry": "Civil Construction",
+    "aliases": [
+      "sab",
+      "sab industries limited",
+      "sab industries"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -19713,6 +21920,17 @@
       "sahyadri",
       "sahyadri industries limited",
       "sahyadri industries"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SAICAPI.NS",
+    "name": "Sai Capital Limited",
+    "industry": "Diversified Commercial Services",
+    "aliases": [
+      "saicapi",
+      "sai capital limited",
+      "sai capital"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -19837,6 +22055,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "SAMBANDAM.NS",
+    "name": "Sambandam Spinning Mills Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "sambandam",
+      "sambandam spinning mills limited",
+      "sambandam spinning mills"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
     "symbol": "SAMBHAAV.NS",
     "name": "Sambhaav Media Limited",
     "industry": "Electronic Media",
@@ -19903,17 +22132,6 @@
     "sector": "Textiles & Apparel"
   },
   {
-    "symbol": "SANCO.NS",
-    "name": "Sanco Industries Limited",
-    "industry": "TRADING",
-    "aliases": [
-      "sanco",
-      "sanco industries limited",
-      "sanco industries"
-    ],
-    "sector": "Infrastructure & Industrials"
-  },
-  {
     "symbol": "SANDESH.NS",
     "name": "The Sandesh Limited",
     "industry": "Print Media",
@@ -19969,17 +22187,6 @@
     "sector": "Infrastructure & Industrials"
   },
   {
-    "symbol": "SANGINITA.NS",
-    "name": "Sanginita Chemicals Limited",
-    "industry": "Specialty Chemicals",
-    "aliases": [
-      "sanginita",
-      "sanginita chemicals limited",
-      "sanginita chemicals"
-    ],
-    "sector": "Chemicals"
-  },
-  {
     "symbol": "SANOFI.NS",
     "name": "Sanofi India Limited",
     "industry": "Pharmaceuticals",
@@ -20021,6 +22228,17 @@
       "sanstar limited"
     ],
     "sector": "Agriculture"
+  },
+  {
+    "symbol": "SANWARIA.NS",
+    "name": "Sanwaria Consumer Limited",
+    "industry": "Other Food Products",
+    "aliases": [
+      "sanwaria",
+      "sanwaria consumer limited",
+      "sanwaria consumer"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "SAPPHIRE.NS",
@@ -20100,17 +22318,6 @@
     "sector": "Information Technology"
   },
   {
-    "symbol": "SASTASUNDR.NS",
-    "name": "Sastasundar Ventures Limited",
-    "industry": "Healthcare Service Provider",
-    "aliases": [
-      "sastasundr",
-      "sastasundar ventures limited",
-      "sastasundar ventures"
-    ],
-    "sector": "Pharma & Healthcare"
-  },
-  {
     "symbol": "SATIA.NS",
     "name": "Satia Industries Limited",
     "industry": "Paper & Paper Products",
@@ -20153,6 +22360,17 @@
       "sayaji hotels"
     ],
     "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "SAYAJIIND.NS",
+    "name": "Sayaji Industries Limited",
+    "industry": "Other Agricultural Products",
+    "aliases": [
+      "sayajiind",
+      "sayaji industries limited",
+      "sayaji industries"
+    ],
+    "sector": "Agriculture"
   },
   {
     "symbol": "SBC.NS",
@@ -20208,6 +22426,17 @@
       "sbi cards and payment services limited",
       "sbi cards and payment services",
       "sbi cards & payment services"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "SBIFUNDS.NS",
+    "name": "SBI Funds Management Limited",
+    "industry": "Asset Management Company",
+    "aliases": [
+      "sbifunds",
+      "sbi funds management limited",
+      "sbi funds management"
     ],
     "sector": "Banking & Financial Services"
   },
@@ -20402,15 +22631,15 @@
     "sector": "Infrastructure & Industrials"
   },
   {
-    "symbol": "SELMC.NS",
-    "name": "SEL Manufacturing Company Limited",
-    "industry": "Other Textile Products",
+    "symbol": "SEKURITIND.NS",
+    "name": "Saint Gobain Sekurit India Limited",
+    "industry": "Auto Components & Equipments",
     "aliases": [
-      "selmc",
-      "sel manufacturing company limited",
-      "sel manufacturing"
+      "sekuritind",
+      "saint gobain sekurit india limited",
+      "saint gobain sekurit india"
     ],
-    "sector": "Textiles & Apparel"
+    "sector": "Auto & Mobility"
   },
   {
     "symbol": "SEMAC.NS",
@@ -20523,6 +22752,17 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "SFCTECH.NS",
+    "name": "SFC Environmental Technologies Limited",
+    "industry": "Waste Management",
+    "aliases": [
+      "sfctech",
+      "sfc environmental technologies limited",
+      "sfc environmental technologies"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "SFL.NS",
     "name": "Sheela Foam Limited",
     "industry": "Furniture Home Furnishing",
@@ -20567,6 +22807,17 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "SGLRES.NS",
+    "name": "SGL Resources Limited",
+    "industry": "IT Enabled Services",
+    "aliases": [
+      "sglres",
+      "sgl resources limited",
+      "sgl resources"
+    ],
+    "sector": "Information Technology"
+  },
+  {
     "symbol": "SGMART.NS",
     "name": "SG Mart Limited",
     "industry": "Trading - Metals",
@@ -20576,6 +22827,17 @@
       "sg mart"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SGRL.NS",
+    "name": "Shree Ganesh Remedies Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "sgrl",
+      "shree ganesh remedies limited",
+      "shree ganesh remedies"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "SHADOWFAX.NS",
@@ -20609,6 +22871,17 @@
       "shah alloys"
     ],
     "sector": "Metals & Mining"
+  },
+  {
+    "symbol": "SHAHINVEST.NS",
+    "name": "Shah Investor's Home Limited",
+    "industry": "Stockbroking & Allied",
+    "aliases": [
+      "shahinvest",
+      "shah investor's home limited",
+      "shah investor s home"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "SHAILY.NS",
@@ -20663,6 +22936,17 @@
       "shankara building products"
     ],
     "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "SHANKESH.NS",
+    "name": "Shankesh Jewellers Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "shankesh",
+      "shankesh jewellers limited",
+      "shankesh jewellers"
+    ],
+    "sector": "Other"
   },
   {
     "symbol": "SHANTI.NS",
@@ -20775,6 +23059,17 @@
     "sector": "Telecom & Media"
   },
   {
+    "symbol": "SHERVANI.NS",
+    "name": "Shervani Industrial Syndicate Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "shervani",
+      "shervani industrial syndicate limited",
+      "shervani industrial syndicate"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "SHILCTECH.NS",
     "name": "Shilchar Technologies Limited",
     "industry": "Heavy Electrical Equipment",
@@ -20784,6 +23079,17 @@
       "shilchar technologies"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SHILGRAVQ.NS",
+    "name": "Shilp Gravures Limited",
+    "industry": "Aluminium, Copper & Zinc Products",
+    "aliases": [
+      "shilgravq",
+      "shilp gravures limited",
+      "shilp gravures"
+    ],
+    "sector": "Metals & Mining"
   },
   {
     "symbol": "SHILPAMED.NS",
@@ -20806,6 +23112,38 @@
       "sharat industries"
     ],
     "sector": "Agriculture"
+  },
+  {
+    "symbol": "SHIPROCKET.NS",
+    "name": "Shiprocket Limited",
+    "industry": "E-Retail/ E-Commerce",
+    "aliases": [
+      "shiprocket",
+      "shiprocket limited"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "SHIVAAGRO.NS",
+    "name": "Shiva Global Agro Industries Limited",
+    "industry": "Fertilizers",
+    "aliases": [
+      "shivaagro",
+      "shiva global agro industries limited",
+      "shiva global agro industries"
+    ],
+    "sector": "Chemicals"
+  },
+  {
+    "symbol": "SHIVACEM.NS",
+    "name": "Shiva Cement Limited",
+    "industry": "Cement & Cement Products",
+    "aliases": [
+      "shivacem",
+      "shiva cement limited",
+      "shiva cement"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "SHIVALIK.NS",
@@ -20883,6 +23221,17 @@
       "shoppers stop"
     ],
     "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "SHRADDHA.NS",
+    "name": "Shraddha Prime Projects Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "shraddha",
+      "shraddha prime projects limited",
+      "shraddha prime projects"
+    ],
+    "sector": "Other"
   },
   {
     "symbol": "SHRADHA.NS",
@@ -20997,12 +23346,14 @@
   },
   {
     "symbol": "SHRIPISTON.NS",
-    "name": "Shriram Pistons & Rings Limited",
+    "name": "SPR Auto Technologies Limited",
     "industry": "Auto Components & Equipments",
     "aliases": [
       "shripiston",
       "shriram pistons & rings limited",
-      "shriram pistons & rings"
+      "shriram pistons & rings",
+      "spr auto technologies limited",
+      "spr auto technologies"
     ],
     "sector": "Auto & Mobility"
   },
@@ -21027,6 +23378,28 @@
       "shriram properties"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SHRJAGP.NS",
+    "name": "Shri Jagdamba Polymers Limited",
+    "industry": "Packaging",
+    "aliases": [
+      "shrjagp",
+      "shri jagdamba polymers limited",
+      "shri jagdamba polymers"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SHUKRAMED.NS",
+    "name": "Shukra Medtech Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "shukramed",
+      "shukra medtech limited",
+      "shukra medtech"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "SHYAMCENT.NS",
@@ -21083,6 +23456,17 @@
       "sical logistics"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SIEL.NS",
+    "name": "Superior Industrial Enterprises Limited",
+    "industry": "Edible Oil",
+    "aliases": [
+      "siel",
+      "superior industrial enterprises limited",
+      "superior industrial enterprises"
+    ],
+    "sector": "Energy & Utilities"
   },
   {
     "symbol": "SIEMENS.NS",
@@ -21217,17 +23601,6 @@
     "sector": "Banking & Financial Services"
   },
   {
-    "symbol": "SILLYMONKS.NS",
-    "name": "Silly Monks Entertainment Limited",
-    "industry": "Media & Entertainment",
-    "aliases": [
-      "sillymonks",
-      "silly monks entertainment limited",
-      "silly monks entertainment"
-    ],
-    "sector": "Telecom & Media"
-  },
-  {
     "symbol": "SILVERTUC.NS",
     "name": "Silver Touch Technologies Limited",
     "industry": "Computers - Software & Consulting",
@@ -21259,6 +23632,17 @@
       "simplex infrastructures"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SIMPLXREA.NS",
+    "name": "Simplex Realty Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "simplxrea",
+      "simplex realty limited",
+      "simplex realty"
+    ],
+    "sector": "Real Estate"
   },
   {
     "symbol": "SINCLAIR.NS",
@@ -21424,6 +23808,17 @@
     "sector": "FMCG & Consumer"
   },
   {
+    "symbol": "SKYWAYS.NS",
+    "name": "Skyways Air Services Limited",
+    "industry": "Logistics Solution Provider",
+    "aliases": [
+      "skyways",
+      "skyways air services limited",
+      "skyways air services"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "SMARTLINK.NS",
     "name": "Smartlink Holdings Limited",
     "industry": "Computers Hardware & Equipments",
@@ -21457,6 +23852,17 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "SMLMAH-RE.NS",
+    "name": "SML Mahindra Limited-RE",
+    "industry": "",
+    "aliases": [
+      "smlmah-re",
+      "sml mahindra limited-re",
+      "sml mahindra re"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "SMLMAH.NS",
     "name": "SML Mahindra Limited",
     "industry": "Commercial Vehicles",
@@ -21486,6 +23892,17 @@
       "smspharma",
       "sms pharmaceuticals limited",
       "sms pharmaceuticals"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
+    "symbol": "SMT.NS",
+    "name": "Sahajanand Medical Technologies Limited",
+    "industry": "Medical Equipment & Supplies",
+    "aliases": [
+      "smt",
+      "sahajanand medical technologies limited",
+      "sahajanand medical technologies"
     ],
     "sector": "Pharma & Healthcare"
   },
@@ -21597,6 +24014,17 @@
       "somi conveyor beltings"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SONA.NS",
+    "name": "Sonaselection India Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "sona",
+      "sonaselection india limited",
+      "sonaselection india"
+    ],
+    "sector": "Textiles & Apparel"
   },
   {
     "symbol": "SONACOMS.NS",
@@ -21743,6 +24171,28 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "SPECTSTM.NS",
+    "name": "Spectrum Talent Management Limited",
+    "industry": "Diversified Commercial Services",
+    "aliases": [
+      "spectstm",
+      "spectrum talent management limited",
+      "spectrum talent management"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SPELS.NS",
+    "name": "SPEL Semiconductor Limited",
+    "industry": "Other Electrical Equipment",
+    "aliases": [
+      "spels",
+      "spel semiconductor limited",
+      "spel semiconductor"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "SPENCERS.NS",
     "name": "Spencer's Retail Limited",
     "industry": "Diversified Retail",
@@ -21863,6 +24313,28 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "SRIKPRIND.NS",
+    "name": "Sri KPR Industries Limited",
+    "industry": "Plastic Products - Industrial",
+    "aliases": [
+      "srikprind",
+      "sri kpr industries limited",
+      "sri kpr industries"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SRIT.NS",
+    "name": "SRIT India Limited",
+    "industry": "IT Enabled Services",
+    "aliases": [
+      "srit",
+      "srit india limited",
+      "srit india"
+    ],
+    "sector": "Information Technology"
+  },
+  {
     "symbol": "SRM.NS",
     "name": "SRM Contractors Limited",
     "industry": "Civil Construction",
@@ -21894,6 +24366,17 @@
       "saraswati saree depot"
     ],
     "sector": "Textiles & Apparel"
+  },
+  {
+    "symbol": "SSRETAIL.NS",
+    "name": "SS Retail Limited",
+    "industry": "Speciality Retail",
+    "aliases": [
+      "ssretail",
+      "ss retail limited",
+      "ss retail"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "SSWL.NS",
@@ -21996,6 +24479,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "STEAMHOUSE.NS",
+    "name": "Steamhouse India Limited",
+    "industry": "Industrial Gases",
+    "aliases": [
+      "steamhouse",
+      "steamhouse india limited",
+      "steamhouse india"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "STEELCAS.NS",
     "name": "Steelcast Limited",
     "industry": "Castings & Forgings",
@@ -22060,6 +24554,17 @@
       "stl networks"
     ],
     "sector": "Telecom & Media"
+  },
+  {
+    "symbol": "STLSTRINF.NS",
+    "name": "Steel Strips Infrastructures Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "stlstrinf",
+      "steel strips infrastructures limited",
+      "steel strips infrastructures"
+    ],
+    "sector": "Metals & Mining"
   },
   {
     "symbol": "STLTECH.NS",
@@ -22182,6 +24687,17 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "SUDARSHAN.NS",
+    "name": "Sudarshan Pharma Industries Limited",
+    "industry": "Specialty Chemicals",
+    "aliases": [
+      "sudarshan",
+      "sudarshan pharma industries limited",
+      "sudarshan pharma industries"
+    ],
+    "sector": "Chemicals"
+  },
+  {
     "symbol": "SUDEEPPHRM.NS",
     "name": "Sudeep Pharma Limited",
     "industry": "Pharmaceuticals",
@@ -22213,6 +24729,17 @@
       "sula vineyards"
     ],
     "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "SUMEDHA.NS",
+    "name": "Sumedha Fiscal Services Limited",
+    "industry": "Other Financial Services",
+    "aliases": [
+      "sumedha",
+      "sumedha fiscal services limited",
+      "sumedha fiscal services"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "SUMEETINDS.NS",
@@ -22337,6 +24864,17 @@
     "sector": "Metals & Mining"
   },
   {
+    "symbol": "SUNLOC.NS",
+    "name": "Sunil Healthcare Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "sunloc",
+      "sunil healthcare limited",
+      "sunil healthcare"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
     "symbol": "SUNPHARMA.NS",
     "name": "Sun Pharmaceutical Industries Limited",
     "industry": "Pharmaceuticals",
@@ -22348,6 +24886,39 @@
       "sun pharmaceutical industries"
     ],
     "sector": "Pharma & Healthcare"
+  },
+  {
+    "symbol": "SUNRAKSHAK.NS",
+    "name": "Sunrakshakk Industries India Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "sunrakshak",
+      "sunrakshakk industries india limited",
+      "sunrakshakk industries india"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
+    "symbol": "SUNSHIEL.NS",
+    "name": "Sunshield Chemicals Limited",
+    "industry": "Specialty Chemicals",
+    "aliases": [
+      "sunshiel",
+      "sunshield chemicals limited",
+      "sunshield chemicals"
+    ],
+    "sector": "Chemicals"
+  },
+  {
+    "symbol": "SUNSHINE.NS",
+    "name": "Sunshine Pictures Limited",
+    "industry": "Film Production, Distribution & Exhibition",
+    "aliases": [
+      "sunshine",
+      "sunshine pictures limited",
+      "sunshine pictures"
+    ],
+    "sector": "Other"
   },
   {
     "symbol": "SUNTECK.NS",
@@ -22457,6 +25028,17 @@
       "supriya lifescience"
     ],
     "sector": "Pharma & Healthcare"
+  },
+  {
+    "symbol": "SUPTANERY.NS",
+    "name": "Super Tannery Limited",
+    "industry": "Leather And Leather Products",
+    "aliases": [
+      "suptanery",
+      "super tannery limited",
+      "super tannery"
+    ],
+    "sector": "Textiles & Apparel"
   },
   {
     "symbol": "SURAJEST.NS",
@@ -22615,6 +25197,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "SVGLOBAL.NS",
+    "name": "S V Global Mill Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "svglobal",
+      "s v global mill limited",
+      "s v global mill"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "SVLL.NS",
     "name": "Shree Vasu Logistics Limited",
     "industry": "Logistics Solution Provider",
@@ -22660,6 +25253,17 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "SWARAJ.NS",
+    "name": "Swaraj Suiting Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "swaraj",
+      "swaraj suiting limited",
+      "swaraj suiting"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
     "symbol": "SWARAJENG.NS",
     "name": "Swaraj Engines Limited",
     "industry": "Compressors Pumps & Diesel Engines",
@@ -22667,6 +25271,28 @@
       "swarajeng",
       "swaraj engines limited",
       "swaraj engines"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SWARNSAR.NS",
+    "name": "Swarnsarita Jewels India Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "swarnsar",
+      "swarnsarita jewels india limited",
+      "swarnsarita jewels india"
+    ],
+    "sector": "Other"
+  },
+  {
+    "symbol": "SWASTIKAIN.NS",
+    "name": "Swastika Infra Limited",
+    "industry": "Civil Construction",
+    "aliases": [
+      "swastikain",
+      "swastika infra limited",
+      "swastika infra"
     ],
     "sector": "Infrastructure & Industrials"
   },
@@ -22692,6 +25318,17 @@
     "sector": "FMCG & Consumer"
   },
   {
+    "symbol": "SWISSMLTRY.NS",
+    "name": "Swiss Military Consumer Goods Limited",
+    "industry": "Diversified consumer products",
+    "aliases": [
+      "swissmltry",
+      "swiss military consumer goods limited",
+      "swiss military consumer goods"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
     "symbol": "SWSOLAR.NS",
     "name": "Sterling and Wilson Renewable Energy Limited",
     "industry": "Civil Construction",
@@ -22702,6 +25339,17 @@
       "sterling & wilson renewable energy"
     ],
     "sector": "Energy & Utilities"
+  },
+  {
+    "symbol": "SYMBIOTEC.NS",
+    "name": "Symbiotec Pharmalab Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "symbiotec",
+      "symbiotec pharmalab limited",
+      "symbiotec pharmalab"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "SYMPHONY.NS",
@@ -22793,12 +25441,13 @@
   },
   {
     "symbol": "TAKE.NS",
-    "name": "Take Solutions Limited",
+    "name": "TAKE Limited",
     "industry": "Healthcare Research Analytics & Technology",
     "aliases": [
       "take",
       "take solutions limited",
-      "take solutions"
+      "take solutions",
+      "take limited"
     ],
     "sector": "Information Technology"
   },
@@ -22823,6 +25472,17 @@
       "tamboli industries"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "TANAA.NS",
+    "name": "Taneja Aerospace & Aviation Limited",
+    "industry": "Aerospace & Defense",
+    "aliases": [
+      "tanaa",
+      "taneja aerospace & aviation limited",
+      "taneja aerospace & aviation"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "TANLA.NS",
@@ -23156,6 +25816,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "TECHNOCRAF.NS",
+    "name": "Technocraft Ventures Limited",
+    "industry": "Water Supply & Management",
+    "aliases": [
+      "technocraf",
+      "technocraft ventures limited",
+      "technocraft ventures"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "TECHNOE.NS",
     "name": "Techno Electric & Engineering Company Limited",
     "industry": "Civil Construction",
@@ -23223,6 +25894,17 @@
     "sector": "Metals & Mining"
   },
   {
+    "symbol": "TEMPSENS.NS",
+    "name": "Tempsens Instruments (India) Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "tempsens",
+      "tempsens instruments (india) limited",
+      "tempsens instruments india"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "TENNIND.NS",
     "name": "Tenneco Clean Air India Limited",
     "industry": "Auto Components & Equipments",
@@ -23232,6 +25914,17 @@
       "tenneco clean air india"
     ],
     "sector": "Auto & Mobility"
+  },
+  {
+    "symbol": "TERAI.NS",
+    "name": "Terai Tea Company Limited",
+    "industry": "Tea & Coffee",
+    "aliases": [
+      "terai",
+      "terai tea company limited",
+      "terai tea"
+    ],
+    "sector": "Agriculture"
   },
   {
     "symbol": "TERASOFT.NS",
@@ -23311,6 +26004,17 @@
       "tgb banquets & hotels"
     ],
     "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "TGVSL.NS",
+    "name": "TGV Sraac Limited",
+    "industry": "Commodity Chemicals",
+    "aliases": [
+      "tgvsl",
+      "tgv sraac limited",
+      "tgv sraac"
+    ],
+    "sector": "Chemicals"
   },
   {
     "symbol": "THACKER.NS",
@@ -23498,6 +26202,17 @@
       "tijaria polypipes"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "TIKONA.NS",
+    "name": "Tikona Communication Limited",
+    "industry": "Other Telecom Services",
+    "aliases": [
+      "tikona",
+      "tikona communication limited",
+      "tikona communication"
+    ],
+    "sector": "Telecom & Media"
   },
   {
     "symbol": "TIL.NS",
@@ -23709,6 +26424,17 @@
     "sector": "Auto & Mobility"
   },
   {
+    "symbol": "TONBO.NS",
+    "name": "Tonbo Imaging India Limited",
+    "industry": "Aerospace & Defense",
+    "aliases": [
+      "tonbo",
+      "tonbo imaging india limited",
+      "tonbo imaging india"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "TORNTPHARM.NS",
     "name": "Torrent Pharmaceuticals Limited",
     "industry": "Pharmaceuticals",
@@ -23754,6 +26480,17 @@
     "sector": "FMCG & Consumer"
   },
   {
+    "symbol": "TOYAMSL.NS",
+    "name": "Toyam Sports Limited",
+    "industry": "Other Financial Services",
+    "aliases": [
+      "toyamsl",
+      "toyam sports limited",
+      "toyam sports"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "TPHQ.NS",
     "name": "Teamo Productions HQ Limited",
     "industry": "Civil Construction",
@@ -23785,6 +26522,17 @@
       "tracxn technologies"
     ],
     "sector": "Information Technology"
+  },
+  {
+    "symbol": "TRANSCOR.NS",
+    "name": "Transcorp International Limited",
+    "industry": "Other Financial Services",
+    "aliases": [
+      "transcor",
+      "transcorp international limited",
+      "transcorp international"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "TRANSPEK.NS",
@@ -23905,6 +26653,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "TRITONV.NS",
+    "name": "Triton Valves Limited",
+    "industry": "Auto Components & Equipments",
+    "aliases": [
+      "tritonv",
+      "triton valves limited",
+      "triton valves"
+    ],
+    "sector": "Auto & Mobility"
+  },
+  {
     "symbol": "TRITURBINE.NS",
     "name": "Triveni Turbine Limited",
     "industry": "Heavy Electrical Equipment",
@@ -23925,6 +26684,17 @@
       "triveni engineering & industries"
     ],
     "sector": "Agriculture"
+  },
+  {
+    "symbol": "TRIVENIPT.NS",
+    "name": "Triveni Power Transmission Limited",
+    "industry": "Power - Transmission",
+    "aliases": [
+      "trivenipt",
+      "triveni power transmission limited",
+      "triveni power transmission"
+    ],
+    "sector": "Energy & Utilities"
   },
   {
     "symbol": "TRU.NS",
@@ -24002,6 +26772,28 @@
       "tata teleservices maharashtra"
     ],
     "sector": "Telecom & Media"
+  },
+  {
+    "symbol": "TURTLEMINT.NS",
+    "name": "Turtlemint Fintech Solutions Limited",
+    "industry": "Financial Technology (Fintech)",
+    "aliases": [
+      "turtlemint",
+      "turtlemint fintech solutions limited",
+      "turtlemint fintech solutions"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "TUTIALKA.NS",
+    "name": "Tuticorin Alkali Chemicals & Fertilizers Limited",
+    "industry": "Commodity Chemicals",
+    "aliases": [
+      "tutialka",
+      "tuticorin alkali chemicals & fertilizers limited",
+      "tuticorin alkali chemicals & fertilizers"
+    ],
+    "sector": "Chemicals"
   },
   {
     "symbol": "TVSELECT.NS",
@@ -24110,6 +26902,17 @@
       "uco bank"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "UDAYJEW.NS",
+    "name": "Uday Jewellery Industries Limited",
+    "industry": "Gems, Jewellery And Watches",
+    "aliases": [
+      "udayjew",
+      "uday jewellery industries limited",
+      "uday jewellery industries"
+    ],
+    "sector": "Other"
   },
   {
     "symbol": "UDS.NS",
@@ -24240,17 +27043,6 @@
       "umesltd",
       "usha martin education & solutions limited",
       "usha martin education & solutions"
-    ],
-    "sector": "Telecom & Media"
-  },
-  {
-    "symbol": "UMIYA-MRO.NS",
-    "name": "UMIYA BUILDCON LIMITED",
-    "industry": "Telecom - Equipment & Accessories",
-    "aliases": [
-      "umiya-mro",
-      "umiya buildcon limited",
-      "umiya buildcon"
     ],
     "sector": "Telecom & Media"
   },
@@ -24430,6 +27222,17 @@
     "sector": "Auto & Mobility"
   },
   {
+    "symbol": "UPHOT.NS",
+    "name": "U P Hotels Limited",
+    "industry": "Hotels & Resorts",
+    "aliases": [
+      "uphot",
+      "u p hotels limited",
+      "u p hotels"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
     "symbol": "UPL.NS",
     "name": "UPL Limited",
     "industry": "Pesticides & Agrochemicals",
@@ -24573,6 +27376,17 @@
     "sector": "Agriculture"
   },
   {
+    "symbol": "VADILENT.NS",
+    "name": "Vadilal Enterprises Limited",
+    "industry": "Dairy Products",
+    "aliases": [
+      "vadilent",
+      "vadilal enterprises limited",
+      "vadilal enterprises"
+    ],
+    "sector": "Agriculture"
+  },
+  {
     "symbol": "VAIBHAVGBL.NS",
     "name": "Vaibhav Global Limited",
     "industry": "Gems Jewellery And Watches",
@@ -24627,6 +27441,17 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "VAML.NS",
+    "name": "Vedanta Aluminium Metal Limited",
+    "industry": "Aluminium",
+    "aliases": [
+      "vaml",
+      "vedanta aluminium metal limited",
+      "vedanta aluminium metal"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "VARDHACRLC.NS",
     "name": "Vardhman Acrylics Limited",
     "industry": "Other Textile Products",
@@ -24649,6 +27474,17 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "VARMORA.NS",
+    "name": "Varmora Granito Limited",
+    "industry": "Ceramics",
+    "aliases": [
+      "varmora",
+      "varmora granito limited",
+      "varmora granito"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "VARROC.NS",
     "name": "Varroc Engineering Limited",
     "industry": "Auto Components & Equipments",
@@ -24669,6 +27505,17 @@
       "vascon engineers"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "VASUPRADA.NS",
+    "name": "Shri Vasuprada Plantations Limited",
+    "industry": "Tea & Coffee",
+    "aliases": [
+      "vasuprada",
+      "shri vasuprada plantations limited",
+      "shri vasuprada plantations"
+    ],
+    "sector": "Agriculture"
   },
   {
     "symbol": "VASWANI.NS",
@@ -24704,6 +27551,17 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "VEDAVAAG.NS",
+    "name": "VEDAVAAG Systems Limited",
+    "industry": "IT Enabled Services",
+    "aliases": [
+      "vedavaag",
+      "vedavaag systems limited",
+      "vedavaag systems"
+    ],
+    "sector": "Information Technology"
+  },
+  {
     "symbol": "VEDL.NS",
     "name": "Vedanta Limited",
     "industry": "Diversified Metals",
@@ -24715,6 +27573,17 @@
     "sector": "Metals & Mining"
   },
   {
+    "symbol": "VEDPOWER.NS",
+    "name": "Vedanta Power Limited",
+    "industry": "Power Generation",
+    "aliases": [
+      "vedpower",
+      "vedanta power limited",
+      "vedanta power"
+    ],
+    "sector": "Energy & Utilities"
+  },
+  {
     "symbol": "VEEDOL.NS",
     "name": "Veedol Corporation Limited",
     "industry": "Lubricants",
@@ -24723,6 +27592,28 @@
       "veedol corporation limited"
     ],
     "sector": "Energy & Utilities"
+  },
+  {
+    "symbol": "VEEFIN.NS",
+    "name": "Veefin Solutions Limited",
+    "industry": "IT Enabled Services",
+    "aliases": [
+      "veefin",
+      "veefin solutions limited",
+      "veefin solutions"
+    ],
+    "sector": "Information Technology"
+  },
+  {
+    "symbol": "VEEGALAND.NS",
+    "name": "Veegaland Developers Limited",
+    "industry": "Residential, Commercial Projects",
+    "aliases": [
+      "veegaland",
+      "veegaland developers limited",
+      "veegaland developers"
+    ],
+    "sector": "Real Estate"
   },
   {
     "symbol": "VELJAN.NS",
@@ -24824,6 +27715,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "VGCL.NS",
+    "name": "Vibrant Global Capital Limited",
+    "industry": "Non Banking Financial Company (NBFC)",
+    "aliases": [
+      "vgcl",
+      "vibrant global capital limited",
+      "vibrant global capital"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "VGL.NS",
     "name": "VARVEE GLOBAL LIMITED",
     "industry": "Other Textile Products",
@@ -24910,6 +27812,17 @@
       "viji finance"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "VIJSOLX.NS",
+    "name": "Vijay Solvex Limited",
+    "industry": "Edible Oil",
+    "aliases": [
+      "vijsolx",
+      "vijay solvex limited",
+      "vijay solvex"
+    ],
+    "sector": "Energy & Utilities"
   },
   {
     "symbol": "VIKASECO.NS",
@@ -25077,6 +27990,28 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "VIRTUALG.NS",
+    "name": "Virtual Global Education Limited",
+    "industry": "Education",
+    "aliases": [
+      "virtualg",
+      "virtual global education limited",
+      "virtual global education"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "VISACHROME.NS",
+    "name": "VISA Chrome Limited",
+    "industry": "Ferro & Silica Manganese",
+    "aliases": [
+      "visachrome",
+      "visa chrome limited",
+      "visa chrome"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "VISAKAIND.NS",
     "name": "Visaka Industries Limited",
     "industry": "Cement & Cement Products",
@@ -25088,15 +28023,15 @@
     "sector": "Infrastructure & Industrials"
   },
   {
-    "symbol": "VISASTEEL.NS",
-    "name": "Visa Steel Limited",
-    "industry": "Ferro & Silica Manganese",
+    "symbol": "VISHAL.NS",
+    "name": "Vishal Fabrics Limited",
+    "industry": "Garments & Apparels",
     "aliases": [
-      "visasteel",
-      "visa steel limited",
-      "visa steel"
+      "vishal",
+      "vishal fabrics limited",
+      "vishal fabrics"
     ],
-    "sector": "Metals & Mining"
+    "sector": "Textiles & Apparel"
   },
   {
     "symbol": "VISHNU.NS",
@@ -25121,6 +28056,18 @@
     "sector": "Agriculture"
   },
   {
+    "symbol": "VISL.NS",
+    "name": "Vedanta Iron and Steel Limited",
+    "industry": "Iron & Steel",
+    "aliases": [
+      "visl",
+      "vedanta iron and steel limited",
+      "vedanta iron and steel",
+      "vedanta iron & steel"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "VITAL.NS",
     "name": "Vital Chemtech Limited",
     "industry": "Specialty Chemicals",
@@ -25130,6 +28077,17 @@
       "vital chemtech"
     ],
     "sector": "Chemicals"
+  },
+  {
+    "symbol": "VIVIANA.NS",
+    "name": "Viviana Power Tech Limited",
+    "industry": "Civil Construction",
+    "aliases": [
+      "viviana",
+      "viviana power tech limited",
+      "viviana power tech"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "VIVIDHA.NS",
@@ -25150,6 +28108,17 @@
       "vivimedlab",
       "vivimed labs limited",
       "vivimed labs"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
+    "symbol": "VIVOBIOT.NS",
+    "name": "Vivo Bio Tech Limited",
+    "industry": "Biotechnology",
+    "aliases": [
+      "vivobiot",
+      "vivo bio tech limited",
+      "vivo bio tech"
     ],
     "sector": "Pharma & Healthcare"
   },
@@ -25218,6 +28187,51 @@
       "vms tmt"
     ],
     "sector": "Metals & Mining"
+  },
+  {
+    "symbol": "VNL.NS",
+    "name": "Vishal Nirmiti Limited",
+    "industry": "Civil Construction",
+    "aliases": [
+      "vnl",
+      "vishal nirmiti limited",
+      "vishal nirmiti"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "VOEPL.NS",
+    "name": "Virtuoso Optoelectronics Limited",
+    "industry": "Diversified consumer products",
+    "aliases": [
+      "voepl",
+      "virtuoso optoelectronics limited",
+      "virtuoso optoelectronics"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "VOGL.NS",
+    "name": "Vedanta Oil and Gas Limited",
+    "industry": "Oil Exploration & Production",
+    "aliases": [
+      "vogl",
+      "vedanta oil and gas limited",
+      "vedanta oil and gas",
+      "vedanta oil & gas"
+    ],
+    "sector": "Energy & Utilities"
+  },
+  {
+    "symbol": "VOITHPAPR.NS",
+    "name": "Voith Paper Fabrics India Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "voithpapr",
+      "voith paper fabrics india limited",
+      "voith paper fabrics india"
+    ],
+    "sector": "Textiles & Apparel"
   },
   {
     "symbol": "VOLTAMP.NS",
@@ -25330,6 +28344,17 @@
     "sector": "Textiles & Apparel"
   },
   {
+    "symbol": "VTMLTD.NS",
+    "name": "VTM Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "vtmltd",
+      "vtm limited",
+      "vtm"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
     "symbol": "WAAREEENER.NS",
     "name": "Waaree Energies Limited",
     "industry": "Other Electrical Equipment",
@@ -25404,6 +28429,16 @@
       "wanbury limited"
     ],
     "sector": "Pharma & Healthcare"
+  },
+  {
+    "symbol": "WATERBASE.NS",
+    "name": "Waterbase Limited",
+    "industry": "Seafood",
+    "aliases": [
+      "waterbase",
+      "waterbase limited"
+    ],
+    "sector": "Agriculture"
   },
   {
     "symbol": "WCIL.NS",
@@ -25561,6 +28596,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "WHBRADY.NS",
+    "name": "WH Brady & Company Limited",
+    "industry": "Other Industrial Products",
+    "aliases": [
+      "whbrady",
+      "wh brady & company limited",
+      "wh brady &"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "WHEELS.NS",
     "name": "Wheels India Limited",
     "industry": "Auto Components & Equipments",
@@ -25594,17 +28640,6 @@
     "sector": "Banking & Financial Services"
   },
   {
-    "symbol": "WIMPLAST.NS",
-    "name": "Wim Plast Limited",
-    "industry": "Plastic Products - Consumer",
-    "aliases": [
-      "wimplast",
-      "wim plast limited",
-      "wim plast"
-    ],
-    "sector": "FMCG & Consumer"
-  },
-  {
     "symbol": "WINDLAS.NS",
     "name": "Windlas Biotech Limited",
     "industry": "Pharmaceuticals",
@@ -25625,17 +28660,6 @@
       "windsor machines"
     ],
     "sector": "Infrastructure & Industrials"
-  },
-  {
-    "symbol": "WINSOME.NS",
-    "name": "Winsome Yarns Limited",
-    "industry": "Other Textile Products",
-    "aliases": [
-      "winsome",
-      "winsome yarns limited",
-      "winsome yarns"
-    ],
-    "sector": "Textiles & Apparel"
   },
   {
     "symbol": "WIPL.NS",
@@ -25769,6 +28793,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "XTRANET.NS",
+    "name": "Xtranet Technologies Limited",
+    "industry": "IT Enabled Services",
+    "aliases": [
+      "xtranet",
+      "xtranet technologies limited",
+      "xtranet technologies"
+    ],
+    "sector": "Information Technology"
+  },
+  {
     "symbol": "YASHO.NS",
     "name": "Yasho Industries Limited",
     "industry": "Specialty Chemicals",
@@ -25809,6 +28844,16 @@
       "yes bank",
       "yesbank",
       "yes bank limited"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "YOGI.NS",
+    "name": "Yogi Limited",
+    "industry": "Non Banking Financial Company (NBFC)",
+    "aliases": [
+      "yogi",
+      "yogi limited"
     ],
     "sector": "Banking & Financial Services"
   },
@@ -25910,6 +28955,17 @@
       "zentec",
       "zen technologies limited",
       "zen technologies"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "ZETWERK.NS",
+    "name": "Zetwerk Manufacturing Businesses Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "zetwerk",
+      "zetwerk manufacturing businesses limited",
+      "zetwerk manufacturing businesses"
     ],
     "sector": "Infrastructure & Industrials"
   },
