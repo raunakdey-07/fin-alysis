@@ -15,6 +15,7 @@ import { MetricExplanation, ScoreExplanation } from "@/components/ui/metric-expl
 import { styleFor } from "./score-style";
 import { decideFigureCards } from "./figure-card-state";
 import { describeSignals } from "./signals-display";
+import { moveDirection } from "./navigation";
 import type { NewsSummary } from "./signals-display";
 import type { EducationKey } from "@/lib/education";
 
@@ -171,7 +172,7 @@ function RecentSignalsCard({
 }) {
   const signals = readMarketSignals(price);
   const change = signals.dailyChangePercent;
-  const direction = change === null ? null : change > 0 ? "up" : change < 0 ? "down" : "flat";
+  const direction = moveDirection(change);
   // A fallback price from before the latest session: its move is shown in the
   // sentence below with its own date, never in the row as today's (#22).
   const movesCurrent = movesAreCurrent(price);
