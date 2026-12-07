@@ -53,13 +53,14 @@ export interface ResolveSymbolOptions {
  * - Lowercase
  * - Strip punctuation
  * - Collapse whitespace
- * - Remove .ns/.nse suffixes
+ * - Remove .ns/.nse and .bo/.bse suffixes. The page already accepts ITC.BO in
+ *   its URL, and search sent "itc.bo" to five unrelated suggestions (#63).
  */
 function normalize(input: string): string {
   return input
     .toLowerCase()
-    .replace(/\.ns$/i, '')
-    .replace(/\.nse$/i, '')
+    .trim()
+    .replace(/\.(?:nse?|bse?|bo)$/i, '')
     .replace(/[^\w\s]/g, '') // Remove punctuation except alphanumeric and space
     .replace(/\s+/g, ' ')     // Collapse whitespace
     .trim();
@@ -304,6 +305,49 @@ const normalizedEntries: NormalizedSymbolEntry[] = symbols.map((entry) => {
   }
 
   /**
+   * Words that say nothing about which company is meant. "apple india" must not
+   * match every company with India in its name.
+   */
+  const GENERIC_QUERY_WORDS = new Set([
+    'india', 'indian', 'limited', 'ltd', 'the', 'and', 'of', 'co', 'company', 'corporation',
+    'corp', 'industries', 'enterprises', 'group', 'holdings', 'share', 'shares', 'stock',
+    'stocks', 'price', 'nse', 'bse',
+  ]);
+
+  /**
+   * Whether an entry has any real claim to a query, before it is scored (#63).
+   *
+   * The fuzzy score rewards shared letters, so "apple" scored 0.35 or more
+   * against Prakash Pipes and S. P. Apparels and was offered as "Please select".
+   * A candidate now needs a word of the query to be one of its words, the start
+   * of one (three letters or more), or a typo of one: one edit away, or two when
+   * both words have seven letters or more. At six, two edits joined "sensex" to
+   * Syntex and "amazon" to Avalon.
+   */
+  const TWO_EDIT_MIN_LENGTH = 7;
+
+  function isRelated(query: string, entry: NormalizedSymbolEntry): boolean {
+    const queryWords = query
+      .split(' ')
+      .filter((word) => word.length >= 2 && !GENERIC_QUERY_WORDS.has(word));
+    if (queryWords.length === 0) return false;
+
+    const entryWords = [entry.normalizedName, ...entry.normalizedAliases, entry.normalizedSymbol].flatMap(
+      (target) => getCandidateTokens(target)
+    );
+
+    return queryWords.some((word) =>
+      entryWords.some((target) => {
+        if (target === word) return true;
+        if (word.length >= 3 && target.startsWith(word)) return true;
+        if (Math.abs(target.length - word.length) > 2) return false;
+        const distance = levenshteinDistance(word, target);
+        return distance <= 1 || (distance <= 2 && Math.min(word.length, target.length) >= TWO_EDIT_MIN_LENGTH);
+      })
+    );
+  }
+
+  /**
    * A cheap necessary condition for a fuzzy match.
    *
    * A Levenshtein distance of two or less means two strings differ in at most
@@ -430,18 +474,29 @@ export function resolveSymbol(query: string, options: ResolveSymbolOptions = {})
     };
   }
 
-  // 1. Exact alias match
-  for (const entry of candidates) {
-    if (entry.normalizedAliases.includes(normalized)) {
-      return {
-        type: 'exact',
-        symbol: entry.symbol,
-        name: entry.name,
-        sector: entry.sector,
-        industry: entry.industry,
-        message: `Showing results for ${entry.name}`,
-      };
-    }
+  // 1. Exact alias match. A former name can belong to more than one company:
+  // the old Tata Motors became both TMPV and TMCV, so the reader chooses.
+  const aliasMatches = candidates.filter((entry) => entry.normalizedAliases.includes(normalized));
+  if (aliasMatches.length > 1) {
+    return {
+      type: 'suggestions',
+      message: 'Multiple results found. Please select:',
+      suggestions: formatSuggestions(
+        [...aliasMatches].sort((a, b) => a.name.localeCompare(b.name)),
+        limit
+      ),
+    };
+  }
+  if (aliasMatches.length === 1) {
+    const [entry] = aliasMatches;
+    return {
+      type: 'exact',
+      symbol: entry.symbol,
+      name: entry.name,
+      sector: entry.sector,
+      industry: entry.industry,
+      message: `Showing results for ${entry.name}`,
+    };
   }
 
   // 2. Exact name match
@@ -504,7 +559,7 @@ export function resolveSymbol(query: string, options: ResolveSymbolOptions = {})
   // the edit-distance work entirely.
   const queryChars = new Set(normalized.split(''));
   const scores = candidates
-    .filter((entry) => couldBeFuzzyMatch(queryChars, entry))
+    .filter((entry) => couldBeFuzzyMatch(queryChars, entry) && isRelated(normalized, entry))
     .map((entry) => ({
       entry,
       score: scoreEntry(normalized, entry),
@@ -546,19 +601,10 @@ export function resolveSymbol(query: string, options: ResolveSymbolOptions = {})
     };
   }
 
-  // Return top 3-5 suggestions
+  // Return top 3-5 suggestions. A lone candidate that missed the bar above is
+  // still only a suggestion: marking it confident sent Go straight to it, so
+  // "amazon" opened Avalon Technologies.
   const topSuggestions = meaningful.slice(0, limit);
-  
-  if (topSuggestions.length === 1) {
-    return {
-      type: 'confident',
-      symbol: topSuggestions[0].entry.symbol,
-      name: topSuggestions[0].entry.name,
-      sector: topSuggestions[0].entry.sector,
-      industry: topSuggestions[0].entry.industry,
-      message: `Showing results for ${topSuggestions[0].entry.name}`,
-    };
-  }
 
   return {
     type: 'suggestions',
