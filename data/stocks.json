@@ -3797,6 +3797,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "BGLOBAL.NS",
+    "name": "Bharatiya Global Infomedia Limited",
+    "industry": "IT Enabled Services",
+    "aliases": [
+      "bglobal",
+      "bharatiya global infomedia limited",
+      "bharatiya global infomedia"
+    ],
+    "sector": "Information Technology"
+  },
+  {
     "symbol": "BGRENERGY.NS",
     "name": "BGR Energy Systems Limited",
     "industry": "Civil Construction",
@@ -5137,6 +5148,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "CEREBRAINT.NS",
+    "name": "Cerebra Integrated Technologies Limited",
+    "industry": "Computers Hardware & Equipments",
+    "aliases": [
+      "cerebraint",
+      "cerebra integrated technologies limited",
+      "cerebra integrated technologies"
+    ],
+    "sector": "Information Technology"
+  },
+  {
     "symbol": "CESC.NS",
     "name": "CESC Limited",
     "industry": "Integrated Power Utilities",
@@ -5400,6 +5422,17 @@
     "sector": "Pharma & Healthcare"
   },
   {
+    "symbol": "CLCIND.NS",
+    "name": "CLC Industries Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "clcind",
+      "clc industries limited",
+      "clc industries"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
     "symbol": "CLEAN.NS",
     "name": "Clean Science and Technology Limited",
     "industry": "Specialty Chemicals",
@@ -5443,6 +5476,17 @@
       "chaman lal setia exports"
     ],
     "sector": "Agriculture"
+  },
+  {
+    "symbol": "CMICABLES.NS",
+    "name": "CMI Limited",
+    "industry": "Cables - Electricals",
+    "aliases": [
+      "cmicables",
+      "cmi limited",
+      "cmi"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "CMLL.NS",
@@ -7327,6 +7371,17 @@
       "edelweiss financial services"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "EDUCOMP.NS",
+    "name": "Educomp Solutions Limited",
+    "industry": "Education",
+    "aliases": [
+      "educomp",
+      "educomp solutions limited",
+      "educomp solutions"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "EFCIL.NS",
@@ -14638,6 +14693,17 @@
     "sector": "FMCG & Consumer"
   },
   {
+    "symbol": "LASA.NS",
+    "name": "Lasa Supergenerics Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "lasa",
+      "lasa supergenerics limited",
+      "lasa supergenerics"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
     "symbol": "LASERPOWER.NS",
     "name": "Laser Power & Infra Limited",
     "industry": "Cables - Electricals",
@@ -17208,6 +17274,18 @@
       "naclind",
       "nacl industries limited",
       "nacl industries"
+    ],
+    "sector": "Chemicals"
+  },
+  {
+    "symbol": "NAGAFERT.NS",
+    "name": "Nagarjuna Fertilizers and Chemicals Limited",
+    "industry": "Fertilizers",
+    "aliases": [
+      "nagafert",
+      "nagarjuna fertilizers and chemicals limited",
+      "nagarjuna fertilizers and chemicals",
+      "nagarjuna fertilizers & chemicals"
     ],
     "sector": "Chemicals"
   },
@@ -20586,6 +20664,17 @@
     "sector": "Pharma & Healthcare"
   },
   {
+    "symbol": "RAJCC.NS",
+    "name": "Raj Consumer Care Limited",
+    "industry": "Edible Oil",
+    "aliases": [
+      "rajcc",
+      "raj consumer care limited",
+      "raj consumer care"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
     "symbol": "RAJESHEXPO.NS",
     "name": "Rajesh Exports Limited",
     "industry": "Gems Jewellery And Watches",
@@ -20672,6 +20761,17 @@
       "raj television network"
     ],
     "sector": "Telecom & Media"
+  },
+  {
+    "symbol": "RAJVIR.NS",
+    "name": "Rajvir Industries Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "rajvir",
+      "rajvir industries limited",
+      "rajvir industries"
+    ],
+    "sector": "Textiles & Apparel"
   },
   {
     "symbol": "RALLIS.NS",
@@ -21397,17 +21497,6 @@
       "rollatainers"
     ],
     "sector": "Infrastructure & Industrials"
-  },
-  {
-    "symbol": "ROML.NS",
-    "name": "Raj Oil Mills Limited",
-    "industry": "Edible Oil",
-    "aliases": [
-      "roml",
-      "raj oil mills limited",
-      "raj oil mills"
-    ],
-    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "ROSSARI.NS",
@@ -22653,6 +22742,17 @@
     "sector": "Auto & Mobility"
   },
   {
+    "symbol": "SELMC.NS",
+    "name": "SEL Manufacturing Company Limited",
+    "industry": "Other Textile Products",
+    "aliases": [
+      "selmc",
+      "sel manufacturing company limited",
+      "sel manufacturing"
+    ],
+    "sector": "Textiles & Apparel"
+  },
+  {
     "symbol": "SEMAC.NS",
     "name": "Semac Construction Limited",
     "industry": "Civil Construction",
@@ -23786,6 +23886,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "SKIL.NS",
+    "name": "SKIL Infrastructure Limited",
+    "industry": "Civil Construction",
+    "aliases": [
+      "skil",
+      "skil infrastructure limited",
+      "skil infrastructure"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "SKIPPER.NS",
     "name": "Skipper Limited",
     "industry": "Heavy Electrical Equipment",
@@ -23861,17 +23972,6 @@
       "smc global securities"
     ],
     "sector": "Banking & Financial Services"
-  },
-  {
-    "symbol": "SMLMAH-RE.NS",
-    "name": "SML Mahindra Limited-RE",
-    "industry": "",
-    "aliases": [
-      "smlmah-re",
-      "sml mahindra limited-re",
-      "sml mahindra re"
-    ],
-    "sector": "Other"
   },
   {
     "symbol": "SMLMAH.NS",
@@ -27190,6 +27290,17 @@
       "the united nilgiri tea estates"
     ],
     "sector": "Agriculture"
+  },
+  {
+    "symbol": "UNIVAFOODS.NS",
+    "name": "Univa Foods Limited",
+    "industry": "Hotels & Resorts",
+    "aliases": [
+      "univafoods",
+      "univa foods limited",
+      "univa foods"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "UNIVASTU.NS",
