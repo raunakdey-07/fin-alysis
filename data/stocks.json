@@ -2951,7 +2951,9 @@
     "aliases": [
       "awl",
       "awl agri business limited",
-      "awl agri business"
+      "awl agri business",
+      "adani wilmar",
+      "adani wilmar limited"
     ],
     "sector": "FMCG & Consumer"
   },
@@ -7968,7 +7970,9 @@
     "industry": "E-Retail/ E-Commerce",
     "aliases": [
       "eternal",
-      "eternal limited"
+      "eternal limited",
+      "zomato",
+      "zomato limited"
     ],
     "sector": "FMCG & Consumer"
   },
@@ -15141,7 +15145,12 @@
     "industry": "Computers - Software & Consulting",
     "aliases": [
       "ltm",
-      "ltm limited"
+      "ltm limited",
+      "ltim",
+      "ltimindtree",
+      "lti mindtree",
+      "ltimindtree limited",
+      "mindtree"
     ],
     "sector": "Information Technology"
   },
@@ -19736,7 +19745,9 @@
     "aliases": [
       "policybzr",
       "pb fintech limited",
-      "pb fintech"
+      "pb fintech",
+      "policybazaar",
+      "policy bazaar"
     ],
     "sector": "Banking & Financial Services"
   },
@@ -26353,7 +26364,8 @@
     "aliases": [
       "tmcv",
       "tata motors limited",
-      "tata motors"
+      "tata motors",
+      "tatamotors"
     ],
     "sector": "Auto & Mobility"
   },
@@ -26364,7 +26376,9 @@
     "aliases": [
       "tmpv",
       "tata motors passenger vehicles limited",
-      "tata motors passenger vehicles"
+      "tata motors passenger vehicles",
+      "tatamotors",
+      "tata motors"
     ],
     "sector": "Auto & Mobility"
   },
