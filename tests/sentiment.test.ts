@@ -464,16 +464,9 @@ describe('matchesCompany', () => {
 });
 
 describe('buildResearchLinks', () => {
-  it('offers five primary sources for the company', () => {
+  it('offers three primary sources for the company', () => {
     const links = buildResearchLinks('RELIANCE', 'Reliance Industries Limited');
-    expect(links).toHaveLength(5);
-    expect(links.map((link) => link.source)).toEqual([
-      'Screener.in',
-      'Yahoo Finance',
-      'NSE India',
-      'NSE India',
-      'BSE India',
-    ]);
+    expect(links.map((link) => link.source)).toEqual(['Screener.in', 'Yahoo Finance', 'NSE India']);
   });
 
   it('builds every URL from the ticker, and never leaves a placeholder', () => {

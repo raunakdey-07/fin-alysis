@@ -29,9 +29,11 @@ not recommend buying or selling anything.
   in the open, because that is what you need before trusting a number. Sources,
   cache windows and anything that failed are behind the "?". Failures are never
   hidden there; a degraded source is stated in the open.
-- **Five links to the primary sources** for every company: the Screener.in page
-  the figures are read from, the Yahoo Finance profile, NSE filings, NSE results,
-  and the BSE quote page.
+- **Three links to the primary sources** for every company: the Screener.in page
+  the figures are read from, the Yahoo Finance profile, and the company's NSE
+  page, which carries its announcements, results and filings. There is no BSE
+  link, because BSE addresses companies by a scrip code the stock list does not
+  carry.
 
 ## What it does not do
 
