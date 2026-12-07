@@ -23,6 +23,7 @@ import { styleFor } from "@/components/home/score-style";
 import { DisclaimerGate, MethodologyDialog } from "@/components/disclaimer-modal";
 import { ScoreExplanation } from "@/components/ui/metric-explanation";
 import { formatRupees, formatSignedPercent } from "@/lib/format";
+import { companyDisplayName, documentTitle, historyMode, moveDirection } from "@/components/home/navigation";
 
 const DEFAULT_SYMBOL = "ITC.NS";
 
@@ -365,7 +366,13 @@ export default function Page() {
 
     const url = new URL(window.location.href);
     url.searchParams.set("symbol", canonical);
-    window.history.replaceState({}, "", url.toString());
+    // A new company gets its own history entry, so Back returns to the last one
+    // (#61). The popstate listener already follows the URL.
+    if (historyMode(symbol, canonical) === "push") {
+      window.history.pushState({}, "", url.toString());
+    } else {
+      window.history.replaceState({}, "", url.toString());
+    }
     window.dispatchEvent(new Event(SYMBOL_EVENT));
   }
 
@@ -530,6 +537,14 @@ export default function Page() {
 
   const price = metrics?.quote ?? null;
   const fundamentals = metrics?.fundamentals ?? null;
+  const companyName = companyDisplayName(fundamentals?.companyName, symbol);
+
+  // The tab and any shared link name the company on screen (#58). Set again
+  // when loading ends: Next streams the layout's metadata title in after the
+  // first render, which overwrote a title set only on mount.
+  useEffect(() => {
+    document.title = documentTitle(companyName);
+  }, [companyName, loading]);
   const verdict = metrics?.verdict ?? null;
   // Cheap string work over three values, so it is derived rather than memoised.
   const detail = buildVerdictDetail(fundamentals, metrics?.metrics ?? null, verdict, price);
@@ -654,6 +669,10 @@ export default function Page() {
                                 selectSymbol(suggestion.symbol);
                               }
                             }}
+                            // Keep focus in the input while the button is held. Without
+                            // this, a press longer than the input's 120 ms blur timer
+                            // closed the list before the click landed (#56).
+                            onMouseDown={(event) => event.preventDefault()}
                             onMouseEnter={() => setActiveSuggestion(index)}
                             onClick={() => selectSymbol(suggestion.symbol)}
                             className={`w-full border-b border-stone-100 px-3 py-2.5 text-left last:border-b-0 hover:bg-stone-50 ${
@@ -755,7 +774,7 @@ export default function Page() {
                 id="company-heading"
                 className="wrap-break-word text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl"
               >
-                {fundamentals?.companyName ?? toApiSymbol(symbol)}
+                {companyName}
               </h1>
 
               {loading ? (
@@ -770,7 +789,11 @@ export default function Page() {
                   {price.changePercent !== null ? (
                     <span
                       className={`text-sm font-medium tabular-nums ${
-                        price.changePercent >= 0 ? "text-accent-ink" : "text-caution-ink"
+                        {
+                          up: "text-accent-ink",
+                          down: "text-caution-ink",
+                          flat: "text-stone-500",
+                        }[moveDirection(price.changePercent) ?? "flat"]
                       }`}
                     >
                       {formatSignedPercent(price.changePercent)}
