@@ -19,7 +19,7 @@ not recommend buying or selling anything.
   sector. A figure that was not published contributes nothing and is named as
   missing. If nothing a score needs was published, no score is shown.
 - **Recent signals.** Where the price sits in its 12-month range, how it has
-  moved over the last few sessions, the day's move, and the tone of retrieved
+  moved over the sessions before the latest one, the day's move, and the tone of retrieved
   headlines. It answers a different question from the two screening cards and
   uses different words, because it describes a position rather than judging the
   company. It is not comparable with the other two. No tone is reported at all
@@ -159,7 +159,9 @@ its number is not comparable with the other two. A company resting on its
 It also starts from 50 and takes four inputs: position in the 12-month range,
 the move over the last few sessions, today's move, and the tone of retrieved
 headlines. Range position carries double weight, because it is the slowest and
-most informative of the four.
+most informative of the four. The recent move ends at the previous session's
+close, where today's move starts, so no session is counted twice whether the
+market is open or closed.
 
 The range term is centred on 30, not on the arithmetic midpoint of 50. A
 company's 52-week high and low are set at different times, so a falling stock

@@ -776,8 +776,8 @@ export function calculateSignalsScore(
       missing: current ? undefined : earlierSession,
       note: (value) =>
         value >= 50
-          ? `Up over the last few sessions, at ${value.toFixed(0)} on the movement scale.`
-          : `Down over the last few sessions, at ${value.toFixed(0)} on the movement scale.`,
+          ? `Up over the few sessions before the latest one, at ${value.toFixed(0)} on the movement scale.`
+          : `Down over the few sessions before the latest one, at ${value.toFixed(0)} on the movement scale.`,
     },
     {
       label: "Today's move",

@@ -89,44 +89,56 @@ function atLastIndex(series: (number | null)[] | undefined): number | null {
 }
 
 /**
- * Close of the session before the one being quoted.
+ * Index of the close of the session before the one being quoted.
  *
  * Yahoo leaves the current session's close null while the session is live, and
  * fills it in once the market closes. So the last populated bar is the previous
  * session while trading, and today's bar once the market has closed, where we
  * need to step one further back.
  */
-function previousSessionClose(series: (number | null)[] | undefined): number | null {
+function previousSessionIndex(series: (number | null)[] | undefined): number | null {
   if (!series || series.length === 0) return null;
 
-  const populated: { index: number; value: number }[] = [];
+  const populated: number[] = [];
   series.forEach((value, index) => {
-    if (isPositiveNumber(value)) populated.push({ index, value });
+    if (isPositiveNumber(value)) populated.push(index);
   });
 
   if (populated.length === 0) return null;
 
   const last = populated[populated.length - 1];
-  if (last.index < series.length - 1) return last.value;
-  return populated.length >= 2 ? populated[populated.length - 2].value : null;
+  if (last < series.length - 1) return last;
+  return populated.length >= 2 ? populated[populated.length - 2] : null;
+}
+
+function previousSessionClose(series: (number | null)[] | undefined): number | null {
+  const index = previousSessionIndex(series);
+  return index === null ? null : (series![index] as number);
 }
 
 /**
- * Change across every populated close in the returned window.
+ * Change over the sessions before the one being quoted: from the first close
+ * in the window to the previous session's close.
+ *
+ * The window ends where "Today's move" starts, so the two never overlap. It
+ * used to run to the last populated close, which during the session was
+ * yesterday's and after the close was today's, so after 15:30 today's move was
+ * counted twice: once here and once as the session move (#23).
  *
  * Reported separately from the session move because one session is mostly
  * noise, and it is the only movement signal available: the chart response
  * already carries the series, and it was read for the previous close and then
  * discarded.
  */
-function windowChangePercent(series: (number | null)[] | undefined): number | null {
-  if (!series) return null;
+export function windowChangePercent(series: (number | null)[] | undefined): number | null {
+  const end = previousSessionIndex(series);
+  if (end === null) return null;
 
-  const populated = series.filter(isPositiveNumber);
-  if (populated.length < 2) return null;
+  const start = series!.findIndex(isPositiveNumber);
+  if (start < 0 || start >= end) return null;
 
-  const first = populated[0];
-  const last = populated[populated.length - 1];
+  const first = series![start] as number;
+  const last = series![end] as number;
   return ((last - first) / first) * 100;
 }
 
