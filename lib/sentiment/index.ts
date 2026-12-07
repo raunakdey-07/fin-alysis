@@ -237,6 +237,53 @@ export interface ParsedArticle {
 }
 
 /**
+ * Social and forum sites Google News lists alongside newsrooms (#65).
+ *
+ * A LinkedIn post of a CNBC TV18 article, or a YouTube video titled "ITC share
+ * price LIVE", was counted and scored like an article, so one story could push
+ * a company over MIN_ARTICLES_FOR_TONE. The panel says its headlines are written
+ * by newsrooms; these are not. Matched on the `<source url>` host, then on the
+ * source name when Google gives no URL. Add a site here to drop it.
+ */
+export const SOCIAL_SOURCE_HOSTS = [
+  'linkedin.com',
+  'youtube.com',
+  'x.com',
+  'twitter.com',
+  'facebook.com',
+  'instagram.com',
+  'reddit.com',
+  'quora.com',
+  'threads.net',
+] as const;
+
+const SOCIAL_SOURCE_NAMES = new Set([
+  'linkedin',
+  'youtube',
+  'x',
+  'twitter',
+  'facebook',
+  'instagram',
+  'reddit',
+  'quora',
+  'threads',
+]);
+
+export function isSocialSource(source: string, sourceUrl: string | null): boolean {
+  if (sourceUrl) {
+    try {
+      const host = new URL(sourceUrl).hostname.toLowerCase().replace(/^www\./, '');
+      if (SOCIAL_SOURCE_HOSTS.some((social) => host === social || host.endsWith(`.${social}`))) {
+        return true;
+      }
+    } catch {
+      // Not a URL; fall back to the name.
+    }
+  }
+  return SOCIAL_SOURCE_NAMES.has(source.trim().toLowerCase());
+}
+
+/**
  * Parse a Google News RSS payload. Articles without a usable link or a valid
  * publication date are dropped rather than defaulted to the current time.
  */
@@ -268,6 +315,7 @@ export function parseRssFeed(xml: string): ParsedArticle[] {
     const sourceUrl = attributeOf(item, 'source', 'url');
     const sourceTag = tagOf(item, 'source');
     const source = stripTags(sourceTag ?? '') || (sourceUrl ? new URL(sourceUrl).hostname : 'Unknown source');
+    if (isSocialSource(source, sourceUrl)) continue;
 
     // Google News repeats the publisher at the end of the headline, and the
     // card prints the publisher again on the line below. Printing the same word
@@ -283,6 +331,120 @@ export function parseRssFeed(xml: string): ParsedArticle[] {
   }
 
   return articles;
+}
+
+/** A cut-off title must share at least this many leading words with the full one. */
+const CUT_OFF_MIN_WORDS = 6;
+/** Same-publisher pages this close together and this alike are one story. */
+const NEAR_DUPLICATE_WINDOW_MS = 48 * 60 * 60 * 1000;
+const NEAR_DUPLICATE_SHARED_WORDS = 0.75;
+/** Shorter titles share most of their words by chance ("ITC shares rise 2%"). */
+const NEAR_DUPLICATE_MIN_WORDS = 6;
+
+const ELLIPSIS = /\s*(?:\.\.\.|…)\s*$/;
+const TRAILING_SEGMENT = /^(.*\S)\s+[-–—|]\s+([^-–—|]+?)\s*$/;
+
+interface DedupeEntry {
+  article: ParsedArticle;
+  words: string[];
+  key: string;
+  cutOff: boolean;
+  /** The title carried another publisher's name after its own: a repost. */
+  repost: boolean;
+  at: number;
+  source: string;
+}
+
+/**
+ * Collapse copies of one story into one article (#65).
+ *
+ * - **Reposts.** A trailing " - <name>" is dropped from the key while <name> is
+ *   another source in the same batch, so "<headline> - CNBC TV18" from an
+ *   aggregator matches CNBC TV18's own copy, and the original is kept.
+ * - **Cut-off copies.** A title ending in "..." is a copy of a longer title that
+ *   starts with the same words (at least CUT_OFF_MIN_WORDS, not counting the
+ *   last, which may be cut mid-word). The full one is kept.
+ * - **Near-identical pages.** Same publisher, within 48 hours, and at least 75%
+ *   of the shorter title's words shared: the newer page is kept. Never applied
+ *   to short titles or to two headlines pointing in opposite directions.
+ *
+ * Returns the kept articles, newest first.
+ */
+export function dedupeArticles(articles: ParsedArticle[]): ParsedArticle[] {
+  const sourceNames = new Set(articles.map((article) => normalizeTitle(article.source)).filter(Boolean));
+
+  const entries: DedupeEntry[] = articles.map((article) => {
+    let title = article.title;
+    let repost = false;
+    for (let match = title.match(TRAILING_SEGMENT); match; match = title.match(TRAILING_SEGMENT)) {
+      if (!sourceNames.has(normalizeTitle(match[2]))) break;
+      title = match[1];
+      repost = true;
+    }
+    const cutOff = ELLIPSIS.test(title);
+    const words = normalizeTitle(title.replace(ELLIPSIS, '')).split(' ').filter(Boolean);
+    return {
+      article,
+      words,
+      key: words.join(' '),
+      cutOff,
+      repost,
+      at: Date.parse(article.pubDate),
+      source: normalizeTitle(article.source),
+    };
+  });
+
+  const startsWith = (words: string[], prefix: string[]) =>
+    words.length > prefix.length && prefix.every((word, index) => words[index] === word);
+
+  const isCutOffCopy = (entry: DedupeEntry) => {
+    if (!entry.cutOff) return false;
+    const prefix = entry.words.slice(0, -1);
+    if (prefix.length < CUT_OFF_MIN_WORDS) return false;
+    return entries.some(
+      (other) =>
+        other !== entry &&
+        startsWith(other.words, prefix) &&
+        (!other.cutOff || other.words.length > entry.words.length)
+    );
+  };
+
+  // Originals before reposts, then newest first, so the first of each key wins.
+  const candidates = entries
+    .filter((entry) => entry.key && !isCutOffCopy(entry))
+    .sort((a, b) => Number(a.repost) - Number(b.repost) || b.at - a.at);
+
+  const byKey = new Map<string, DedupeEntry>();
+  for (const entry of candidates) {
+    if (!byKey.has(entry.key)) byKey.set(entry.key, entry);
+  }
+
+  const sharedShare = (a: string[], b: string[]) => {
+    const left = new Set(a);
+    const right = new Set(b);
+    let shared = 0;
+    for (const word of left) if (right.has(word)) shared += 1;
+    return shared / Math.min(left.size, right.size);
+  };
+
+  const opposite = (a: DedupeEntry, b: DedupeEntry) =>
+    Math.sign(scoreHeadline(a.article.title)) * Math.sign(scoreHeadline(b.article.title)) < 0;
+
+  const kept: DedupeEntry[] = [];
+  for (const entry of [...byKey.values()].sort((a, b) => b.at - a.at)) {
+    const copy = kept.some(
+      (other) =>
+        entry.source !== '' &&
+        other.source === entry.source &&
+        Math.abs(other.at - entry.at) <= NEAR_DUPLICATE_WINDOW_MS &&
+        Math.min(new Set(entry.words).size, new Set(other.words).size) >= NEAR_DUPLICATE_MIN_WORDS &&
+        sharedShare(entry.words, other.words) >= NEAR_DUPLICATE_SHARED_WORDS &&
+        !opposite(entry, other)
+    );
+    if (!copy) kept.push(entry);
+  }
+
+  return kept.map((entry) => entry.article);
 }
 
 function withoutCompanyNames(text: string, company: CompanyMatcherInput): string {
@@ -549,7 +711,8 @@ type CachedNews = {
   state: CompanyNewsResult['state'];
 };
 
-const newsCacheKey = (symbol: string) => `news_v3_${symbol.toUpperCase()}`;
+// v4: entries cached before #65 still hold reposts and duplicate pages.
+const newsCacheKey = (symbol: string) => `news_v4_${symbol.toUpperCase()}`;
 
 function buildProvenance(params: {
   cacheHit: boolean;
@@ -660,17 +823,14 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
     }
   });
 
-  const seen = new Set<string>();
   const collected: NewsItem[] = [];
 
-  for (const article of articles) {
-    const dedupeKey = normalizeTitle(article.title);
-    if (seen.has(dedupeKey)) continue;
-
+  // Both queries' results together, before the cut to MAX_ARTICLES, so a slot
+  // freed by a copy goes to a real story.
+  for (const article of dedupeArticles(articles)) {
     // Headline only: a publisher's name ("NDTV Profit", "Zee Business") says
     // nothing about which company the story is about.
     if (context && !matchesCompany(article.title, context)) continue;
-    seen.add(dedupeKey);
 
     collected.push({
       id: stableId(article.link || article.title),
