@@ -83,6 +83,10 @@ env:
   PORT: "3000"
   HOSTNAME: "0.0.0.0"
   NEXT_PUBLIC_SITE_URL: https://fin-alysis.vercel.app
+  # Set to "1" when `ingress.enabled` is true, or behind any proxy that appends
+  # the client address to X-Forwarded-For. Unset, client-sent forwarding
+  # headers are ignored and all clients share one rate limit.
+  # TRUSTED_PROXY_HOPS: "1"
 
 # The application treats both of these as optional and runs correctly without
 # either, so `create` is false by default and nothing has to be invented to

@@ -19,3 +19,7 @@ data:
   NEXT_PUBLIC_SITE_URL: "https://fin-alysis.vercel.app"
   PORT: "3000"
   HOSTNAME: "0.0.0.0"
+  # Uncomment when an ingress controller or load balancer sits in front and
+  # appends the client address to X-Forwarded-For. Unset, client-sent
+  # forwarding headers are ignored and all clients share one rate limit.
+  # TRUSTED_PROXY_HOPS: "1"

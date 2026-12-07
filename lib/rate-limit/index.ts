@@ -164,48 +164,78 @@ export function rateLimit(identifier: string, config: RateLimitConfig): RateLimi
   };
 }
 
-/**
- * Get client identifier from request headers
- * Works with Vercel, Cloudflare, and direct connections
- */
-export function getClientId(headers: Headers): string {
-  // On Vercel, the platform sets these headers from the real client IP.
-  // We trust them and nothing else — client-controlled headers like
-  // x-forwarded-for are only used as a last resort and only when they
-  // contain a syntactically valid IP, so a single spoofed header cannot
-  // trivially rotate the rate-limit identity.
-  const vercelDirectHeaders = [
-    headers.get('x-vercel-forwarded-for'),
-    headers.get('x-real-ip'),
-    headers.get('x-vercel-proxied-for'),
-  ];
+/** The environment variables this module reads; process.env in production. */
+type Env = Record<string, string | undefined>;
 
-  for (const candidate of vercelDirectHeaders) {
-    if (!candidate) continue;
-    const normalized = normalizeIpCandidate(candidate);
-    if (isValidIpAddress(normalized)) {
-      return normalized;
+/**
+ * The address a proxy we control appended to X-Forwarded-For, `hops` from the
+ * right. Entries to the left of it were sent by the client and prove nothing.
+ */
+function trustedForwardedIp(forwardedFor: string | null, hops: number): string | null {
+  if (!forwardedFor) return null;
+  const entries = forwardedFor.split(',').map((part) => normalizeIpCandidate(part));
+  const candidate = entries[entries.length - hops];
+  return candidate && isValidIpAddress(candidate) ? candidate : null;
+}
+
+/** TRUSTED_PROXY_HOPS as a positive whole number, or 0 when unset or invalid. */
+export function trustedProxyHops(env: Env = process.env): number {
+  const hops = Number(env.TRUSTED_PROXY_HOPS);
+  return Number.isInteger(hops) && hops > 0 ? hops : 0;
+}
+
+/**
+ * Identify the client for rate limiting.
+ *
+ * - **On Vercel** (`VERCEL` is set) the platform overwrites the forwarding
+ *   headers with the real client address, so they are trusted as before.
+ * - **Behind a proxy you run**, set `TRUSTED_PROXY_HOPS` to how many proxies
+ *   append to X-Forwarded-For; the address that many from the right is used.
+ * - **Otherwise** every forwarding header was written by the client. Trusting
+ *   them let anyone rotate their identity with a random `x-real-ip` and
+ *   escape the limit (#62), and so would a fingerprint of headers like the
+ *   user agent. With nothing trustworthy to tell clients apart, they share one
+ *   limit, which still protects the providers behind this app.
+ */
+export function getClientId(headers: Headers, env: Env = process.env): string {
+  if (env.VERCEL) {
+    const vercelDirectHeaders = [
+      headers.get('x-vercel-forwarded-for'),
+      headers.get('x-real-ip'),
+      headers.get('x-vercel-proxied-for'),
+    ];
+
+    for (const candidate of vercelDirectHeaders) {
+      if (!candidate) continue;
+      const normalized = normalizeIpCandidate(candidate);
+      if (isValidIpAddress(normalized)) {
+        return normalized;
+      }
     }
+
+    const forwardedFor = headers.get('x-forwarded-for');
+    if (forwardedFor) {
+      const ip = getFirstValidForwardedIp(forwardedFor);
+      if (ip) return ip;
+    }
+
+    // Fallback to a stable anonymous fingerprint when no valid IP header exists.
+    const userAgent = headers.get('user-agent') || 'unknown-agent';
+    const acceptLanguage = headers.get('accept-language') || 'unknown-language';
+    const host = headers.get('host') || 'unknown-host';
+    const fingerprint = stableHash(`${userAgent}|${acceptLanguage}|${host}`);
+    const prefix = env.NODE_ENV === 'production' ? 'anon' : 'dev';
+
+    return `${prefix}:${fingerprint}`;
   }
 
-  // Only fall back to x-forwarded-for when it contains a syntactically
-  // valid IP. This is still spoofable outside Vercel, but it is the best
-  // available signal and is far better than trusting arbitrary client
-  // headers unconditionally.
-  const forwardedFor = headers.get('x-forwarded-for');
-  if (forwardedFor) {
-    const ip = getFirstValidForwardedIp(forwardedFor);
+  const hops = trustedProxyHops(env);
+  if (hops > 0) {
+    const ip = trustedForwardedIp(headers.get('x-forwarded-for'), hops);
     if (ip) return ip;
   }
 
-  // Fallback to a stable anonymous fingerprint when no valid IP header exists.
-  const userAgent = headers.get('user-agent') || 'unknown-agent';
-  const acceptLanguage = headers.get('accept-language') || 'unknown-language';
-  const host = headers.get('host') || 'unknown-host';
-  const fingerprint = stableHash(`${userAgent}|${acceptLanguage}|${host}`);
-  const prefix = process.env.NODE_ENV === 'production' ? 'anon' : 'dev';
-
-  return `${prefix}:${fingerprint}`;
+  return 'shared';
 }
 
 // Default configs for different endpoints

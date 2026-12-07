@@ -121,6 +121,10 @@ pnpm stocks:validate # validate the dataset
 
 Every route rate limits per client, and every route that takes a symbol
 rejects anything outside the covered dataset before making an upstream request.
+On Vercel the client is the address the platform reports. Elsewhere, set
+`TRUSTED_PROXY_HOPS` to the number of proxies you run that append to
+`X-Forwarded-For`; left unset, forwarding headers are the client's own words, so
+they are ignored and all clients share one limit.
 
 ## How the scores work
 
