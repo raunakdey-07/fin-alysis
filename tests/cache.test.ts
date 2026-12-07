@@ -64,6 +64,72 @@ describe('cache expiry and stale reads', () => {
   });
 });
 
+/**
+ * #20: the five-minute sweep deleted every expired entry, so a 30-day
+ * fundamentals reading was a fallback for about five minutes past expiry.
+ */
+describe('stale retention', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  beforeEach(() => {
+    cache.clear();
+    vi.useRealTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('keeps an expired entry through a sweep inside its retention window', () => {
+    vi.useFakeTimers();
+    cache.set('fundamentals', { roe: 12 }, 30 * DAY);
+
+    vi.advanceTimersByTime(45 * DAY);
+    cache.cleanup();
+
+    expect(cache.getEntry('fundamentals')).toBeNull();
+    expect(cache.getStale<{ roe: number }>('fundamentals')!.data).toEqual({ roe: 12 });
+  });
+
+  it('reclaims it once the retention window has passed', () => {
+    vi.useFakeTimers();
+    cache.set('fundamentals', { roe: 12 }, 30 * DAY);
+
+    vi.advanceTimersByTime(60 * DAY + 1);
+    cache.cleanup();
+
+    expect(cache.getStale('fundamentals')).toBeNull();
+  });
+
+  it('honours a retention window set per entry', () => {
+    vi.useFakeTimers();
+    cache.set('quote', 1, 1000, { staleTtl: 10_000 });
+
+    vi.advanceTimersByTime(8000);
+    cache.cleanup();
+    expect(cache.getStale('quote')).not.toBeNull();
+
+    vi.advanceTimersByTime(4000);
+    cache.cleanup();
+    expect(cache.getStale('quote')).toBeNull();
+  });
+
+  it('evicts an expired entry before a live one when full', () => {
+    vi.useFakeTimers();
+    cache.set('stale-first', 'old', 1000);
+    vi.advanceTimersByTime(2000);
+    for (let index = 0; index < 4999; index += 1) {
+      cache.set(`live-${index}`, index, 60_000);
+    }
+    expect(cache.size()).toBe(5000);
+
+    cache.set('one-more', 1, 60_000);
+    expect(cache.getStale('stale-first')).toBeNull();
+    expect(cache.has('live-0')).toBe(true);
+    expect(cache.has('one-more')).toBe(true);
+  });
+});
+
 describe('single-flight loading', () => {
   beforeEach(() => {
     cache.clear();
