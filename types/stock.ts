@@ -107,4 +107,6 @@ export interface CacheEntry<T> {
   data: T;
   timestamp: Date;
   ttl: number;
+  /** How long past expiry the entry is kept for stale-while-error reads. */
+  staleTtl?: number;
 }

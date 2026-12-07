@@ -25,11 +25,23 @@ class CacheManager {
   private cache = new Map<string, CacheEntry<unknown>>();
   private inflight = new Map<string, Promise<unknown>>();
 
-  set<T>(key: string, data: T, ttl: number = 300_000): void {
-    this.evictIfFull();
+  /**
+   * Store a value for `ttl` milliseconds.
+   *
+   * After it expires, the entry is kept for `staleTtl` more (by default as long
+   * again as its TTL) so the stale-while-error path can still serve it when a
+   * provider is down. Reads through get and getEntry never see it once expired.
+   */
+  set<T>(key: string, data: T, ttl: number = 300_000, options: { staleTtl?: number } = {}): void {
     // Re-insert so the Map's iteration order doubles as least-recently-written order.
     this.cache.delete(key);
-    this.cache.set(key, { data, timestamp: new Date(), ttl } as CacheEntry<unknown>);
+    this.evictIfFull();
+    this.cache.set(key, {
+      data,
+      timestamp: new Date(),
+      ttl,
+      staleTtl: options.staleTtl ?? ttl,
+    } as CacheEntry<unknown>);
   }
 
   get<T>(key: string): T | null {
@@ -58,9 +70,10 @@ class CacheManager {
    * is the only fallback available when a provider is down, so reading must
    * not destroy it. Age is returned with the entry so callers can label it.
    *
-   * The entry survives until the periodic sweep reclaims it, which runs every
-   * five minutes. A provider failure inside that window gets the fallback; one
-   * landing just after a sweep does not.
+   * The entry is kept for its retention window (`staleTtl` past expiry, by
+   * default its TTL again), so a 30-day fundamentals reading is a fallback for
+   * 30 more days. The sweep used to delete every expired entry, which left the
+   * fallback about five minutes to be found (#20).
    */
   getStale<T>(key: string): (CacheEntry<T> & { ageMs: number }) | null {
     const entry = this.cache.get(key) as CacheEntry<T> | undefined;
@@ -103,18 +116,38 @@ class CacheManager {
     return this.cache.size;
   }
 
+  /** Reclaims entries past their retention window, not merely expired ones. */
   cleanup(): void {
     this.cache.forEach((entry, key) => {
-      if (this.isExpired(entry)) this.cache.delete(key);
+      if (this.isPastRetention(entry)) this.cache.delete(key);
     });
   }
 
-  private isExpired(entry: CacheEntry<unknown>): boolean {
-    return Date.now() - new Date(entry.timestamp).getTime() > entry.ttl;
+  private ageOf(entry: CacheEntry<unknown>): number {
+    return Date.now() - new Date(entry.timestamp).getTime();
   }
 
+  private isExpired(entry: CacheEntry<unknown>): boolean {
+    return this.ageOf(entry) > entry.ttl;
+  }
+
+  private isPastRetention(entry: CacheEntry<unknown>): boolean {
+    return this.ageOf(entry) > entry.ttl + (entry.staleTtl ?? entry.ttl);
+  }
+
+  /**
+   * Make room for one more entry. An expired entry goes first, oldest write
+   * first, so keeping stale fallbacks never pushes out a live value; only when
+   * nothing has expired does the oldest write go.
+   */
   private evictIfFull(): void {
     if (this.cache.size < MAX_ENTRIES) return;
+    for (const [key, entry] of this.cache) {
+      if (this.isExpired(entry)) {
+        this.cache.delete(key);
+        return;
+      }
+    }
     // Map iterates in insertion order, so the first key is the oldest write.
     const oldest = this.cache.keys().next();
     if (!oldest.done) this.cache.delete(oldest.value);

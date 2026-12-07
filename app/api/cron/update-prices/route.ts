@@ -8,6 +8,7 @@ import {
   StoredQuote,
 } from '@/lib/nse/daily-prices';
 import { fetchNSEQuote } from '@/lib/nse';
+import { sliceOffset } from '@/lib/nse/sweep';
 import { COVERED_SYMBOLS } from '@/lib/symbol-resolver';
 import type { StockPrice } from '@/types';
 
@@ -18,8 +19,9 @@ export const maxDuration = 120;
  * A full sweep of the covered universe does not fit in one serverless
  * invocation, and attempting it just produces a truncated snapshot that looks
  * like it succeeded. The job instead walks a slice sized to complete
- * comfortably, advances through the universe on a daily cycle, and merges each
- * slice into the stored snapshot.
+ * comfortably, starting each weekday run where the previous one stopped, and
+ * merges each slice into the stored snapshot. At 300 a run, every ticker is
+ * refreshed at least every nine weekday runs: under two weeks.
  */
 const DEFAULT_BATCH_SIZE = 300;
 const MAX_BATCH_SIZE = 600;
@@ -33,15 +35,6 @@ function isAuthorised(request: NextRequest, secret: string): boolean {
 
   if (provided.length !== expected.length) return false;
   return timingSafeEqual(provided, expected);
-}
-
-/**
- * Which slice this run covers. Derived from the calendar day so successive runs
- * walk forward with no stored state and the schedule stays a single cron entry.
- */
-function sliceOffset(batchSize: number): number {
-  const dayIndex = Math.floor(Date.now() / 86_400_000);
-  return (dayIndex * batchSize) % COVERED_SYMBOLS.length;
 }
 
 /** The snapshot stores the quote itself; freshness is stamped when it is read. */
@@ -126,7 +119,9 @@ export async function GET(request: NextRequest) {
       MAX_CONCURRENCY
     );
 
-    const offset = sliceOffset(batchSize);
+    // Derived from the weekday count, so successive runs walk forward with no
+    // stored state and the schedule stays a single cron entry.
+    const offset = sliceOffset(Date.now(), batchSize, COVERED_SYMBOLS.length);
     const batch: string[] = [];
     for (let index = 0; index < batchSize; index += 1) {
       batch.push(COVERED_SYMBOLS[(offset + index) % COVERED_SYMBOLS.length]);
