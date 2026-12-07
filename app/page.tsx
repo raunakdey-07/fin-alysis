@@ -15,6 +15,7 @@ import type { ScreeningVerdict, StockMetrics } from "@/lib/metrics";
 import { COVERED_SYMBOL_COUNT } from "@/lib/symbol-resolver";
 import { AnalysisCards } from "@/components/home/analysis-cards";
 import { DataStatus } from "@/components/home/data-status";
+import { describeLoadFailure, loadCompany } from "@/components/home/page-load";
 import { NewsSection } from "@/components/home/news-section";
 import { ResearchLinks } from "@/components/home/research-links";
 import { SectionHeading } from "@/components/ui/section";
@@ -259,6 +260,7 @@ export default function Page() {
    */
   const [metricsProvenance, setMetricsProvenance] = useState<Provenance | null>(null);
   const [metricsErrorCode, setMetricsErrorCode] = useState<string | null>(null);
+  const [metricsRetryAfter, setMetricsRetryAfter] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   const requestId = useRef(0);
@@ -299,48 +301,22 @@ export default function Page() {
   }, [sectorOpen]);
 
   const load = useCallback(async (apiSymbol: string, signal: AbortSignal) => {
-    const metricsUrl = `/api/metrics?symbol=${encodeURIComponent(apiSymbol)}`;
-    const newsUrl = `/api/news?symbol=${encodeURIComponent(apiSymbol)}&limit=8`;
+    const result = await loadCompany<MetricsPayload, NewsPayload>(
+      {
+        metrics: `/api/metrics?symbol=${encodeURIComponent(apiSymbol)}`,
+        news: `/api/news?symbol=${encodeURIComponent(apiSymbol)}&limit=8`,
+      },
+      { signal }
+    );
+    // Aborted: the reader has moved to another company.
+    if (!result) return;
 
-    /**
-     * One automatic retry, without a control for the reader to press.
-     *
-     * Both upstreams sit behind a network, and a single dropped connection or
-     * a cold serverless instance should not decide what the page shows. A 404
-     * is an answer and is not retried; only a transport failure or a 5xx is.
-     */
-    const fetchOnce = async (url: string) => {
-      const response = await fetch(url, { signal });
-      if (response.status < 500) return response;
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      if (signal.aborted) return response;
-      return fetch(url, { signal });
-    };
-
-    const [metricsResponse, newsResponse] = await Promise.allSettled([
-      fetchOnce(metricsUrl),
-      fetchOnce(newsUrl),
-    ]);
-
-    if (metricsResponse.status === "fulfilled") {
-      const body: ApiResponse<MetricsPayload> = await metricsResponse.value.json();
-      setMetricsProvenance(body.provenance ?? null);
-      setMetricsErrorCode(body.success && body.data ? null : (body.errorCode ?? "DATA_UNAVAILABLE"));
-      setMetrics(body.success && body.data ? body.data : null);
-    } else {
-      setMetrics(null);
-      setMetricsProvenance(null);
-      setMetricsErrorCode("REQUEST_FAILED");
-    }
-
-    if (newsResponse.status === "fulfilled") {
-      const body: ApiResponse<NewsPayload> = await newsResponse.value.json();
-      setNews(body.success && body.data ? body.data : null);
-      setNewsProvenance(body.provenance ?? null);
-    } else {
-      setNews(null);
-      setNewsProvenance(null);
-    }
+    setMetrics(result.metrics);
+    setMetricsProvenance(result.metricsProvenance);
+    setMetricsErrorCode(result.metricsErrorCode);
+    setMetricsRetryAfter(result.retryAfterSeconds);
+    setNews(result.news);
+    setNewsProvenance(result.newsProvenance);
   }, []);
 
   useEffect(() => {
@@ -368,6 +344,7 @@ export default function Page() {
     setNewsProvenance(null);
     setMetricsProvenance(null);
     setMetricsErrorCode(null);
+    setMetricsRetryAfter(null);
 
     load(toApiSymbol(symbol), controller.signal)
       .catch(() => undefined)
@@ -569,6 +546,7 @@ export default function Page() {
   ];
 
   const nothingLoaded = !loading && !price && !fundamentals;
+  const loadFailure = describeLoadFailure(toApiSymbol(symbol), metricsErrorCode, metricsRetryAfter);
   /** A ticker the user mistyped is a different problem from a provider outage. */
   const unknownSymbol = metricsErrorCode === "UNKNOWN_SYMBOL";
   const activeSuggestionId =
@@ -845,14 +823,10 @@ export default function Page() {
               ) : nothingLoaded ? (
                 <div className="mt-4 rounded-xl border-l-4 border-l-caution bg-white p-6 shadow-sm">
                   <p className="text-lg font-semibold text-caution-ink">
-                    {unknownSymbol
-                      ? `${toApiSymbol(symbol)} is not a company Fin-alysis covers`
-                      : `Nothing could be loaded for ${toApiSymbol(symbol)}`}
+                    {loadFailure.title}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-stone-700">
-                    {unknownSymbol
-                      ? "Fin-alysis only covers the NSE tickers in its own list. Check the spelling, or try the ticker without a suffix."
-                      : "The price source and the company-figures source did not answer. That is a data problem, not a view about the company. The status above names the source that failed."}
+                    {loadFailure.detail}
                   </p>
                 </div>
               ) : verdict ? (
