@@ -49,7 +49,7 @@ export function buildResearchLinks(
 
   return [
     {
-      label: basis === 'consolidated' ? `${name}: company page (consolidated figures)` : `${name}: company page`,
+      label: `${name}: company page`,
       href: basis === 'consolidated' ? `${screenerPage}consolidated/` : screenerPage,
       source: 'Screener.in',
     },

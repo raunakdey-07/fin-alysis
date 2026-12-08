@@ -164,7 +164,7 @@ describe('buildResearchLinks: Screener link follows the figures', () => {
   it('points at the consolidated view when the figures came from it', () => {
     const [screener] = buildResearchLinks('RELIANCE', 'Reliance Industries Ltd', 'consolidated');
     expect(screener.href).toBe('https://www.screener.in/company/RELIANCE/consolidated/');
-    expect(screener.label).toBe('Reliance Industries Ltd: company page (consolidated figures)');
+    expect(screener.label).toBe('Reliance Industries Ltd: company page');
   });
 
   it('points at the default page otherwise', () => {
