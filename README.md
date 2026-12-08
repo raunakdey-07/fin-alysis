@@ -1,6 +1,21 @@
 # Fin-alysis
 
+[![CI](https://github.com/raunakdey-07/fin-alysis/actions/workflows/ci.yml/badge.svg)](https://github.com/raunakdey-07/fin-alysis/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0f766e.svg)](LICENSE)
+
 Read an NSE company from published numbers.
+
+**Live: [fin-alysis.vercel.app](https://fin-alysis.vercel.app)**. Try
+[ITC](https://fin-alysis.vercel.app/?symbol=ITC),
+[TCS](https://fin-alysis.vercel.app/?symbol=TCS),
+[HDFC Bank](https://fin-alysis.vercel.app/?symbol=HDFCBANK) or
+[Vodafone Idea](https://fin-alysis.vercel.app/?symbol=IDEA).
+
+[![Fin-alysis: read an NSE company from published numbers](https://fin-alysis.vercel.app/opengraph-image)](https://fin-alysis.vercel.app)
+
+Built with Next.js 16, React 19, TypeScript and Tailwind CSS 4, tested with
+Vitest, and deployed on Vercel. Prices come from Yahoo Finance, company figures
+from Screener.in, and headlines from Google News.
 
 Fin-alysis pulls a share price with the timestamp the exchange recorded it, the
 valuation and return figures a public company page actually publishes, and
@@ -47,7 +62,7 @@ not recommend buying or selling anything.
 ## Coverage
 
 Fin-alysis covers the companies on NSE's main equity list, held in
-`data/stocks.json`: 2,641 after the 6 Dec 2026 sync. SME platform listings are
+`data/stocks.json`: 2,651 after the 7 Dec 2026 sync. SME platform listings are
 not included. The list is refreshed from NSE every week (see
 [Maintenance](#maintenance)), so a new listing arrives within about a week, once
 the sync's PR is merged. Within that set, figures are available only for
