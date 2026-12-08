@@ -4,6 +4,7 @@ import { describeOutage, logDetail } from '@/lib/errors';
 import { fetchText } from '@/lib/utils/fetch-with-timeout';
 import { increment } from '@/lib/observability/metrics';
 import '@/lib/observability/definitions';
+import stocks from '@/data/stocks.json';
 
 /**
  * News retrieval and tone estimation.
@@ -322,6 +323,11 @@ export function parseRssFeed(xml: string): ParsedArticle[] {
     // twice on one row looks like a parsing fault.
     const titleWithoutSource = title.replace(new RegExp(`\\s*[-–—]\\s*${escapeRegExp(source)}\\s*$`, 'i'), '');
 
+    // The feed is the English India edition and the tone lexicon is English. A
+    // source named in another script ("شبكة تواصل الإخبارية") is not one a
+    // reader here can weigh, and a headline in another script cannot be scored.
+    if (!isMostlyLatin(source) || !isMostlyLatin(titleWithoutSource || title)) continue;
+
     articles.push({
       title: titleWithoutSource || title,
       link: stripTags(link),
@@ -331,6 +337,24 @@ export function parseRssFeed(xml: string): ParsedArticle[] {
   }
 
   return articles;
+}
+
+/**
+ * Whether Latin letters at least match the letters of every other script in
+ * `text`. Vowel signs count with their script ("शेयर" is four characters of
+ * Devanagari, not three). Digits, symbols, punctuation and accents carry no
+ * script, so "9to5Mac", "₹1,330 crore" and "Économie" pass, and so does a
+ * text with no letters at all.
+ */
+export function isMostlyLatin(text: string): boolean {
+  let latin = 0;
+  let other = 0;
+  for (const character of text) {
+    if (!/[\p{L}\p{M}]/u.test(character)) continue;
+    if (/\p{Script=Latin}/u.test(character)) latin += 1;
+    else if (!/[\p{Script=Common}\p{Script=Inherited}]/u.test(character)) other += 1;
+  }
+  return latin >= other;
 }
 
 /** A cut-off title must share at least this many leading words with the full one. */
@@ -702,6 +726,122 @@ export function matchesCompany(text: string, input: CompanyMatcherInput): boolea
   return tickerIndex !== -1 && hasAdjacentMarketContext(tickerIndex);
 }
 
+/** Words that make the company just before them the headline's subject. */
+const STOCK_WORDS = new Set(['share', 'shares', 'stock', 'stocks', 'scrip']);
+
+interface ListedPhrase {
+  symbol: string;
+  words: string[];
+}
+
+let listedPhrasesByFirstWord: Map<string, ListedPhrase[]> | null = null;
+
+/**
+ * First words too general to stand for one company in a two-word short name:
+ * "The Indian …", "Life Insurance …", "National …".
+ */
+const GENERIC_FIRST_WORDS = new Set([
+  'the', 'indian', 'india', 'national', 'life', 'general', 'global', 'new', 'united', 'first',
+  'great', 'central', 'state', 'power', 'bank', 'oil', 'gas', 'steel', 'home', 'small', 'asian',
+]);
+const CONNECTOR_WORDS = new Set(['of', 'and', 'for', 'in', 'on', 'the']);
+
+/**
+ * Every listed company's names of two words or more, by first word: its name
+ * without "Limited", its multi-word aliases, and the first two words of a
+ * longer name, which is how headlines write it ("Happiest Minds" for Happiest
+ * Minds Technologies) unless those words are generic. Single words are left
+ * out, because "Reliance" or "Titan" are also ordinary words.
+ */
+function listedPhrases(): Map<string, ListedPhrase[]> {
+  if (listedPhrasesByFirstWord) return listedPhrasesByFirstWord;
+  const byFirstWord = new Map<string, ListedPhrase[]>();
+  for (const entry of stocks as { symbol: string; name: string; aliases?: string[] }[]) {
+    const fullName = normalizeWords(entry.name.replace(LEGAL_SUFFIX, ''));
+    const nameWords = fullName.split(' ');
+    const shortName =
+      nameWords.length >= 3 && !GENERIC_FIRST_WORDS.has(nameWords[0]) && !CONNECTOR_WORDS.has(nameWords[1])
+        ? nameWords.slice(0, 2).join(' ')
+        : '';
+    const names = new Set(
+      [fullName, shortName, ...(entry.aliases ?? []).map(normalizeWords)].filter(
+        (phrase) => phrase.split(' ').length >= 2
+      )
+    );
+    for (const phrase of names) {
+      const words = phrase.split(' ');
+      const list = byFirstWord.get(words[0]) ?? [];
+      list.push({ symbol: entry.symbol.replace(/\.NS$/i, '').toUpperCase(), words });
+      byFirstWord.set(words[0], list);
+    }
+  }
+  listedPhrasesByFirstWord = byFirstWord;
+  return byFirstWord;
+}
+
+/** Where `phrase` starts in `words`, or -1. */
+function indexOfPhrase(words: string[], phrase: string[]): number {
+  for (let index = 0; index + phrase.length <= words.length; index += 1) {
+    if (phrase.every((word, offset) => words[index + offset] === word)) return index;
+  }
+  return -1;
+}
+
+/**
+ * True when a headline that mentions this company is really about another
+ * listed company.
+ *
+ * "Happiest Minds shares fall after ₹1,330 crore ITC deal" names ITC (beside
+ * "crore"), but the fall is Happiest Minds'. Counted for ITC, it pulled ITC's
+ * tone down. The rule: another listed company is named before this one, and
+ * this one is not itself the subject of a share move ("ITC shares", "ITC
+ * stock"). Then the headline is left out of this company's news and tone.
+ *
+ * "ITC share price gains, Happiest Minds falls" stays: ITC comes first. A
+ * company named at the same position as a longer one ("ITC Hotels" for ITC)
+ * is not "before" it.
+ */
+export function aboutAnotherCompany(text: string, input: CompanyMatcherInput): boolean {
+  const words = normalizeWords(withoutForeignTickers(text)).split(' ').filter(Boolean);
+  if (words.length === 0) return false;
+
+  const ownSymbol = input.symbol.replace(/\.NS$/i, '').toUpperCase();
+  const ownPhrases = [
+    input.companyName ? input.companyName.replace(LEGAL_SUFFIX, '') : '',
+    ...(input.aliases ?? []),
+    ownSymbol,
+  ]
+    .map(normalizeWords)
+    .filter(Boolean);
+
+  // Where this company is first named, and whether it is the subject there.
+  let ownStart = -1;
+  let ownEnd = -1;
+  for (const phrase of ownPhrases) {
+    const parts = phrase.split(' ');
+    const index = indexOfPhrase(words, parts);
+    if (index !== -1 && (ownStart === -1 || index < ownStart)) {
+      ownStart = index;
+      ownEnd = index + parts.length;
+    }
+  }
+  if (ownStart === -1) return false;
+
+  // "ITC shares", "ITC's shares", "ITC stock": this company is the subject.
+  const next = words[ownEnd] === 's' ? words[ownEnd + 1] : words[ownEnd];
+  if (next && STOCK_WORDS.has(next)) return false;
+
+  const ownSet = new Set(ownPhrases);
+  const phrases = listedPhrases();
+  for (let index = 0; index < ownStart; index += 1) {
+    for (const phrase of phrases.get(words[index]) ?? []) {
+      if (phrase.symbol === ownSymbol || ownSet.has(phrase.words.join(' '))) continue;
+      if (phrase.words.every((word, offset) => words[index + offset] === word)) return true;
+    }
+  }
+  return false;
+}
+
 export type CompanyContext = CompanyMatcherInput | null;
 
 type CachedNews = {
@@ -711,8 +851,9 @@ type CachedNews = {
   state: CompanyNewsResult['state'];
 };
 
-// v4: entries cached before #65 still hold reposts and duplicate pages.
-const newsCacheKey = (symbol: string) => `news_v4_${symbol.toUpperCase()}`;
+// v5: entries cached before this hold non-Latin sources and headlines about
+// another company; v4 dropped those with reposts and duplicate pages (#65).
+const newsCacheKey = (symbol: string) => `news_v5_${symbol.toUpperCase()}`;
 
 function buildProvenance(params: {
   cacheHit: boolean;
@@ -830,7 +971,9 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
   for (const article of dedupeArticles(articles)) {
     // Headline only: a publisher's name ("NDTV Profit", "Zee Business") says
     // nothing about which company the story is about.
-    if (context && !matchesCompany(article.title, context)) continue;
+    if (context && (!matchesCompany(article.title, context) || aboutAnotherCompany(article.title, context))) {
+      continue;
+    }
 
     collected.push({
       id: stableId(article.link || article.title),

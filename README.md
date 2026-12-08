@@ -307,6 +307,13 @@ Vercel would silently bump on a future major.
 - Headline tone cannot measure intensity. A 2% rise and a collapse score the
   same, because a word list does not know how much a word is worth. It says
   which way a headline points, not how hard.
+- Headlines are matched to a company by its name, not read. Some are left out
+  before the tone is counted: posts from social sites, copies of a story
+  already listed, headlines or sources in a script other than Latin (the word
+  list is English), and headlines that name another listed company first,
+  unless this company's own shares are the subject ("Happiest Minds shares
+  fall after ITC deal" is not ITC news). A headline that names the other
+  company only in a single word, or only after this one, is still counted.
 - P/B is derived from the current price and the book value on the company page,
   and that page is cached for 30 days. The ratio is therefore consistent with
   the P/E printed beside it, but not with the live price at the top of the page.
