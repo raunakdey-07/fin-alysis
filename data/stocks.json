@@ -3193,6 +3193,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "BAJAJNIV.NS",
+    "name": "Bajaj Nivesh Limited",
+    "industry": "Investment Company",
+    "aliases": [
+      "bajajniv",
+      "bajaj nivesh limited",
+      "bajaj nivesh"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "BAJAJST.NS",
     "name": "Bajaj Steel Industries Limited",
     "industry": "Industrial Products",
@@ -4401,17 +4412,6 @@
       "bonfiglioli transmissions"
     ],
     "sector": "Infrastructure & Industrials"
-  },
-  {
-    "symbol": "BONLON-RE.NS",
-    "name": "Bonlon Industries Limited-RE",
-    "industry": "",
-    "aliases": [
-      "bonlon-re",
-      "bonlon industries limited-re",
-      "bonlon industries re"
-    ],
-    "sector": "Other"
   },
   {
     "symbol": "BONLON.NS",
@@ -7769,6 +7769,17 @@
     "sector": "Information Technology"
   },
   {
+    "symbol": "ENCUBE.NS",
+    "name": "Encube Ethicals Limited",
+    "industry": "Pharmaceuticals",
+    "aliases": [
+      "encube",
+      "encube ethicals limited",
+      "encube ethicals"
+    ],
+    "sector": "Pharma & Healthcare"
+  },
+  {
     "symbol": "ENDURANCE.NS",
     "name": "Endurance Technologies Limited",
     "industry": "Auto Components & Equipments",
@@ -10104,6 +10115,17 @@
     "sector": "Pharma & Healthcare"
   },
   {
+    "symbol": "GUJVICTORY.NS",
+    "name": "Gujarat Victory Forgings Limited",
+    "industry": "",
+    "aliases": [
+      "gujvictory",
+      "gujarat victory forgings limited",
+      "gujarat victory forgings"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "GULFOILLUB.NS",
     "name": "Gulf Oil Lubricants India Limited",
     "industry": "Lubricants",
@@ -10889,17 +10911,6 @@
       "hindustan unilever limited"
     ],
     "sector": "FMCG & Consumer"
-  },
-  {
-    "symbol": "HINDWAREAP.NS",
-    "name": "Hindware Home Innovation Limited",
-    "industry": "Sanitary Ware",
-    "aliases": [
-      "hindwareap",
-      "hindware home innovation limited",
-      "hindware home innovation"
-    ],
-    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "HINDZINC.NS",
@@ -12145,6 +12156,17 @@
       "inspirisys solutions"
     ],
     "sector": "Information Technology"
+  },
+  {
+    "symbol": "INTEGRIS.NS",
+    "name": "Integris Medtech Limited",
+    "industry": "Medical Equipment & Supplies",
+    "aliases": [
+      "integris",
+      "integris medtech limited",
+      "integris medtech"
+    ],
+    "sector": "Pharma & Healthcare"
   },
   {
     "symbol": "INTELLECT.NS",
@@ -15520,17 +15542,6 @@
     "sector": "Infrastructure & Industrials"
   },
   {
-    "symbol": "MAHSCOOTER.NS",
-    "name": "Maharashtra Scooters Limited",
-    "industry": "Investment Company",
-    "aliases": [
-      "mahscooter",
-      "maharashtra scooters limited",
-      "maharashtra scooters"
-    ],
-    "sector": "Banking & Financial Services"
-  },
-  {
     "symbol": "MAHSEAMLES.NS",
     "name": "Maharashtra Seamless Limited",
     "industry": "Iron & Steel Products",
@@ -15968,6 +15979,17 @@
       "master trust"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "MATANGI.NS",
+    "name": "Matangi Rubber Limited",
+    "industry": "Tyres & Rubber Products",
+    "aliases": [
+      "matangi",
+      "matangi rubber limited",
+      "matangi rubber"
+    ],
+    "sector": "Auto & Mobility"
   },
   {
     "symbol": "MATRIMONY.NS",
@@ -16837,6 +16859,17 @@
       "moneyview limited"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "MONOMARK.NS",
+    "name": "Monomark Engineering (India) Limited",
+    "industry": "Diversified Commercial Services",
+    "aliases": [
+      "monomark",
+      "monomark engineering (india) limited",
+      "monomark engineering india"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "MONTECARLO.NS",
@@ -23864,6 +23897,18 @@
     "sector": "Energy & Utilities"
   },
   {
+    "symbol": "SKCIL.NS",
+    "name": "Shri Keshav Cements and Infra Limited",
+    "industry": "Cement & Cement Products",
+    "aliases": [
+      "skcil",
+      "shri keshav cements and infra limited",
+      "shri keshav cements and infra",
+      "shri keshav cements & infra"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "SKFINDIA.NS",
     "name": "SKF India Limited",
     "industry": "Auto Components & Equipments",
@@ -25364,6 +25409,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "SWARA.NS",
+    "name": "Swara Baby Products Limited",
+    "industry": "Personal Care",
+    "aliases": [
+      "swara",
+      "swara baby products limited",
+      "swara baby products"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
     "symbol": "SWARAJ.NS",
     "name": "Swaraj Suiting Limited",
     "industry": "Other Textile Products",
@@ -25594,6 +25650,17 @@
       "taneja aerospace & aviation"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "TANFACIND.NS",
+    "name": "Tanfac Industries Limited",
+    "industry": "Commodity Chemicals",
+    "aliases": [
+      "tanfacind",
+      "tanfac industries limited",
+      "tanfac industries"
+    ],
+    "sector": "Chemicals"
   },
   {
     "symbol": "TANLA.NS",
@@ -26271,6 +26338,16 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "TIERAMET.NS",
+    "name": "Tieramet Limited",
+    "industry": "Aluminium, Copper & Zinc Products",
+    "aliases": [
+      "tieramet",
+      "tieramet limited"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "TIGERLOGS.NS",
     "name": "Tiger Logistics (India) Limited",
     "industry": "Logistics Solution Provider",
@@ -26456,6 +26533,17 @@
       "tamilnad mercantile bank"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "TMCINDIA.NS",
+    "name": "TMC Transformers (India) Limited",
+    "industry": "Heavy Electrical Equipment",
+    "aliases": [
+      "tmcindia",
+      "tmc transformers (india) limited",
+      "tmc transformers india"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "TMCV.NS",
@@ -26689,6 +26777,17 @@
       "travelfood",
       "travel food services limited",
       "travel food services"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "TRAVELPLUS.NS",
+    "name": "Travelstack Tech Limited",
+    "industry": "Tour, Travel Related Services",
+    "aliases": [
+      "travelplus",
+      "travelstack tech limited",
+      "travelstack tech"
     ],
     "sector": "FMCG & Consumer"
   },
@@ -28554,6 +28653,17 @@
       "wanbury limited"
     ],
     "sector": "Pharma & Healthcare"
+  },
+  {
+    "symbol": "WARDINMOBI.NS",
+    "name": "Wardwizard Innovations & Mobility Limited",
+    "industry": "2/3 Wheelers",
+    "aliases": [
+      "wardinmobi",
+      "wardwizard innovations & mobility limited",
+      "wardwizard innovations & mobility"
+    ],
+    "sector": "Auto & Mobility"
   },
   {
     "symbol": "WATERBASE.NS",
