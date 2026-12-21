@@ -2031,6 +2031,16 @@
     "sector": "Chemicals"
   },
   {
+    "symbol": "ARCOTECH.NS",
+    "name": "Arcotech Limited",
+    "industry": "Copper",
+    "aliases": [
+      "arcotech",
+      "arcotech limited"
+    ],
+    "sector": "Metals & Mining"
+  },
+  {
     "symbol": "ARDEE.NS",
     "name": "Ardee Industries Limited",
     "industry": "Diversified Metals",
@@ -2680,6 +2690,17 @@
       "atlas cycles haryana"
     ],
     "sector": "Auto & Mobility"
+  },
+  {
+    "symbol": "ATOMBERG.NS",
+    "name": "Atomberg Technologies Limited",
+    "industry": "Household Appliances",
+    "aliases": [
+      "atomberg",
+      "atomberg technologies limited",
+      "atomberg technologies"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "ATUL.NS",
@@ -8343,6 +8364,17 @@
     "sector": "Pharma & Healthcare"
   },
   {
+    "symbol": "FIBE.NS",
+    "name": "Social Worth Technologies Limited",
+    "industry": "Other Financial Services",
+    "aliases": [
+      "fibe",
+      "social worth technologies limited",
+      "social worth technologies"
+    ],
+    "sector": "Banking & Financial Services"
+  },
+  {
     "symbol": "FIBERWEB.NS",
     "name": "Fiberweb (India) Limited",
     "industry": "Other Textile Products",
@@ -11641,6 +11673,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "INCRDFIN.NS",
+    "name": "InCred Holdings Limited",
+    "industry": "",
+    "aliases": [
+      "incrdfin",
+      "incred holdings limited",
+      "incred holdings"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "INCREDIBLE.NS",
     "name": "INCREDIBLE INDUSTRIES LIMITED",
     "industry": "Iron & Steel Products",
@@ -14354,6 +14397,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "KRISHNAGVK.NS",
+    "name": "KRISHNA GVK LUXURY HOTELS LIMITED",
+    "industry": "Hotels & Resorts",
+    "aliases": [
+      "krishnagvk",
+      "krishna gvk luxury hotels limited",
+      "krishna gvk luxury hotels"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
     "symbol": "KRITI.NS",
     "name": "Kriti Industries (India) Limited",
     "industry": "Plastic Products - Industrial",
@@ -14624,6 +14678,17 @@
       "lakshmi mills"
     ],
     "sector": "Textiles & Apparel"
+  },
+  {
+    "symbol": "LALBABA.NS",
+    "name": "Lalbaba Engineering Limited",
+    "industry": "Other Industrial Products",
+    "aliases": [
+      "lalbaba",
+      "lalbaba engineering limited",
+      "lalbaba engineering"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "LALITHAA.NS",
@@ -16270,6 +16335,17 @@
     "sector": "FMCG & Consumer"
   },
   {
+    "symbol": "MEHTAHITEC.NS",
+    "name": "Mehta Hitech Industries Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "mehtahitec",
+      "mehta hitech industries limited",
+      "mehta hitech industries"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "MEIL.NS",
     "name": "Mangal Electrical Industries Limited",
     "industry": "Other Electrical Equipment",
@@ -16490,6 +16566,17 @@
     "sector": "Real Estate"
   },
   {
+    "symbol": "MILEGEARS.NS",
+    "name": "Milestone Gears Limited",
+    "industry": "Auto Components & Equipments",
+    "aliases": [
+      "milegears",
+      "milestone gears limited",
+      "milestone gears"
+    ],
+    "sector": "Auto & Mobility"
+  },
+  {
     "symbol": "MILKYMIST.NS",
     "name": "Milky Mist Dairy Food Limited",
     "industry": "Dairy Products",
@@ -16565,17 +16652,6 @@
       "mitsu chem plast"
     ],
     "sector": "Infrastructure & Industrials"
-  },
-  {
-    "symbol": "MITTAL.NS",
-    "name": "Mittal Life Style Limited",
-    "industry": "Garments & Apparels",
-    "aliases": [
-      "mittal",
-      "mittal life style limited",
-      "mittal life style"
-    ],
-    "sector": "Textiles & Apparel"
   },
   {
     "symbol": "MKEXIM.NS",
@@ -17307,18 +17383,6 @@
       "naclind",
       "nacl industries limited",
       "nacl industries"
-    ],
-    "sector": "Chemicals"
-  },
-  {
-    "symbol": "NAGAFERT.NS",
-    "name": "Nagarjuna Fertilizers and Chemicals Limited",
-    "industry": "Fertilizers",
-    "aliases": [
-      "nagafert",
-      "nagarjuna fertilizers and chemicals limited",
-      "nagarjuna fertilizers and chemicals",
-      "nagarjuna fertilizers & chemicals"
     ],
     "sector": "Chemicals"
   },
@@ -20265,6 +20329,17 @@
       "priority",
       "priority jewels limited",
       "priority jewels"
+    ],
+    "sector": "FMCG & Consumer"
+  },
+  {
+    "symbol": "PRISMOYO.NS",
+    "name": "Oravel Stays Limited",
+    "industry": "Tour, Travel Related Services",
+    "aliases": [
+      "prismoyo",
+      "oravel stays limited",
+      "oravel stays"
     ],
     "sector": "FMCG & Consumer"
   },
@@ -25596,17 +25671,6 @@
     "sector": "Chemicals"
   },
   {
-    "symbol": "TAJGVK.NS",
-    "name": "Taj GVK Hotels & Resorts Limited",
-    "industry": "Hotels & Resorts",
-    "aliases": [
-      "tajgvk",
-      "taj gvk hotels & resorts limited",
-      "taj gvk hotels & resorts"
-    ],
-    "sector": "FMCG & Consumer"
-  },
-  {
     "symbol": "TAKE.NS",
     "name": "TAKE Limited",
     "industry": "Healthcare Research Analytics & Technology",
@@ -27904,6 +27968,17 @@
       "veranda learning solutions"
     ],
     "sector": "Telecom & Media"
+  },
+  {
+    "symbol": "VERITASFIN.NS",
+    "name": "Veritas Finance Limited",
+    "industry": "",
+    "aliases": [
+      "veritasfin",
+      "veritas finance limited",
+      "veritas finance"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "VERTOZ.NS",
