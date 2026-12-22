@@ -27,8 +27,9 @@ Optional checks are available when needed:
 pnpm run check:providers
 ```
 
-The provider check uses live services and is not part of CI. Run the smoke
-test against the local server URL when the container smoke test is available:
+The provider check uses live services and is not part of CI. The smoke test
+needs no live services, and CI runs it against the container image. To run it
+against a local server:
 
 ```bash
 scripts/smoke-test.sh http://localhost:3500
