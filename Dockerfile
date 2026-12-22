@@ -13,23 +13,33 @@
 # it copies the server across with only the modules that are actually imported,
 # traced through the build rather than guessed at.
 
-ARG NODE_VERSION=22
-ARG PNPM_VERSION=10.28.1
+# Versions, and where each one is set:
+#
+#   Node   the FROM lines below, as an exact version plus digest so a rebuild of
+#          the same commit gets the same base. Dependabot (docker ecosystem)
+#          proposes updates; a Node major is ignored there and moves together
+#          with package.json#engines and the CI node-version on purpose.
+#   pnpm   package.json#packageManager only. Corepack reads it, so the image
+#          cannot drift from CI or a local install. Corepack ships with Node 22
+#          and 24; if Node is ever moved to a release without it, install it
+#          with `npm install -g corepack` before `corepack enable`.
 
 # ---------------------------------------------------------------------------
 # deps: the whole tree, because the build needs the dev dependencies too.
 # ---------------------------------------------------------------------------
-FROM node:${NODE_VERSION}-alpine AS deps
-ARG PNPM_VERSION
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS deps
 WORKDIR /app
-
-# Corepack reads the version from package.json#packageManager, so the declared
-# version and the installed version cannot drift apart.
-RUN corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
 # Copied on their own so this layer is cached until a dependency actually
 # changes, which is most of the reason a build does not start from nothing.
-COPY package.json pnpm-lock.yaml .npmrc* ./
+# pnpm-workspace.yaml carries the build-script allow-list, so the image installs
+# exactly as CI and a local checkout do.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc* ./
+
+# Corepack installs the pnpm version named in package.json#packageManager.
+RUN corepack enable && corepack install
+
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm config set store-dir /pnpm/store && \
     pnpm install --frozen-lockfile
@@ -37,12 +47,13 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 # ---------------------------------------------------------------------------
 # builder: compile, then emit the self-contained server.
 # ---------------------------------------------------------------------------
-FROM node:${NODE_VERSION}-alpine AS builder
-ARG PNPM_VERSION
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS builder
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
-RUN corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
+# The pnpm version again comes from package.json#packageManager.
+RUN corepack enable
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -59,7 +70,7 @@ RUN pnpm run build
 # ---------------------------------------------------------------------------
 # runner: the server and nothing else.
 # ---------------------------------------------------------------------------
-FROM node:${NODE_VERSION}-alpine AS runner
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
