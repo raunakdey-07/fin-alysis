@@ -258,7 +258,12 @@ pages and runs them through the real parser and the real validator, and fails
 if coverage drops. It is deliberately excluded from `pnpm test` and from CI: a
 suite that goes red because a third-party site is having a bad day trains
 people to ignore red, and CI would be testing the internet rather than this
-code. Run it on a schedule, or after anything odd is seen on the site.
+code. Run it after anything odd is seen on the site.
+
+`.github/workflows/live-check.yml` asks the deployed site itself every weekday,
+after the close: are the settings there, and do a price, company figures and news
+arrive? When one is missing it opens an issue, and closes it once the data is
+back. `node scripts/check-live-site.mjs` runs the same check by hand.
 
 It is also worth running periodically for a duller reason. Company figures are
 cached for 30 days, so a provider that changes its markup today keeps serving
