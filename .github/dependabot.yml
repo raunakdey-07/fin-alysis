@@ -79,3 +79,18 @@ updates:
     labels:
       - dependencies
       - ci
+
+  # The Node base image in the Dockerfile. It is pinned to an exact version and
+  # digest, so this is the only way a Node security patch reaches the image.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+    ignore:
+      # A Node major moves together with package.json#engines and the CI
+      # node-version, so it is a deliberate change, not a Dependabot PR.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
