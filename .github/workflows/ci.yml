@@ -44,3 +44,45 @@ jobs:
         env:
           NEXT_PUBLIC_SITE_URL: https://fin-alysis.vercel.app
         run: pnpm run build
+
+  container:
+    # Builds the production image on every push and pull request, runs it, and
+    # smoke-tests it. Without this the Dockerfile is only exercised by the
+    # Kubernetes workflow, so a change that breaks the image would surface at
+    # deploy time. Plain docker commands on purpose: no extra action to maintain.
+    name: Container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Lint the Dockerfile
+        run: docker run --rm -i hadolint/hadolint:v2.12.0 < Dockerfile
+
+      - name: Build the production image
+        run: docker build -t finalysis:ci .
+
+      - name: Run the image
+        run: docker run -d --name finalysis -p 8080:3000 finalysis:ci
+
+      - name: Smoke test
+        run: bash scripts/smoke-test.sh http://127.0.0.1:8080
+
+      - name: Runs as the unprivileged user and reports healthy
+        run: |
+          set -euo pipefail
+          test "$(docker inspect --format '{{.Config.User}}' finalysis:ci)" = node
+          status=starting
+          for _ in $(seq 1 45); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' finalysis)"
+            if [ "${status}" = healthy ]; then break; fi
+            sleep 2
+          done
+          echo "container health: ${status}"
+          test "${status}" = healthy
+          docker image ls finalysis:ci --format 'image size: {{.Size}}'
+
+      - name: Container logs
+        if: always()
+        run: docker logs finalysis || true
