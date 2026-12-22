@@ -1,17 +1,26 @@
-"use client";
-
 import type { NewsItem, Provenance } from "@/types";
 import { formatExchangeDateTime, formatRelativeTime } from "@/lib/format";
-import { LinkList, Panel, SectionHeading } from "@/components/ui/section";
+
+/**
+ * How one headline's wording was read.
+ *
+ * The tone is a count of these, so they are shown on the headlines themselves:
+ * a reader can disagree with one, which is not possible with a total.
+ */
+function HeadlineTone({ score }: { score: number | undefined }) {
+  if (!score) return null;
+  return (
+    <span className={score > 0 ? "text-accent-ink" : "text-caution-ink"}>
+      {score > 0 ? "Reads positive" : "Reads negative"}
+    </span>
+  );
+}
 
 /**
  * The headlines themselves, and where they came from.
  *
- * The tone reading lives in the Recent signals card, which is the part of the
- * page that summarises a position. This section does the one job it can do
- * well: show the articles, with their publisher, their age, and when the list
- * was refreshed. It also distinguishes an empty result from a failed one, so
- * neither claims a retrieval that did not happen.
+ * It distinguishes an empty result from a failed one, so neither claims a
+ * retrieval that did not happen.
  */
 export function NewsSection({
   items,
@@ -19,84 +28,73 @@ export function NewsSection({
   loading,
   state,
   unknownSymbol,
+  about = "company",
 }: {
   items: NewsItem[];
   provenance: Provenance | null;
   loading: boolean;
-  state: 'loading' | 'unavailable' | 'empty' | 'ok';
+  state: "loading" | "unavailable" | "empty" | "ok";
   unknownSymbol: boolean;
+  about?: "company" | "market";
 }) {
   const articles = items.filter((item) => !item.synthetic);
-  const links = items.filter((item) => item.synthetic);
+
+  if (loading) {
+    return (
+      <p className="text-base text-ink-quiet" role="status">
+        Looking for recent coverage…
+      </p>
+    );
+  }
+
+  if (articles.length === 0) {
+    return (
+      <div>
+        <h3 className="text-lg font-semibold">Headlines</h3>
+        <p className="mt-2 max-w-xl text-base leading-relaxed text-ink-soft">
+          {unknownSymbol
+            ? "No headlines were requested, because this ticker is outside the covered list."
+            : state === "unavailable"
+              ? "The news source did not answer, so no headlines could be retrieved."
+              : `No articles were retrieved ${about === "company" ? "for this company" : "about the market"}.`}
+          {unknownSymbol ? "" : " The sources below still work."}
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <section aria-labelledby="coverage-heading" className="mb-12">
-      <SectionHeading id="coverage-heading">Recent coverage</SectionHeading>
-
-      <Panel accent>
-        {loading ? (
-          <p className="py-3 text-sm text-stone-500" role="status">
-            Looking for recent coverage…
-          </p>
-        ) : null}
-
-        {!loading && articles.length > 0 ? (
-          <>
-            <LinkList>
-              {articles.map((item) => (
-                <li key={item.id}>
-                  <a
-                    href={item.link}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="group flex flex-col gap-1 py-3 first:pt-0 last:pb-0"
-                  >
-                    <span className="text-sm leading-relaxed text-stone-800 group-hover:underline">
-                      {item.title}
-                    </span>
-                    <span className="text-xs text-stone-500">
-                      {item.source}
-                      <span aria-hidden="true"> · </span>
-                      <time dateTime={item.pubDate}>
-                        {formatRelativeTime(item.pubDate)}
-                        <span className="sr-only">
-                          , published {formatExchangeDateTime(item.pubDate)}
-                        </span>
-                      </time>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </LinkList>
-            <p className="mt-4 border-t border-stone-100 pt-3 text-xs text-stone-500">
-              {articles.length} headline{articles.length === 1 ? "" : "s"} from{" "}
-              {provenance?.source ?? "Google News RSS"}
-              {provenance?.lastUpdated
-                ? `, refreshed ${formatExchangeDateTime(provenance.lastUpdated)}`
-                : ""}
-              . Headlines are written by newsrooms, not by Fin-alysis.
-            </p>
-          </>
-        ) : null}
-
-        {!loading && articles.length === 0 ? (
-          <div>
-            <p className="py-2 text-sm leading-relaxed text-stone-700">
-              {unknownSymbol
-                ? "No headlines were requested, because this ticker is outside the covered list."
-                : state === "unavailable"
-                  ? "The news source did not answer, so no headlines could be retrieved."
-                  : "No articles were retrieved for this company."}
-            </p>
-            {links.length > 0 && !unknownSymbol ? (
-              <p className="mt-2 text-xs leading-relaxed text-stone-600">
-                These are links to primary sources, not news. Fin-alysis has not read them. The
-                sources are listed below.
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-      </Panel>
-    </section>
+    <div>
+      <h3 className="text-lg font-semibold">Headlines</h3>
+      <ul className="mt-2 divide-y divide-line">
+        {articles.map((item) => (
+          <li key={item.id}>
+            <a
+              href={item.link}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="group block rounded py-3.5 outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            >
+              <span className="block text-base leading-snug group-hover:underline group-hover:underline-offset-4">
+                {item.title}
+              </span>
+              <span className="mt-1 flex flex-wrap gap-x-4 text-sm text-ink-quiet">
+                <span>{item.source}</span>
+                <time dateTime={item.pubDate}>
+                  {formatRelativeTime(item.pubDate)}
+                  <span className="sr-only">, published {formatExchangeDateTime(item.pubDate)}</span>
+                </time>
+                <HeadlineTone score={item.sentimentScore} />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm leading-relaxed text-ink-quiet">
+        From {provenance?.source ?? "Google News RSS"}
+        {provenance?.lastUpdated ? `, ${formatExchangeDateTime(provenance.lastUpdated)}` : ""}. “Reads
+        positive” counts words. It is not an opinion.
+      </p>
+    </div>
   );
 }

@@ -248,4 +248,6 @@ export const RATE_LIMITS = {
   news: { limit: 30, windowSeconds: 60 },
   /** Search endpoint: 20 requests per minute */
   search: { limit: 20, windowSeconds: 60 },
+  /** Market overview: 30 requests per minute */
+  market: { limit: 30, windowSeconds: 60 },
 } as const;

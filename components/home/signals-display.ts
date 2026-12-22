@@ -101,13 +101,13 @@ export function describeSignals(input: {
   const count = news?.articleCount ?? 0;
   const newsNote =
     gap === 'no-answer'
-      ? 'The news source did not answer, so no tone is reported. That is a retrieval failure, not a neutral reading.'
+      ? 'The news source did not answer, so there is no tone. That is not a neutral reading.'
       : gap === 'none-found'
-        ? 'The news source answered but had no headlines for this company, so no tone is reported. That is missing data, not a neutral reading.'
+        ? 'The news source answered but had no headlines, so there is no tone. That is not a neutral reading.'
         : gap === 'too-few'
-          ? `Only ${plural(count, 'headline')} matched this company. A tone needs at least ${TONE_MIN_ARTICLES}, so none is called and the score leaves it out.`
+          ? `Only ${plural(count, 'headline')} matched this company. A tone needs at least ${TONE_MIN_ARTICLES}, so the score leaves it out.`
           : gap === 'thin'
-            ? `Only ${news!.directionalCount ?? 0} of the ${count} headlines carried a direction. A tone needs at least ${TONE_MIN_DIRECTIONAL}, so none is called and the score leaves it out.`
+            ? `Only ${news!.directionalCount ?? 0} of the ${count} headlines carried a direction. A tone needs at least ${TONE_MIN_DIRECTIONAL}, so the score leaves it out.`
             : null;
 
   // The reading has no score only when no price move and no tone was usable,

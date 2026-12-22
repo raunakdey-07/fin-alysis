@@ -318,7 +318,19 @@ export interface MetricScore {
   highlights: string[];
   /** One line per input the provider did not disclose. */
   missing: string[];
+  /**
+   * What each available input added to or took from the neutral 50. They sum
+   * with it to the score, so the page can show the arithmetic, not just the
+   * answer.
+   */
+  contributions: { label: string; delta: number }[];
 }
+
+/** The two lines every score is read against. */
+export const FAVOURABLE_FROM = 60;
+export const MIXED_FROM = 40;
+/** The neutral starting point every screening score is adjusted from. */
+export const BASE_SCORE = 50;
 
 interface Reading {
   delta: number;
@@ -359,15 +371,13 @@ export function hasNegativeEquity(fundamentals: Pick<StockFundamentals, 'bookVal
   );
 }
 
-const BASE_SCORE = 50;
-
 function clamp(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
 
 function verdictFor(score: number): ScoreVerdict {
-  if (score >= 60) return 'favourable';
-  if (score >= 40) return 'mixed';
+  if (score >= FAVOURABLE_FROM) return 'favourable';
+  if (score >= MIXED_FROM) return 'mixed';
   return 'cautious';
 }
 
@@ -381,6 +391,7 @@ function verdictFor(score: number): ScoreVerdict {
 function combine(specs: InputSpec[]): MetricScore {
   const highlights: string[] = [];
   const missing: string[] = [];
+  const contributions: MetricScore['contributions'] = [];
   let total = BASE_SCORE;
   let available = 0;
 
@@ -393,6 +404,7 @@ function combine(specs: InputSpec[]): MetricScore {
     }
     available += 1;
     total += reading.delta;
+    contributions.push({ label: spec.label, delta: reading.delta });
     highlights.push(reading.note);
   }
 
@@ -407,6 +419,7 @@ function combine(specs: InputSpec[]): MetricScore {
       considered: specs.length,
       highlights,
       missing,
+      contributions,
     };
   }
 
@@ -424,6 +437,7 @@ function combine(specs: InputSpec[]): MetricScore {
     considered: specs.length,
     highlights,
     missing,
+    contributions,
   };
 }
 
@@ -943,7 +957,7 @@ export function describeVerdict(metrics: StockMetrics): ScreeningVerdict {
     ? ` Only ${Math.round(overallCoverage * 100)}% of the metrics this screen uses were available, so treat the reading as provisional.`
     : '';
 
-  if (overallScore >= 60) {
+  if (overallScore >= FAVOURABLE_FROM) {
     return {
       label: 'favourable',
       headline: 'Screening reads favourably',
@@ -953,7 +967,7 @@ export function describeVerdict(metrics: StockMetrics): ScreeningVerdict {
     };
   }
 
-  if (overallScore >= 40) {
+  if (overallScore >= MIXED_FROM) {
     return {
       label: 'mixed',
       headline: 'Screening reads mixed',

@@ -158,7 +158,7 @@ describe('number formatting', () => {
   it('always states the unit, so an amount is never read as a bare number', () => {
     expect(formatRupees(418)).toBe('₹418.00');
     expect(formatRupees(1197.6)).toBe('₹1,197.60');
-    expect(formatRupees(-3.26)).toBe('₹-3.26');
+    expect(formatRupees(-3.26)).toBe('−₹3.26');
   });
 
   it('shows an absent figure as a dash, never as zero', () => {
@@ -177,6 +177,7 @@ describe('number formatting', () => {
   it('always carries the unit on a ratio, so a bare number is never ambiguous', () => {
     expect(formatPercent(18.5)).toBe('18.50%');
     expect(formatPercent(0.85)).toBe('0.85%');
+    expect(formatPercent(-1.72)).toBe('−1.72%');
     expect(formatMultiple(41.3)).toBe('41.30x');
     expect(formatMultiple(41.3)).not.toContain('%');
   });

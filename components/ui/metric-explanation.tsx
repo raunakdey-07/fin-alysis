@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { EducationKey } from "@/lib/education";
-import { getMetricDefinition } from "@/lib/education";
+import { EXPLANATIONS } from "@/lib/education";
 
 /**
  * Only one explanation is open at a time, so opening a second closes the
@@ -21,9 +21,8 @@ function setOpenKey(next: string | null): void {
 function useExclusiveOpen(groupKey: string): [boolean, (open: boolean) => void] {
   const [open, setOpen] = useState(false);
   /**
-   * Two controls can share a group, for example the "Recent signals" card and
-   * the news-tone row. Keying only on the group made both report themselves as
-   * the open one, so they opened together and each closed the other. The
+   * Two controls can share a group. Keying only on the group made both report
+   * themselves as the open one, so they opened together and each closed the other. The
    * instance id is part of the key, so exactly one of a group is ever open.
    */
   const instanceId = useId();
@@ -57,24 +56,19 @@ type PopoverProps = {
   title: string;
   body: React.ReactNode;
   label: string;
-  /** Company-specific lines shown under the generic explanation. */
-  lines?: string[];
-  /** Heading above the extra lines. Defaults to a per-company framing. */
-  heading?: string;
-  variant?: "inline" | "score";
+  /** The trigger sits on the deep band, so it takes that band's ink. */
+  onField?: boolean;
   className?: string;
 };
 
 const VIEWPORT_MARGIN = 8;
 
-function ExplanationPopover({
+export function ExplanationPopover({
   localKey,
   title,
   body,
   label,
-  lines,
-  heading = "For this company",
-  variant = "inline",
+  onField = false,
   className,
 }: PopoverProps) {
   const [open, setOpen] = useExclusiveOpen(localKey);
@@ -114,7 +108,12 @@ function ExplanationPopover({
   useEffect(() => {
     if (!open) return;
 
-    const onPointerDown = (event: MouseEvent) => {
+    // Pointer events, not `mousedown`: an iPhone sends no mouse event for a tap
+    // on plain page, so an open explanation could not be closed by tapping away.
+    // A finger counts when it lifts, which a scroll never reports, so reading on
+    // down the page does not close it.
+    const onPointer = (event: PointerEvent) => {
+      if ((event.type === "pointerup") !== (event.pointerType === "touch")) return;
       if (!wrapperRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -123,10 +122,12 @@ function ExplanationPopover({
       triggerRef.current?.focus();
     };
 
-    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("pointerup", onPointer);
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("pointerup", onPointer);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open, setOpen]);
@@ -148,7 +149,7 @@ function ExplanationPopover({
   const close = useCallback(() => setOpen(false), [setOpen]);
 
   return (
-    <span className={cn("relative inline-flex items-start", className)} ref={wrapperRef}>
+    <span className={cn("relative ml-2 inline-flex items-start align-middle", className)} ref={wrapperRef}>
       <button
         ref={triggerRef}
         type="button"
@@ -160,13 +161,13 @@ function ExplanationPopover({
         aria-controls={panelId}
         aria-label={label}
         className={cn(
-          "inline-flex shrink-0 items-center justify-center rounded-full text-stone-600",
-          "outline-none transition hover:text-stone-900",
-          "focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2",
-          "h-6 w-6 text-xs",
-          // Only the position differs. The two sizes this used to carry put the
-          // same glyph at a different size beside itself, inside the same card.
-          variant === "score" ? null : "-ml-1"
+          // The glyph is small; the target is not. The 44px hit area is the
+          // pseudo-element, so rows do not have to grow to fit it.
+          "relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-sm",
+          "outline-none transition-colors before:absolute before:-inset-2.5 before:content-['']",
+          onField
+            ? "border-field-line text-field-quiet hover:border-field-quiet hover:text-field-ink focus-visible:ring-2 focus-visible:ring-field-ink"
+            : "border-line-strong text-ink-quiet hover:border-ink hover:text-ink focus-visible:ring-2 focus-visible:ring-ink"
         )}
       >
         <span aria-hidden="true">?</span>
@@ -184,113 +185,34 @@ function ExplanationPopover({
             // rows beneath it, so making it opaque to the pointer meant the next
             // metric's "?" could not be clicked while this one was open. A click
             // that lands on it now reaches the control underneath, and the
-            // outside-pointerdown handler swaps the panel.
-            "pointer-events-none absolute left-0 top-full z-30 mt-1",
-            "w-[min(20rem,calc(100vw-1.5rem))] select-none",
-            "rounded-md border border-stone-300 bg-white p-3 text-xs leading-relaxed",
-            "text-stone-700 shadow-md outline-none"
+            // outside-pointerdown handler swaps the panel. Not on a touch screen,
+            // where a tap on the panel would open whatever link lies beneath it.
+            "pointer-events-none pointer-coarse:pointer-events-auto absolute left-0 top-full z-30 mt-2",
+            "w-[min(21rem,calc(100vw-1.5rem))] select-none",
+            "rounded-lg border border-line bg-surface p-4 text-left text-base font-normal leading-relaxed",
+            "tracking-normal text-ink-soft shadow-xl outline-none"
           )}
         >
-          <span className="mb-1.5 block font-semibold text-stone-900">{title}</span>
+          <span className="mb-1.5 block font-semibold text-ink">{title}</span>
           {body}
-          {lines && lines.length > 0 ? (
-            <span className="mt-2 block border-t border-stone-200 pt-2">
-              <span className="mb-1 block font-medium text-stone-800">{heading}</span>
-              {lines.length === 1 ? (
-                // One point under a heading is a sentence. The bullet was the
-                // only thing on the line, and a lone disc reads as a truncated
-                // list rather than as a complete thought.
-                <span className="block">{lines[0]}</span>
-              ) : (
-                <ul className="list-disc space-y-1 pl-4">
-                  {lines.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              )}
-            </span>
-          ) : null}
         </span>
       ) : null}
     </span>
   );
 }
 
-type MetricExplanationProps = {
-  metric: EducationKey;
-  label?: string;
-  className?: string;
-  /** Extra lines shown under the generic explanation, for this particular case. */
-  lines?: string[];
-  /** Heading above the extra lines. */
-  heading?: string;
-};
-
-export function MetricExplanation({ metric, label, className, lines, heading }: MetricExplanationProps) {
-  const definition = getMetricDefinition(metric);
-  if (!definition) return null;
-
+/** The "?" beside a term. It explains the term and leaves the figures to the page. */
+export function MetricExplanation({ metric, label }: { metric: EducationKey; label?: string }) {
+  const { name, meaning, caution } = EXPLANATIONS[metric];
   return (
     <ExplanationPopover
       localKey={`metric-${metric}`}
-      label={label ?? `What ${definition.name} means`}
-      title={definition.name}
-      lines={lines}
-      heading={heading}
-      className={className}
+      label={label ?? `What ${name} means`}
+      title={name}
       body={
         <>
-          <span className="block">{definition.shortDescription}</span>
-          <span className="mt-1.5 block">
-            <span className="font-medium text-stone-800">Why look at it: </span>
-            {definition.whyItMatters}
-          </span>
-          <span className="mt-1.5 block">
-            <span className="font-medium text-stone-800">How to read it: </span>
-            {definition.interpretation}
-          </span>
-          {definition.caveat ? (
-            <span className="mt-1.5 block">
-              <span className="font-medium text-stone-800">What it does not tell you: </span>
-              {definition.caveat}
-            </span>
-          ) : null}
-        </>
-      }
-    />
-  );
-}
-
-type ScoreExplanationProps = {
-  metric: EducationKey;
-  /** Why this particular score came out where it did. */
-  lines?: string[];
-  label?: string;
-  className?: string;
-};
-
-export function ScoreExplanation({ metric, lines, label, className }: ScoreExplanationProps) {
-  const definition = getMetricDefinition(metric);
-  if (!definition) return null;
-
-  return (
-    <ExplanationPopover
-      localKey={`score-${metric}`}
-      label={label ?? `How the ${definition.name} score works`}
-      title={definition.name}
-      lines={lines}
-      variant="score"
-      className={className}
-      body={
-        <>
-          <span className="block">{definition.shortDescription}</span>
-          <span className="mt-1.5 block">{definition.interpretation}</span>
-          {definition.caveat ? (
-            <span className="mt-1.5 block">
-              <span className="font-medium text-stone-800">What it does not tell you: </span>
-              {definition.caveat}
-            </span>
-          ) : null}
+          <span className="block">{meaning}</span>
+          <span className="mt-2 block">{caution}</span>
         </>
       }
     />

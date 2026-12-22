@@ -36,6 +36,9 @@ export function companyDisplayName(providerName: string | null | undefined, symb
   return providerName?.trim() || getSymbolEntry(ticker)?.name?.trim() || ticker;
 }
 
+/** The tab title of the market page, the same as the layout's. */
+export const DEFAULT_TITLE = 'Fin-alysis: NSE Research Tool';
+
 /** The browser tab title for a company, so tabs and shared links say which. */
 export function documentTitle(name: string): string {
   return `${name} · Fin-alysis`;

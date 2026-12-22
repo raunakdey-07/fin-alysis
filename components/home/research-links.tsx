@@ -1,16 +1,36 @@
-"use client";
-
 import type { StockFundamentals } from "@/types";
-import { buildResearchLinks } from "@/lib/research-links";
-import { LinkList, Panel, SectionHeading } from "@/components/ui/section";
+import { ExternalLink } from "lucide-react";
+import { buildResearchLinks, type ResearchLink } from "@/lib/research-links";
+
+/** Links out, each naming the site and what is there. */
+export function LinkGrid({ links }: { links: readonly ResearchLink[] }) {
+  return (
+    <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {links.map((link) => (
+        <li key={link.href}>
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="flex h-full items-start justify-between gap-4 rounded-lg bg-sunk px-4 py-4 outline-none transition-colors hover:bg-line focus-visible:ring-2 focus-visible:ring-ink"
+          >
+            <span>
+              <span className="block text-base font-semibold">{link.source}</span>
+              <span className="mt-0.5 block text-sm text-ink-soft">{link.label}</span>
+            </span>
+            <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-ink-quiet" aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /**
  * Where to read more for this company.
  *
  * Shown on every company rather than only when news failed, because "go and
- * check the primary source" is useful whether or not the headlines worked. It
- * is also the only place links appear, so the same list is never rendered
- * twice on one page.
+ * check the primary source" is useful whether or not the headlines worked.
  */
 export function ResearchLinks({
   symbol,
@@ -22,30 +42,14 @@ export function ResearchLinks({
   const links = buildResearchLinks(symbol, fundamentals?.companyName ?? null, fundamentals?.basis);
 
   return (
-    <section aria-labelledby="research-heading" className="mb-12">
-      <SectionHeading id="research-heading">Go to the source</SectionHeading>
-
-      <Panel accent>
-        <LinkList>
-          {links.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 first:pt-0 last:pb-0"
-              >
-                <span className="text-sm text-stone-800 group-hover:underline">{link.label}</span>
-                <span className="text-xs text-stone-500">{link.source}</span>
-              </a>
-            </li>
-          ))}
-        </LinkList>
-        <p className="mt-4 border-t border-stone-100 pt-3 text-xs text-stone-500">
-          Fin-alysis reads a few published figures and nothing else. Filings, notes and disclosures
-          live at these links.
-        </p>
-      </Panel>
+    <section aria-labelledby="research-heading" className="border-t border-line py-10 sm:py-14">
+      <h2 id="research-heading" className="type-section">
+        Go to the source
+      </h2>
+      <p className="mt-2 max-w-2xl text-base text-ink-soft">
+        Filings, notes and disclosures, which this screen does not read.
+      </p>
+      <LinkGrid links={links} />
     </section>
   );
 }

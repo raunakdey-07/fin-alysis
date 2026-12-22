@@ -13,12 +13,12 @@
  */
 import { defineMetric } from './metrics';
 
-const PROVIDERS = ['price', 'fundamentals', 'news'] as const;
+const PROVIDERS = ['price', 'fundamentals', 'news', 'market'] as const;
 const RESULTS = ['success', 'error', 'rate_limited', 'rejected'] as const;
-const CACHES = ['quote', 'fundamentals', 'news'] as const;
+const CACHES = ['quote', 'fundamentals', 'news', 'market'] as const;
 const EVENTS = ['hit', 'miss', 'stale_fallback'] as const;
 const FRESHNESS = ['live', 'cached', 'daily_close', 'stale_cache'] as const;
-const ENDPOINTS = ['quote', 'metrics', 'news', 'search', 'cron'] as const;
+const ENDPOINTS = ['quote', 'metrics', 'news', 'search', 'market', 'cron'] as const;
 
 defineMetric({
   name: 'finalysis_http_requests_total',

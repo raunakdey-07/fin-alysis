@@ -1,4 +1,4 @@
-import type { ScoreVerdict } from "@/lib/metrics";
+import type { ScoreVerdict, SignalsState } from "@/lib/metrics";
 
 /**
  * One scale, one label, one colour.
@@ -7,53 +7,38 @@ import type { ScoreVerdict } from "@/lib/metrics";
  * "mixed" in amber while the headline calls it strong. There is no second
  * threshold table to drift out of step.
  *
- * `text` and `bar`/`rule` are separate steps of the accent, or of the status
- * colour that applies. Green is reserved for a favourable reading: the neutral
- * and unknown states stay stone so the accent keeps meaning something.
+ * Teal is reserved for a favourable reading and amber for a cautious one. The
+ * middle and the unknown stay in plain ink, so the two colours keep meaning
+ * something.
  */
 export type DisplayVerdict = ScoreVerdict | "unknown";
 
-export interface VerdictStyle {
-  label: string;
-  /** Text colour, which has to clear 4.5:1 on the card. */
-  text: string;
-  /** Rule and bar fill. */
-  rule: string;
-  topRule: string;
-  bar: string;
-}
-
-export const VERDICT_STYLE: Record<DisplayVerdict, VerdictStyle> = {
-  favourable: {
-    label: "Favourable",
-    text: "text-accent-ink",
-    rule: "border-l-accent",
-    topRule: "border-t-accent",
-    bar: "bg-accent",
-  },
-  mixed: {
-    label: "Mixed",
-    text: "text-stone-700",
-    rule: "border-l-stone-400",
-    topRule: "border-t-stone-400",
-    bar: "bg-stone-500",
-  },
-  cautious: {
-    label: "Cautious",
-    text: "text-caution-ink",
-    rule: "border-l-caution",
-    topRule: "border-t-caution",
-    bar: "bg-caution",
-  },
-  unknown: {
-    label: "Not scored",
-    text: "text-stone-600",
-    rule: "border-l-stone-300",
-    topRule: "border-t-stone-200",
-    bar: "bg-stone-300",
-  },
+export const VERDICT_STYLE: Record<DisplayVerdict, { label: string; text: string }> = {
+  favourable: { label: "Favourable", text: "text-accent-ink" },
+  mixed: { label: "Mixed", text: "text-ink" },
+  cautious: { label: "Cautious", text: "text-caution-ink" },
+  unknown: { label: "Not scored", text: "text-ink-quiet" },
 };
 
-export function styleFor(verdict: DisplayVerdict): VerdictStyle {
-  return VERDICT_STYLE[verdict] ?? VERDICT_STYLE.unknown;
+export function styleFor(verdict: DisplayVerdict | null | undefined): { label: string; text: string } {
+  return VERDICT_STYLE[verdict ?? "unknown"] ?? VERDICT_STYLE.unknown;
+}
+
+/**
+ * The signals reading has its own vocabulary: it describes how price and
+ * coverage have behaved, and passes no judgement on the company.
+ */
+export const SIGNALS_STYLE: Record<SignalsState, { label: string; text: string }> = {
+  buoyant: { label: "Buoyant", text: "text-accent-ink" },
+  steady: { label: "Steady", text: "text-ink" },
+  soft: { label: "Soft", text: "text-caution-ink" },
+};
+
+/** "+5", "0" or "−8", with a real minus sign so columns of points line up. */
+export function formatPoints(points: number): string {
+  return points > 0 ? `+${points}` : points < 0 ? `−${Math.abs(points)}` : "0";
+}
+
+export function pointsClass(points: number): string {
+  return points > 0 ? "text-accent-ink" : points < 0 ? "text-caution-ink" : "text-ink-quiet";
 }

@@ -25,6 +25,11 @@ not recommend buying or selling anything.
 
 ## What it shows
 
+- **The market, on the front page.** The Nifty 50 and the Sensex with the line
+  each drew through the session, every Nifty 50 company marked on one rule by its
+  move, the five biggest gainers and losers among them, and market headlines.
+  The mood is a count of how many rose and fell. It says whether the market is
+  trading or closed, and the time the prices were recorded.
 - **A price with a timestamp.** Every price says whether it is live, served
   from a short cache, a scheduled end-of-day close, or the last price retrieved
   while the live source was failing. A stale price is never dressed up as a
@@ -33,6 +38,10 @@ not recommend buying or selling anything.
   ROE, ROCE and dividend yield, compared against ranges for the company's
   sector. A figure that was not published contributes nothing and is named as
   missing. If nothing a score needs was published, no score is shown.
+- **Each figure on its sector's scale.** The bands are drawn, with the points each
+  one is worth, and every score is written out as a sum. Drag a marker to try
+  another number: the scores recalculate through the same functions, and a tried
+  number is never shown as a published one.
 - **Recent signals.** Where the price sits in its 12-month range, how it has
   moved over the sessions before the latest one, the day's move, and the tone of retrieved
   headlines. It answers a different question from the two screening cards and
@@ -40,10 +49,11 @@ not recommend buying or selling anything.
   company. It is not comparable with the other two. No tone is reported at all
   when fewer than five articles matched, and the tone reads neutral when fewer
   than three of them carry a direction either way.
-- **A data status note.** The price timestamp and the reporting period are stated
-  in the open, because that is what you need before trusting a number. Sources,
-  cache windows and anything that failed are behind the "?". Failures are never
-  hidden there; a degraded source is stated in the open.
+- **A data status note.** The time of the price is stated in the open, because that
+  is what you need before trusting it. The sources and the period the company
+  figures cover are behind the "?". A degraded source is always stated in the open.
+- **Each fact once.** A "?" explains a term in two sentences and never repeats the
+  figures beside it.
 - **Three links to the primary sources** for every company: the Screener.in page
   the figures are read from, the Yahoo Finance profile, and the company's NSE
   page, which carries its announcements, results and filings. There is no BSE
@@ -75,8 +85,10 @@ company figures. The page says which happened.
 | --- | --- | --- |
 | Share price | Yahoo Finance chart API | 30 minutes, per instance |
 | Company figures | Screener.in public company page: consolidated view when the company has one, standalone otherwise | 30 days, per instance |
-| Headlines | Google News RSS | 1 hour, per instance |
+| Index levels and Nifty 50 moves | Yahoo Finance chart and batch APIs | 1 minute while trading, 5 minutes after the close |
+| Headlines | Google News RSS | 1 hour for a company, 15 minutes for the market, per instance |
 | End-of-day close | Redis snapshot, written by a scheduled job | rotating slice, weekdays |
+| Nifty 50 members | NSE index list, stored in `data/nifty50.json` | with the ticker list |
 | Ticker list | NSE equity list, stored in `data/stocks.json`; new listings classified from their Screener.in page | weekly, through a reviewed PR |
 
 Caching is per server instance, not shared. A cold instance always pays the
@@ -129,9 +141,10 @@ pnpm stocks:validate # validate the dataset
 | Endpoint | Purpose |
 | --- | --- |
 | `GET /api/metrics?symbol=RELIANCE` | Price, company figures, scores, verdict, provenance |
+| `GET /api/market` | Nifty 50, Sensex, and the move of every Nifty 50 company |
 | `GET /api/nse/quote?symbol=RELIANCE` | Price only |
 | `GET /api/nse/search?q=hdfc` | Ticker and company-name search, local dataset only |
-| `GET /api/news?symbol=RELIANCE` | Headlines and tone, or direct source links when none were retrieved |
+| `GET /api/news?symbol=RELIANCE` | Headlines and tone, or direct source links when none were retrieved. Without a symbol, market headlines. |
 | `GET /api/cron/update-prices` | Refreshes a slice of the end-of-day snapshot. Requires `Authorization: Bearer $CRON_SECRET`. |
 
 Every route rate limits per client, and every route that takes a symbol
@@ -213,6 +226,9 @@ old name as a search alias; one that changed symbol shows as removed and added.
   given one in `SECTOR_OVERRIDES` in `scripts/sync-nse-symbols.mjs`.
 - **Safety.** If NSE's list comes back under 90% of the current one, nothing is
   written.
+- **Nifty 50.** The same run refreshes `data/nifty50.json`, which NSE changes in
+  March and September. If that file cannot be read, the PR or the run's log says
+  so and the old list stays.
 - **Settings.** It needs "Allow GitHub Actions to create and approve pull
   requests" under Settings → Actions → General. It only creates PRs.
 - **CI.** GitHub does not start CI on a PR opened by a workflow. Close and
@@ -312,6 +328,11 @@ Vercel would silently bump on a future major.
 
 ## Known limitations
 
+- Gainers and losers are among the Nifty 50, not all of NSE. A whole-market list
+  is mostly very small companies at their daily price limit.
+- After the close, Yahoo Finance often keeps the Sensex's last traded level
+  rather than the official close BSE publishes some minutes later. On 22 Dec 2026
+  it gave 82,756.25 against BSE's 82,831.56. The page says the two can differ.
 - **The screening scores are banded, so they are coarse.** A figure inside a
   band contributes a fixed amount, which means two companies in the same band
   score identically however far apart their actual figures are. TCS at ROE 65%
@@ -353,9 +374,8 @@ Vercel would silently bump on a future major.
 - Screener.in does not publish a debt-to-equity figure on the pages Fin-alysis
   reads, so leverage is not shown and is not scored.
 - The cache is per instance, so upstream request volume scales with traffic.
-- The site is light-only. A dark palette was previously declared while every
-  surface was hard-coded light, which rendered a near-black page behind white
-  cards; the half-implementation was removed instead of shipping a broken mode.
+- There is one theme, on purpose. The palette is defined in `app/globals.css`, and
+  components only use those names.
 
 ## License
 

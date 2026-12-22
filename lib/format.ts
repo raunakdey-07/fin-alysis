@@ -218,13 +218,30 @@ const COMPACT = new Intl.NumberFormat('en-IN', {
  */
 export function formatRupees(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
-  return `₹${BARE.format(value)}`;
+  // The sign goes outside the currency: −₹4.09, not ₹-4.09.
+  return `${value < 0 ? '−' : ''}₹${BARE.format(Math.abs(value))}`;
+}
+
+/** A true minus sign, as every signed figure on the page has. */
+function withMinus(value: number): string {
+  return BARE.format(value).replace('-', '−');
 }
 
 /** A ratio such as ROE, carrying its own unit so the value is never read bare. */
 export function formatPercent(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
-  return `${BARE.format(value)}%`;
+  return `${withMinus(value)}%`;
+}
+
+/** An index level: grouped like money, but it is points, so no rupee sign. */
+export function formatLevel(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  return BARE.format(value);
+}
+
+export function formatSignedLevel(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  return `${value > 0 ? '+' : value < 0 ? '−' : ''}${BARE.format(Math.abs(value))}`;
 }
 
 export function formatSignedPercent(value: number | null | undefined, compact = false): string {
@@ -235,7 +252,7 @@ export function formatSignedPercent(value: number | null | undefined, compact = 
 
 export function formatMultiple(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
-  return `${BARE.format(value)}x`;
+  return `${withMinus(value)}x`;
 }
 
 /** Human-readable relative time for article lists, in the reader's locale. */
