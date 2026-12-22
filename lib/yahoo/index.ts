@@ -289,3 +289,119 @@ export async function fetchYahooQuote(symbol: string): Promise<YahooQuote> {
 
   throw new Unavailable(`No NSE quote available for ${symbol}`);
 }
+
+/** One share's latest session, from the batch endpoint. */
+export interface YahooMove {
+  /** As Yahoo writes it, e.g. ITC.NS. */
+  symbol: string;
+  price: number;
+  changePercent: number;
+  quotedMs: number;
+}
+
+interface YahooSparkEntry {
+  symbol?: string;
+  timestamp?: number[];
+  fulldayPrice?: number;
+  fulldayChangePercent?: number;
+}
+
+/**
+ * Read the batch endpoint's answer. A share without a price, a move or a time
+ * is dropped rather than shown as unchanged.
+ *
+ * `chartPreviousClose` is in the answer and is not used: for a longer window it
+ * is the close before the window, not before the session.
+ */
+export function parseYahooMoves(payload: Record<string, YahooSparkEntry | null | undefined>): YahooMove[] {
+  return Object.entries(payload).flatMap(([symbol, entry]) => {
+    const price = entry?.fulldayPrice;
+    const changePercent = entry?.fulldayChangePercent;
+    const seconds = entry?.timestamp?.at(-1);
+    if (!isPositiveNumber(price) || price > MAX_PLAUSIBLE_PRICE) return [];
+    if (typeof changePercent !== 'number' || !Number.isFinite(changePercent)) return [];
+    if (!isPositiveNumber(seconds)) return [];
+    return [{ symbol, price, changePercent, quotedMs: seconds * 1000 }];
+  });
+}
+
+/** Latest prices and moves for up to 20 shares in one request, Yahoo's limit. */
+export async function fetchYahooMoves(symbols: string[]): Promise<YahooMove[]> {
+  const response = await fetchJson<Record<string, YahooSparkEntry>>(
+    `${YAHOO_BASE_URL}/v8/finance/spark?symbols=${symbols.map(encodeURIComponent).join(',')}&range=1d&interval=1d`,
+    { headers: YAHOO_HEADERS },
+    REQUEST_TIMEOUT_MS
+  );
+  if (response.status === 429) throw new RateLimited(parseRetryAfter(response.headers['retry-after']));
+  if (!response.ok) throw new Error(`Yahoo Finance batch error: ${response.status}`);
+  return parseYahooMoves(response.data ?? {});
+}
+
+/** An index's level, its move, and the line it drew through the session. */
+export interface YahooIndexSession {
+  symbol: string;
+  level: number;
+  change: number;
+  changePercent: number;
+  previousClose: number;
+  quotedAt: string | null;
+  line: [number, number][];
+}
+
+type YahooIndexChart = YahooChartResult & {
+  timestamp?: number[];
+  meta?: YahooChartMeta & {
+    currentTradingPeriod?: { regular?: { start?: number; end?: number } };
+  };
+};
+
+export function parseYahooIndexSession(result: YahooIndexChart, symbol: string): YahooIndexSession {
+  const meta = result.meta;
+  const level = meta?.regularMarketPrice;
+  const change = meta?.fulldayChange;
+  if (!isPositiveNumber(level)) throw new QuoteRejected(symbol, 'Provider returned no usable index level');
+  if (typeof change !== 'number' || !Number.isFinite(change)) {
+    throw new QuoteRejected(symbol, 'Provider returned no index move');
+  }
+  const previousClose = level - change;
+
+  const closes = result.indicators?.quote?.[0]?.close ?? [];
+  const times = result.timestamp ?? [];
+  // The session the line belongs to. Before the open Yahoo already names the
+  // next session, so the first point decides, not the named start.
+  const period = meta?.currentTradingPeriod?.regular;
+  const length =
+    isPositiveNumber(period?.start) && isPositiveNumber(period?.end) && period.end > period.start
+      ? period.end - period.start
+      : 375 * 60;
+  const start = times[0] ?? 0;
+  const line = closes.flatMap((close, index): [number, number][] =>
+    isPositiveNumber(close) && isPositiveNumber(times[index])
+      ? [[Math.max(0, Math.min(1, (times[index] - start) / length)), Math.round(close * 100) / 100]]
+      : []
+  );
+
+  return {
+    symbol,
+    level,
+    change,
+    changePercent: (change / previousClose) * 100,
+    previousClose,
+    quotedAt: isPositiveNumber(meta?.regularMarketTime)
+      ? new Date(meta.regularMarketTime * 1000).toISOString()
+      : null,
+    line,
+  };
+}
+
+export async function fetchYahooIndexSession(symbol: string): Promise<YahooIndexSession> {
+  const response = await fetchJson<YahooChartResponse>(
+    `${YAHOO_BASE_URL}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=5m&range=1d`,
+    { headers: YAHOO_HEADERS },
+    REQUEST_TIMEOUT_MS
+  );
+  if (response.status === 429) throw new RateLimited(parseRetryAfter(response.headers['retry-after']));
+  const result = response.ok ? response.data.chart?.result?.[0] : undefined;
+  if (!result) throw new Error(`Yahoo Finance index error: ${response.status}`);
+  return parseYahooIndexSession(result as YahooIndexChart, symbol);
+}

@@ -1,54 +1,77 @@
 @import "tailwindcss";
 
 /*
- * The site is deliberately light-only.
+ * The palette.
  *
- * A dark palette was previously declared here while every component hard-coded
- * light stone surfaces, which rendered a near-black page behind white cards.
- * Shipping an undesigned dark theme would mean changing the palette across
- * every surface, so instead the half-implementation is removed and the choice
- * is made explicit.
+ * Every colour on the page is one of these names. A component never names a
+ * Tailwind colour directly (tests/palette.test.ts checks), so a change here
+ * reaches everything.
+ *
+ * There is one theme on purpose. The deep teal field is already the dark part
+ * of the page, and it carries more when the reading below it is on light.
+ * `only light` also stops a phone browser from inverting the colours itself.
+ *
+ * Text tokens (`ink`, `ink-soft`, `ink-quiet`, and every `-ink`) clear 4.5:1 on
+ * `page`, `surface` and the washes. The plain `accent` and `caution` are for
+ * marks and fills. `field` is the deep band, with ink tokens of its own.
  */
 :root {
-  color-scheme: light;
-  --background: #fafaf9;
-  --foreground: #1c1917;
+  color-scheme: only light;
+
+  --page: #fafaf9;
+  --surface: #ffffff;
+  --sunk: #f0f0ee;
+  --line: #e2e1de;
+  --line-strong: #a8a29e;
+  --ink: #1c1917;
+  --ink-soft: #44403c;
+  --ink-quiet: #5f5a55;
+
+  --accent: #0f766e;
+  --accent-ink: #115e59;
+  --accent-wash: #cfe9e3;
+  --accent-wash-strong: #93d2c6;
+  --caution: #b45309;
+  --caution-ink: #92400e;
+  --caution-wash: #fbe8cd;
+  --caution-wash-strong: #f3c98d;
+
+  --field: #0f3d3a;
+  --field-raised: #174b47;
+  --field-line: #2f6862;
+  --field-ink: #f4faf7;
+  --field-quiet: #b3d0c9;
+  --field-up: #7fe0cd;
+  --field-down: #ffc27a;
 }
 
-@theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
-  /*
-   * The signature accent, and the one status colour.
-   *
-   * Both used to be stock Tailwind teal and amber, hardcoded as class strings
-   * across the page and the card components with no token behind them. That is
-   * why the accent drifted: two sections ended up with grey borders and looked
-   * like they belonged to a different product. Naming them here makes the
-   * palette one decision in one place.
-   *
-   * The values are pinned sRGB hex rather than left as Tailwind's oklch
-   * defaults. The oklch ambers fall outside sRGB, and a browser clips them to
-   * #bb4d00 and #973c00, which is a redder orange than "amber" implies and
-   * disagrees with a reader of the Tailwind documentation. Pinning both ramps
-   * keeps the accent and the status colour specified the same way, and keeps
-   * them from drifting apart again.
-   *
-   * `-ink` is for text on white and clears 4.5:1. The plain token is for
-   * rules, bars and fills.
-   *
-   * This is the product accent only. Positive, negative, unavailable and error
-   * states keep their own colours and must never borrow it.
-   */
-  --color-accent-ink: #134e4a; /* teal-800 */
-  --color-accent: #0f766e; /* teal-700 */
-  --color-caution-ink: #92400e; /* amber-800 */
-  --color-caution: #b45309; /* amber-700 */
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-quiet: var(--ink-quiet);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-wash-strong: var(--accent-wash-strong);
+  --color-caution: var(--caution);
+  --color-caution-ink: var(--caution-ink);
+  --color-caution-wash: var(--caution-wash);
+  --color-caution-wash-strong: var(--caution-wash-strong);
+  --color-field: var(--field);
+  --color-field-raised: var(--field-raised);
+  --color-field-line: var(--field-line);
+  --color-field-ink: var(--field-ink);
+  --color-field-quiet: var(--field-quiet);
+  --color-field-up: var(--field-up);
+  --color-field-down: var(--field-down);
 
   --font-sans: var(--font-plex), var(--font-plex-ext), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /*
@@ -57,41 +80,65 @@
  * substitutes. The two faces are disjoint by unicode range.
  */
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--page);
+  color: var(--ink);
   font-family: var(--font-plex), var(--font-plex-ext), ui-sans-serif, system-ui,
     -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
 }
 
 /*
- * The type scale, in order. Six sizes, and nothing outside them.
+ * The type scale, in order. Reach for a step on this ladder rather than a new
+ * number; if a role does not fit, the scale is what should change.
  *
- * The page grew a tenth and a half of one-off sizes that all meant roughly
- * "small": the wordmark sat at 11px while the section labels it visually rhymes
- * with sat at 12px, and the same "?" control rendered its glyph at 11px in one
- * variant and 12px in the other, so the glyph beside a card score was a
- * different size from the glyph beside the metric row under it.
+ *   40-72  the page's name, the one display size        .type-company
+ *   32-52  the verdict and its two scores               .type-verdict
+ *   28-40  the price, and a card's score                .type-reading
+ *   22-28  section headings                              .type-section
+ *   18     a state that stands alone, a group name       text-lg
+ *   16     body copy and figures                         text-base
+ *   14     captions, metadata and points                 text-sm
  *
- * Ranking is by role, and the point of the order is that nothing subordinate
- * outranks anything above it:
- *
- *   30  h1, the company name            text-3xl, 24px on small screens
- *   24  the readings: screening verdict and each card's score
- *   18  a state that stands alone: not scored, nothing loaded, a dialog title
- *   16  a card title
- *   14  body copy, and the numerals beside a score
- *   12  captions, metadata, and the uppercase section labels
- *
- * The score was 36px, which made a number inside one card the largest thing on
- * the page, above both the company name and the verdict it is one input to. The
- * verdict and the card scores are now the same size, because they are the same
- * kind of thing: a reading drawn from figures.
- *
- * Reach for a step on this ladder rather than a new number. If a role genuinely
- * does not fit it, the scale is what should change, not the exception.
+ * Nothing on the page is set smaller than 14px.
  */
+.type-company {
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.type-verdict {
+  font-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+.type-reading {
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.type-section {
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+/*
+ * The one piece of motion that is not an answer to a press: when a company
+ * loads, its hairline slides along the scale from the low end and stops at the
+ * reading, the way the cursor on a slide rule is moved into place.
+ */
+@keyframes settle {
+  from {
+    left: 0;
+  }
+}
+.settle {
+  animation: settle 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 /*
  * Skeletons and hover transitions are decoration. When motion is not wanted,

@@ -13,18 +13,24 @@
  * sector the list already uses for that industry. Entries already in the file
  * keep their aliases, industry and sector. Runs weekly in
  * .github/workflows/stocks-sync.yml, which opens a PR for review.
+ *
+ * It also refreshes data/nifty50.json, the companies the market page counts.
+ * NSE changes the index in March and September.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const NSE_EQUITY_LIST_URL = 'https://archives.nseindia.com/content/equities/EQUITY_L.csv';
+export const NIFTY_50_LIST_URL = 'https://archives.nseindia.com/content/indices/ind_nifty50list.csv';
 const SCREENER_BASE_URL = 'https://www.screener.in';
 // Overridable only so tests can run the whole script against a local server.
 const equityListUrl = process.env.STOCKS_SYNC_EQUITY_LIST_URL || NSE_EQUITY_LIST_URL;
 const screenerBaseUrl = process.env.STOCKS_SYNC_SCREENER_URL || SCREENER_BASE_URL;
 const lookupGapMs = Number(process.env.STOCKS_SYNC_LOOKUP_GAP_MS ?? 1500);
+const nifty50Url = process.env.STOCKS_SYNC_NIFTY_50_URL || NIFTY_50_LIST_URL;
 const targetPath = path.resolve(process.cwd(), 'data/stocks.json');
+const nifty50Path = path.resolve(process.cwd(), 'data/nifty50.json');
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36';
 
 /**
@@ -417,6 +423,46 @@ export function renderSummary({ merged, added, removed, unclassified, lookupNote
   return lines.join('\n');
 }
 
+/**
+ * The symbols in NSE's Nifty 50 file, sorted. Throws unless there are exactly
+ * 50 and the stock list knows them all, because a short or unknown list would
+ * quietly change what "34 of the Nifty 50" counts.
+ */
+export function parseNifty50(csv, knownSymbols) {
+  const [header, ...lines] = csv.split(/\r?\n/).filter((line) => line.trim());
+  const column = parseCsvLine(header ?? '').map(normalizeHeader).indexOf('symbol');
+  if (column < 0) throw new Error('no Symbol column');
+  const symbols = [...new Set(lines.map((line) => (parseCsvLine(line)[column] ?? '').toUpperCase()).filter(Boolean))].sort();
+  if (symbols.length !== 50) throw new Error(`${symbols.length} companies instead of 50`);
+  const unknown = symbols.filter((symbol) => !knownSymbols.has(`${symbol}.NS`));
+  if (unknown.length > 0) throw new Error(`not in the stock list: ${unknown.join(', ')}`);
+  return symbols;
+}
+
+/** Refresh the Nifty 50 list. A failure is reported and never stops the stock list. */
+async function syncNifty50(knownSymbols, dryRun) {
+  const current = JSON.parse(fs.readFileSync(nifty50Path, 'utf8'));
+  try {
+    const response = await fetch(nifty50Url, {
+      headers: { 'User-Agent': UA, Accept: 'text/csv,*/*' },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const symbols = parseNifty50(await response.text(), knownSymbols);
+    const joined = symbols.filter((symbol) => !current.symbols.includes(symbol));
+    const left = current.symbols.filter((symbol) => !symbols.includes(symbol));
+    if (joined.length === 0 && left.length === 0) return 'The Nifty 50 list is unchanged.';
+    if (!dryRun) {
+      const next = { ...current, asOf: new Date().toISOString().slice(0, 10), symbols };
+      fs.writeFileSync(nifty50Path, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+    }
+    return `**Nifty 50:** ${joined.join(', ')} joined, ${left.join(', ')} left.`;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return `**The Nifty 50 list was not refreshed** (${reason}). It is the list of ${current.asOf}; NSE changes it in March and September.`;
+  }
+}
+
 async function fetchNseRows() {
   const response = await fetch(equityListUrl, {
     headers: { 'User-Agent': UA, Accept: 'text/csv,*/*' },
@@ -486,7 +532,8 @@ async function main() {
     : { lookups: new Map(), note: 'Screener.in lookups were skipped (--no-lookup); new companies were classified by name.' };
 
   const result = mergeStocks(existing, nseRows, lookups);
-  const summary = renderSummary({ ...result, lookupNote: note });
+  const nifty50 = await syncNifty50(new Set(result.merged.map((entry) => entry.symbol)), flags.dryRun);
+  const summary = `${renderSummary({ ...result, lookupNote: note })}\n${nifty50}`;
 
   if (!flags.dryRun) {
     fs.writeFileSync(targetPath, `${JSON.stringify(result.merged, null, 2)}\n`, 'utf8');

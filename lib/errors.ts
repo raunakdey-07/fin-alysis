@@ -7,7 +7,7 @@
  * an upstream status code is not the reader's business.
  */
 
-type Scope = 'price' | 'fundamentals' | 'news';
+type Scope = 'price' | 'fundamentals' | 'news' | 'market';
 
 /**
  * Rate limiting is an answer, not a fault.
@@ -72,6 +72,7 @@ const SCOPE_LABEL: Record<Scope, string> = {
   price: 'Live pricing',
   fundamentals: 'Company figures',
   news: 'News coverage',
+  market: 'Market figures',
 };
 
 type Failure = 'network' | 'timeout' | 'not-found' | 'rate-limited' | 'rejected' | 'unknown';

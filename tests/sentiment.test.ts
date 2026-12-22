@@ -477,8 +477,8 @@ describe('buildResearchLinks', () => {
   });
 
   it('falls back to the ticker when no company name is available', () => {
-    const links = buildResearchLinks('TCS', null);
-    expect(links[0].label).toBe('TCS: company page');
+    const nse = buildResearchLinks('NOTLISTED', null)[2];
+    expect(nse.href).toBe('https://www.nseindia.com/get-quote/equity/NOTLISTED/NOTLISTED');
   });
 
   it('escapes a ticker that contains an ampersand', () => {

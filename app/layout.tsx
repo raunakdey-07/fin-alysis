@@ -110,7 +110,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fafaf9",
+  // The band at the top of the page, so a phone's status bar continues it.
+  themeColor: "#0f3d3a",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

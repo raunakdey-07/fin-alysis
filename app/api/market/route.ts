@@ -1,0 +1,37 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { failure, guardRateLimit } from '@/lib/api';
+import { logDetail } from '@/lib/errors';
+import { getMarket } from '@/lib/market';
+import type { MarketPayload } from '@/lib/market/summary';
+import type { ApiResponse } from '@/types';
+
+export async function GET(request: NextRequest) {
+  const limited = guardRateLimit(request, 'market');
+  if (limited) return limited;
+
+  try {
+    const { market, provenance } = await getMarket();
+    const body: ApiResponse<MarketPayload | null> = {
+      success: market !== null,
+      data: market,
+      timestamp: new Date().toISOString(),
+      provenance,
+      ...(market ? {} : { error: 'Market figures could not be retrieved right now.', errorCode: 'DATA_UNAVAILABLE' }),
+    };
+
+    return NextResponse.json(body, {
+      status: market ? 200 : 503,
+      headers: {
+        // Shared by every visitor, so a busy minute costs the provider one read.
+        'Cache-Control': !market
+          ? 'no-store'
+          : market.session === 'open'
+            ? 'public, s-maxage=60, stale-while-revalidate=60'
+            : 'public, s-maxage=300, stale-while-revalidate=300',
+      },
+    });
+  } catch (error) {
+    console.warn(logDetail('market', error));
+    return failure(500, 'Market figures could not be retrieved right now.', 'INTERNAL_ERROR');
+  }
+}

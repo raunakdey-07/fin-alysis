@@ -19,6 +19,7 @@ import {
   industrySectorTable,
   mergeStocks,
   parseEquityList,
+  parseNifty50,
   readScreenerClassification,
   renderSummary,
 } from '../scripts/sync-nse-symbols.mjs';
@@ -192,17 +193,38 @@ describe('validate-stocks-dataset', () => {
   });
 });
 
+const NIFTY_50_FILE = `${JSON.stringify({ index: 'Nifty 50', asOf: '2026-01-01', symbols: ['ITC'] }, null, 2)}\n`;
+
+describe('parseNifty50', () => {
+  const symbols = Array.from({ length: 50 }, (_, index) => `CO${String(index).padStart(2, '0')}`);
+  const file = (list: string[]) =>
+    ['Company Name,Industry,Symbol,Series,ISIN Code', ...list.map((symbol) => `"${symbol}, Inc",Any,${symbol},EQ,INE0`)].join('\r\n');
+  const known = new Set(symbols.map((symbol) => `${symbol}.NS`));
+
+  it('reads the symbol column, whatever commas the names hold', () => {
+    expect(parseNifty50(file([...symbols].reverse()), known)).toEqual(symbols);
+  });
+  it('refuses a list that is short, unknown to the stock list, or not a list', () => {
+    expect(() => parseNifty50(file(symbols.slice(1)), known)).toThrow('49 companies instead of 50');
+    expect(() => parseNifty50(file(symbols), new Set(['CO00.NS']))).toThrow(/not in the stock list/);
+    expect(() => parseNifty50('<html>Access denied</html>', known)).toThrow('no Symbol column');
+  });
+});
+
 describe('the script end to end, against a local stand-in for NSE and Screener.in', () => {
   const script = path.resolve(__dirname, '../scripts/sync-nse-symbols.mjs');
   const run = promisify(execFile);
   let server: http.Server;
   let base = '';
   let csv = EQUITY_L;
+  let nifty50Csv = '';
 
   beforeAll(async () => {
     server = http.createServer((request, response) => {
       if (request.url === '/EQUITY_L.csv') {
         response.end(csv);
+      } else if (request.url === '/nifty50.csv' && nifty50Csv) {
+        response.end(nifty50Csv);
       } else if (request.url === '/company/JPL/') {
         response.end('<a href="/m/" title="Sector">Telecommunication</a><a href="/m/i/" title="Industry">Telecom - Cellular &amp; Fixed line services</a>');
       } else {
@@ -219,12 +241,14 @@ describe('the script end to end, against a local stand-in for NSE and Screener.i
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stocks-sync-'));
     fs.mkdirSync(path.join(dir, 'data'));
     fs.writeFileSync(path.join(dir, 'data', 'stocks.json'), `${JSON.stringify(existing, null, 2)}\n`);
+    fs.writeFileSync(path.join(dir, 'data', 'nifty50.json'), NIFTY_50_FILE);
     return dir;
   }
   const env = () => ({
     ...process.env,
     STOCKS_SYNC_EQUITY_LIST_URL: `${base}/EQUITY_L.csv`,
     STOCKS_SYNC_SCREENER_URL: base,
+    STOCKS_SYNC_NIFTY_50_URL: `${base}/nifty50.csv`,
     STOCKS_SYNC_LOOKUP_GAP_MS: '0',
   });
 
@@ -242,6 +266,20 @@ describe('the script end to end, against a local stand-in for NSE and Screener.i
       'Telecom - Cellular & Fixed line services'
     );
     expect(fs.readFileSync(summary, 'utf8')).toContain('| JPL | Jio Platforms Limited | Telecom & Media |');
+    // The index file did not answer: that is said, and the stock list still went through.
+    expect(fs.readFileSync(summary, 'utf8')).toMatch(/Nifty 50 list was not refreshed.*HTTP 404.*list of 2026-01-01/);
+    expect(fs.readFileSync(path.join(dir, 'data', 'nifty50.json'), 'utf8')).toBe(NIFTY_50_FILE);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('does not replace the Nifty 50 with a short list', async () => {
+    csv = EQUITY_L;
+    nifty50Csv = 'Company Name,Industry,Symbol,Series,ISIN Code\nITC Ltd.,FMCG,ITC,EQ,INE154A01025';
+    const dir = workdir();
+    const { stdout } = await run('node', [script, '--no-lookup'], { cwd: dir, env: env() });
+    nifty50Csv = '';
+    expect(stdout).toContain('1 companies instead of 50');
+    expect(fs.readFileSync(path.join(dir, 'data', 'nifty50.json'), 'utf8')).toBe(NIFTY_50_FILE);
     fs.rmSync(dir, { recursive: true, force: true });
   });
 

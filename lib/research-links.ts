@@ -43,25 +43,37 @@ export function buildResearchLinks(
   basis?: 'consolidated' | 'standalone'
 ): ResearchLink[] {
   const ticker = symbol.replace(/\.NS$/i, '').toUpperCase();
-  const name = companyName ?? ticker;
   const listedName = getSymbolEntry(ticker)?.name ?? companyName;
   const screenerPage = `https://www.screener.in/company/${encodeURIComponent(ticker)}/`;
 
   return [
     {
-      label: `${name}: company page`,
+      label: 'Full financials and annual reports',
       href: basis === 'consolidated' ? `${screenerPage}consolidated/` : screenerPage,
       source: 'Screener.in',
     },
     {
-      label: `${ticker}: price and company profile`,
+      label: 'Price history and company profile',
       href: `https://finance.yahoo.com/quote/${encodeURIComponent(ticker)}.NS`,
       source: 'Yahoo Finance',
     },
     {
-      label: `${ticker}: quote, announcements and results`,
+      label: 'Announcements, results and filings',
       href: nseCompanyPage(ticker, listedName),
       source: 'NSE India',
     },
   ];
 }
+
+/**
+ * Where to start researching when no company is in view: the home pages of the
+ * same three sources, then the other exchange, the regulator and a free course.
+ */
+export const RESEARCH_HOMES: readonly ResearchLink[] = [
+  { source: 'Screener.in', label: 'Company financials and stock screens', href: 'https://www.screener.in/' },
+  { source: 'Yahoo Finance', label: 'Prices, charts and world markets', href: 'https://finance.yahoo.com/' },
+  { source: 'NSE India', label: 'Quotes, company filings and index data', href: 'https://www.nseindia.com/' },
+  { source: 'BSE India', label: 'Quotes, company filings and the Sensex', href: 'https://www.bseindia.com/' },
+  { source: 'SEBI Investor', label: "The regulator's own guides for investors", href: 'https://investor.sebi.gov.in/' },
+  { source: 'Zerodha Varsity', label: 'Free lessons on markets and investing', href: 'https://zerodha.com/varsity/' },
+];

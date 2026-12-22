@@ -65,15 +65,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- data/stocks.json; then
-            echo "data/stocks.json already matches NSE's list."
+          if git diff --quiet -- data/stocks.json data/nifty50.json; then
+            echo "The stock list and the Nifty 50 already match NSE's."
             exit 0
           fi
 
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout -B "$BRANCH"
-          git add data/stocks.json
+          git add data/stocks.json data/nifty50.json
           git commit -m "chore(stocks): sync the stock list with NSE"
           git push --force origin "$BRANCH"
 

@@ -27,6 +27,8 @@ const REQUEST_TIMEOUT_MS = 8_000;
 const NEWS_TTL_MS = 60 * 60 * 1000;
 /** Cache a miss briefly too, so a dead symbol cannot re-hammer the provider. */
 const NEWS_EMPTY_TTL_MS = 5 * 60 * 1000;
+/** Market headlines go out of date within a session. */
+const MARKET_NEWS_TTL_MS = 15 * 60 * 1000;
 export const MAX_ARTICLES = 8;
 
 /** Below this many retrieved articles we report no tone at all. */
@@ -849,6 +851,8 @@ type CachedNews = {
   fetchedAt: string;
   warnings: string[];
   state: CompanyNewsResult['state'];
+  /** Set when the tone was read from more headlines than are shown. */
+  scores?: number[];
 };
 
 // v5: entries cached before this hold non-Latin sources and headlines about
@@ -877,7 +881,7 @@ function buildProvenance(params: {
  */
 function buildQueries(context: CompanyContext): string[] {
   if (!context) {
-    return ['India stock market NSE Sensex earnings'];
+    return ['(Sensex OR Nifty OR RBI OR rupee OR SEBI OR FII OR "crude oil") India when:2d'];
   }
 
   const ticker = context.symbol.replace(/\.NS$/i, '');
@@ -908,6 +912,40 @@ async function fetchQuery(query: string): Promise<ParsedArticle[]> {
   }
 }
 
+/**
+ * Headlines that tell the reader what to trade or guess the next session, and
+ * calendar filler. Fin-alysis gives no advice, so it passes on nobody else's.
+ */
+const NOT_MARKET_NEWS =
+  /\b(predictions?|forecasts?|outlook|trade setup|key levels|price targets?|target price|stocks? to (?:buy|sell|watch)|buy or sell|should you|go (?:long|short)|top picks|multibaggers?|nfo|technical (?:view|analysis)|share price (?:today|live)|what to expect|bank holidays?)\b/i;
+/** Names the index itself: the same fall is reported by every newsroom. */
+const ABOUT_THE_INDEX = /\b(sensex|nifty|stock markets?|share market|dalal street|d-st)\b/i;
+const MOST_INDEX_HEADLINES = 3;
+
+/**
+ * Choose market headlines worth reading, from a list that is newest first.
+ *
+ * `read` is what the tone is taken from: no trading tips, and one headline per
+ * publisher, so each newsroom counts once. `shown` holds at most three about
+ * the index move itself, so one bad afternoon does not fill the list.
+ */
+export function pickMarketHeadlines(items: NewsItem[]): { read: NewsItem[]; shown: NewsItem[] } {
+  const publishers = new Set<string>();
+  const read = items.filter((item) => {
+    const publisher = item.source.toLowerCase();
+    if (NOT_MARKET_NEWS.test(item.title) || publishers.has(publisher)) return false;
+    publishers.add(publisher);
+    return true;
+  });
+  let aboutIndex = 0;
+  const shown = read.filter((item) => {
+    if (!ABOUT_THE_INDEX.test(item.title)) return true;
+    aboutIndex += 1;
+    return aboutIndex <= MOST_INDEX_HEADLINES;
+  });
+  return { read, shown };
+}
+
 export interface CompanyNewsResult {
   items: NewsItem[];
   state: 'ok' | 'empty' | 'unavailable';
@@ -931,9 +969,11 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
   if (cached) {
     const items = cached.data.items;
     const retrieved = items.filter((item) => !item.synthetic);
-    const scored = retrieved
-      .map((item) => item.sentimentScore)
-      .filter((score): score is number => typeof score === 'number');
+    const scored =
+      cached.data.scores ??
+      retrieved
+        .map((item) => item.sentimentScore)
+        .filter((score): score is number => typeof score === 'number');
 
     return {
       items,
@@ -989,8 +1029,9 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
   // Sort before truncating, otherwise the articles kept are whichever the feed
   // happened to return first rather than the most recent.
   collected.sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate));
-  const items = collected.slice(0, MAX_ARTICLES);
-  const scores = items
+  const market = context ? null : pickMarketHeadlines(collected);
+  const items = (market?.shown ?? collected).slice(0, MAX_ARTICLES);
+  const scores = (market?.read ?? items)
     .map((item) => item.sentimentScore)
     .filter((score): score is number => typeof score === 'number');
 
@@ -1001,8 +1042,8 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
   // Cache misses too, briefly, so an uncovered symbol cannot fan out requests.
   cache.set(
     key,
-    { items, fetchedAt, warnings, state },
-    items.length > 0 ? NEWS_TTL_MS : NEWS_EMPTY_TTL_MS
+    { items, fetchedAt, warnings, state, scores: market ? scores : undefined },
+    items.length === 0 ? NEWS_EMPTY_TTL_MS : context ? NEWS_TTL_MS : MARKET_NEWS_TTL_MS
   );
 
   const tone = summariseTone(scores, scores.length);
