@@ -32,7 +32,7 @@ tests
 **/*.test.tsx
 **/*.spec.ts
 **/*.spec.tsx
-vitest.config.ts
+vitest.config.mts
 
 # Docker's own files, so a build never sees or copies the recipe it is in.
 Dockerfile
