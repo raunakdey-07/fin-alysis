@@ -155,12 +155,13 @@ This matters more than the diagrams, so it is stated plainly.
 
 ### Verified in GitHub Actions
 
-`.github/workflows/infrastructure-kubernetes.yml`, manual dispatch only, on a
-GitHub-hosted `ubuntu-latest` runner. The runner is used purely as a disposable
+`.github/workflows/infrastructure-kubernetes.yml`, on pull requests that touch
+the Dockerfile or `deploy/`, monthly, and on demand, on a GitHub-hosted
+`ubuntu-latest` runner. The runner is used purely as a disposable
 CI environment, because kind cannot run on the workstation above. Nothing is
 deployed to any cloud, and this is not production Kubernetes operation.
 
-The most recent run passed every step: kind v0.31.0, node image
+The run of 5 Oct 2026 passed every step: kind v0.31.0, node image
 `kindest/node:v1.34.0`, kubectl v1.35.0, in 4m41s.
 
 - Cluster created, control plane ready, two Fin-alysis replicas Ready.

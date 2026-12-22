@@ -1,17 +1,27 @@
 name: infrastructure-kubernetes
 
-# Manual only, deliberately.
+# This workflow closes one specific gap: kind cannot run on the development
+# machine, because rootless Podman lacks cgroup delegation and podman machine
+# needs QEMU and root. A GitHub-hosted runner is used purely as a disposable
+# environment to do that verification.
 #
-# This repository is private, and this workflow exists to close one specific
-# gap: kind cannot run on the development machine, because rootless Podman lacks
-# cgroup delegation and podman machine needs QEMU and root. A GitHub-hosted
-# runner is used purely as a disposable CI environment to do that verification.
-#
-# It is NOT the application CI. That is ci.yml, which runs on every push, and it
-# is untouched by this file. Nothing here is scheduled, so a private repository
-# does not burn Actions minutes without someone asking for them.
+# It is NOT the application CI. That is ci.yml, which runs on every push and
+# also builds and smoke-tests the image. This one is slower (about 5 minutes),
+# so it runs only when the image or the deployment can actually have changed,
+# once a month to catch drift in the base image and the tools, and on demand.
+# The repository is public, so these runs do not consume paid Actions minutes.
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - deploy/**
+      - .github/workflows/infrastructure-kubernetes.yml
+  schedule:
+    # 04:17 UTC on the 1st of each month.
+    - cron: '17 4 1 * *'
 
 # Read-only is enough: the workflow checks out code and talks to a cluster it
 # creates itself. It never needs to write back to the repository, publish a
@@ -19,9 +29,11 @@ on:
 permissions:
   contents: read
 
+# One run per branch. A new push to a pull request replaces its older run;
+# monthly and manual runs are left to finish.
 concurrency:
-  group: infra-kubernetes
-  cancel-in-progress: false
+  group: infra-kubernetes-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -59,6 +71,16 @@ jobs:
           # ephemeral, so leaving it would cost nothing, but being explicit
           # keeps the log honest about what happened.
           cleanup: true
+
+      - name: Lint and render the Helm chart
+        # helm is preinstalled on GitHub's ubuntu runners. The chart is the
+        # second description of the deployment beside deploy/kubernetes, so it
+        # is checked here rather than only by hand.
+        run: |
+          set -euo pipefail
+          helm version --short
+          helm lint deploy/helm/finalysis
+          helm template finalysis deploy/helm/finalysis --namespace finalysis > /dev/null
 
       - name: Report the tool versions actually in use
         run: |
@@ -208,17 +230,16 @@ jobs:
           echo "--- telemetry ---"
           curl -fsS http://127.0.0.1:18080/api/telemetry
 
-      - name: Assert a known ticker, an unknown ticker and a news request
+      - name: Assert the page and the unknown-ticker answer
         run: |
           set -euo pipefail
-          echo "--- known ticker page ---"
+          echo "--- page ---"
           curl -fsS -o /tmp/rel.html -w "status=%{http_code}\n" \
             "http://127.0.0.1:18080/?symbol=RELIANCE"
-          grep -q "Business quality" /tmp/rel.html
-
-          echo "--- known ticker quote API ---"
-          curl -fsS "http://127.0.0.1:18080/api/nse/quote?symbol=RELIANCE" | tee /tmp/q.json
-          grep -q '"symbol":"RELIANCE' /tmp/q.json
+          # The label of the search box: sent by the server on every page, and
+          # not tied to one company's figures, which the browser loads later.
+          grep -q "Search by ticker or company name" /tmp/rel.html || {
+            echo "the page arrived without its search box"; exit 1; }
 
           echo "--- unknown ticker must be 404, not a wrong company ---"
           CODE=$(curl -s -o /tmp/unk.json -w '%{http_code}' \
@@ -228,9 +249,28 @@ jobs:
             echo "expected 404 for an unknown ticker, got ${CODE}"; exit 1; }
           grep -q UNKNOWN_SYMBOL /tmp/unk.json
 
-          echo "--- news ---"
-          curl -fsS "http://127.0.0.1:18080/api/news?symbol=RELIANCE" \
-            | head -c 200; echo
+      - name: Live quote and news
+        env:
+          # An outage at Yahoo or Google must not turn an unrelated pull request
+          # red, so there it is a warning. Monthly and manual runs stay strict.
+          # The provider-outage test below needs no live data and is always strict.
+          STRICT: ${{ github.event_name != 'pull_request' }}
+        run: |
+          set -euo pipefail
+          problem() {
+            if [ "${STRICT}" = "true" ]; then echo "FAIL: $1"; exit 1; fi
+            echo "::warning title=Live data::$1. A provider may be down. Monthly and manual runs fail on this."
+          }
+
+          CODE=$(curl -s -o /tmp/quote.json -w '%{http_code}' --max-time 40 \
+            "http://127.0.0.1:18080/api/nse/quote?symbol=RELIANCE" || true)
+          echo "quote: ${CODE}"; head -c 400 /tmp/quote.json; echo
+          grep -q '"symbol":"RELIANCE' /tmp/quote.json || problem "no RELIANCE quote (HTTP ${CODE})"
+
+          CODE=$(curl -s -o /tmp/news.json -w '%{http_code}' --max-time 40 \
+            "http://127.0.0.1:18080/api/news?symbol=RELIANCE" || true)
+          echo "news: ${CODE}"; head -c 200 /tmp/news.json; echo
+          grep -q '"state":"ok"' /tmp/news.json || problem "no RELIANCE news (HTTP ${CODE})"
 
       # -------------------------------------------------------------------
       # Pod failure and recovery. This is the test that has never been run.
