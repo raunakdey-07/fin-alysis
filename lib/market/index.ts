@@ -1,4 +1,5 @@
 import type { Provenance } from '@/types';
+import { getSensexClose, type IndexClose } from '@/lib/bse';
 import cache from '@/lib/cache';
 import nifty50 from '@/data/nifty50.json';
 import { describeOutage, logDetail } from '@/lib/errors';
@@ -64,6 +65,27 @@ export function shortName(ticker: string): string {
 
 const IST_OFFSET_MS = 330 * 60_000;
 const exchangeDay = (ms: number) => Math.floor((ms + IST_OFFSET_MS) / 86_400_000);
+/** The closing auction ends at 15:40 IST. A level recorded after it is the close. */
+const AUCTION_END_MS = (15 * 60 + 40) * 60_000;
+const timeOfDay = (ms: number) => (ms + IST_OFFSET_MS) % 86_400_000;
+/** Further than this from the last traded level, and the two are not one session. */
+const MOST_AUCTION_MOVE = 0.05;
+
+/** The Sensex with BSE's official close in place of its last traded level. */
+export function withOfficialClose(session: YahooIndexSession, official: IndexClose | null): YahooIndexSession {
+  if (!official || Math.abs(official.close / session.level - 1) > MOST_AUCTION_MOVE) return session;
+  const { close, previousClose } = official;
+  const change = close - previousClose;
+  return {
+    ...session,
+    level: close,
+    change,
+    changePercent: (change / previousClose) * 100,
+    previousClose,
+    line: session.line.map((point, at) => (at === session.line.length - 1 ? [point[0], close] : point)),
+    official: true,
+  };
+}
 
 /**
  * Turn the provider's answers into one reading.
@@ -78,7 +100,13 @@ export function readMarket(
 ): MarketPayload | null {
   const indices: IndexReading[] = INDICES.flatMap((index) => {
     const session = sessions.find((entry) => entry.symbol === index.symbol);
-    return session ? [{ ...index, ...session }] : [];
+    if (!session) return [];
+    // Yahoo Finance takes the auction's result for the Nifty 50, not for the Sensex.
+    const settled =
+      index.exchange === 'NSE' &&
+      session.quotedAt !== null &&
+      timeOfDay(Date.parse(session.quotedAt)) >= AUCTION_END_MS;
+    return [{ ...index, ...session, official: session.official ?? settled }];
   });
 
   const latestDay = Math.max(
@@ -120,6 +148,14 @@ interface CachedMarket {
   warnings: string[];
 }
 
+/** Replace the Sensex's last traded level once its session, auction included, is over. */
+async function settleSensex(session: YahooIndexSession, now: number): Promise<YahooIndexSession> {
+  const quotedMs = session.quotedAt ? Date.parse(session.quotedAt) : NaN;
+  if (session.symbol !== '^BSESN' || !Number.isFinite(quotedMs)) return session;
+  const over = exchangeDay(quotedMs) < exchangeDay(now) || timeOfDay(now) >= AUCTION_END_MS;
+  return over ? withOfficialClose(session, await getSensexClose(quotedMs)) : session;
+}
+
 async function fetchMarket(): Promise<CachedMarket> {
   const symbols = nifty50.symbols.map((symbol) => `${symbol}.NS`);
   const [sessions, moves] = await Promise.all([
@@ -136,10 +172,13 @@ async function fetchMarket(): Promise<CachedMarket> {
     result: failures.length === 0 ? 'success' : 'error',
   });
 
+  const now = Date.now();
   const market = readMarket(
-    sessions.flatMap((entry) => (entry.status === 'fulfilled' ? [entry.value] : [])),
+    await Promise.all(
+      sessions.flatMap((entry) => (entry.status === 'fulfilled' ? [settleSensex(entry.value, now)] : []))
+    ),
     moves.flatMap((entry) => (entry.status === 'fulfilled' ? entry.value : [])),
-    Date.now()
+    now
   );
 
   const warnings: string[] = [];

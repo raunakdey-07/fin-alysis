@@ -39,6 +39,11 @@ export function formatExchangeDate(iso: string | null | undefined): string | nul
   return dateFormatter.format(parsed);
 }
 
+/** Only the time, as in "10:42 IST", where the date is already on the page. */
+export function formatExchangeTime(iso: string | null | undefined): string | null {
+  return formatExchangeDateTime(iso)?.split(', ').at(-1) ?? null;
+}
+
 /** Compact duration used in "retrieved 4 minutes ago". */
 export function formatDuration(ms: number): string {
   if (ms < 60_000) return 'moments';
