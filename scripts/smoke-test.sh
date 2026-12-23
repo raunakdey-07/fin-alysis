@@ -49,12 +49,14 @@ headers="$(curl -sI --max-time 20 "${BASE}/" || true)"
 
 has_header() { grep -qi "^$1:" <<<"$headers"; }
 lacks_header() { ! has_header "$1"; }
+verification_in_head() { grep -q 'name="google-site-verification"' <<<"${page%%</head>*}"; }
 asset_served() { [ -n "$asset" ] && returns "$asset" 200; }
 
 check "liveness /api/health" contains /api/health '"status":"ok"'
 check "readiness /api/health/ready" returns /api/health/ready 200
 check "home page renders" grep -q 'Fin-alysis' <<<"$page"
 check "static asset served (if not, .next/static is missing from the image)" asset_served
+check "Google Search Console tag is in the head" verification_in_head
 check "bundled stock list answers a search" contains '/api/nse/search?q=reliance' '"RELIANCE.NS"'
 check "unknown ticker is refused before any upstream call" returns '/api/nse/quote?symbol=NOTAREAL' 404
 check "robots.txt" returns /robots.txt 200

@@ -30,3 +30,11 @@ describe('the link-preview card', () => {
     expect(readFileSync('app/layout.tsx', 'utf8')).toContain('card: "summary_large_image"');
   });
 });
+
+describe('the Google Search Console tag', () => {
+  it('names the owner of the site', () => {
+    expect(readFileSync('app/layout.tsx', 'utf8')).toContain(
+      'verification: { google: "LJ-tpQGY-3I2OzFJNjLlKrk1Z7D3GqpGALhf3PMjdlI" }'
+    );
+  });
+});
