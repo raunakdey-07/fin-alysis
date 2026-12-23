@@ -106,6 +106,8 @@ export const metadata: Metadata = {
     description,
   },
   robots: { index: true, follow: true },
+  // Proves to Google Search Console who runs the site. It is public by design.
+  verification: { google: "LJ-tpQGY-3I2OzFJNjLlKrk1Z7D3GqpGALhf3PMjdlI" },
 };
 
 export const viewport: Viewport = {
