@@ -1,19 +1,41 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { Provenance } from "@/types";
+import { useEffect, useState } from "react";
 import type { MetricsPayload } from "@/app/api/metrics/route";
 import type { NewsPayload } from "@/app/api/news/route";
 import { MetricExplanation } from "@/components/ui/metric-explanation";
 import { CompanyHero } from "./company-hero";
 import { FigureScales } from "./figure-scales";
-import { companyDisplayName, documentTitle } from "./navigation";
+import { companyDisplayName, documentTitle, setDocumentTitle } from "./navigation";
 import { NewsSection } from "./news-section";
-import { describeLoadFailure, loadCompany } from "./page-load";
+import { companyUrls } from "./early-requests";
+import { describeLoadFailure, keptAnswer, loadThenRefresh, type Answer } from "./page-load";
 import { ResearchLinks } from "./research-links";
 import { SignalsPanel } from "./signals-panel";
 import type { NewsSummary } from "./signals-display";
 import { VerdictSection } from "./verdict-section";
+
+const MINUTE_MS = 60_000;
+/** Not asked for again within this. The CDN would only repeat itself. */
+const FRESH_FIGURES_MS = 2 * MINUTE_MS;
+const FRESH_NEWS_MS = 5 * MINUTE_MS;
+/** Older copies than these are shown, marked, and replaced. */
+const OLD_FIGURES_MS = 10 * MINUTE_MS;
+const OLD_NEWS_MS = 30 * MINUTE_MS;
+
+const figuresAreOld = (_: MetricsPayload, ageMs: number) => ageMs > OLD_FIGURES_MS;
+const newsIsOld = (_: NewsPayload, ageMs: number) => ageMs > OLD_NEWS_MS;
+
+/**
+ * An old copy still says its price was "live", because it was when the server
+ * wrote it. Marking it as the last known price keeps its moves from being
+ * counted as today's.
+ */
+function asRead(answer: Answer<MetricsPayload>): MetricsPayload | null {
+  const metrics = answer.data;
+  if (!metrics?.quote || !figuresAreOld(metrics, answer.ageMs)) return metrics;
+  return { ...metrics, quote: { ...metrics.quote, freshness: { kind: "stale-cache", ageMs: answer.ageMs } } };
+}
 
 function summariseNews(news: NewsPayload | null): NewsSummary {
   return news
@@ -27,68 +49,46 @@ function summariseNews(news: NewsPayload | null): NewsSummary {
     : { state: "unavailable", tone: "unknown", articleCount: 0 };
 }
 
-/** One company: its price, its screening readings, its figures and its news. */
+/**
+ * One company: its price, its screening readings, its figures and its news.
+ *
+ * Mounted anew for each company, so nothing of the last one can be left behind.
+ */
 export function CompanyPage({ symbol }: { symbol: string }) {
-  const [metrics, setMetrics] = useState<MetricsPayload | null>(null);
-  const [news, setNews] = useState<NewsPayload | null>(null);
-  const [newsProvenance, setNewsProvenance] = useState<Provenance | null>(null);
-  /**
-   * Kept even when the metrics call fails. The failure response carries the
-   * reason each source could not answer, and that is exactly what the reader
-   * needs when the page is empty.
-   */
-  const [metricsProvenance, setMetricsProvenance] = useState<Provenance | null>(null);
-  const [metricsErrorCode, setMetricsErrorCode] = useState<string | null>(null);
-  const [listedName, setListedName] = useState<string | null>(null);
-  const [metricsRetryAfter, setMetricsRetryAfter] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const requestId = useRef(0);
   const ticker = symbol.replace(/\.NS$/i, "");
-
-  const load = useCallback(async (apiSymbol: string, signal: AbortSignal) => {
-    const result = await loadCompany<MetricsPayload, NewsPayload>(
-      {
-        metrics: `/api/metrics?symbol=${encodeURIComponent(apiSymbol)}`,
-        news: `/api/news?symbol=${encodeURIComponent(apiSymbol)}&limit=8`,
-      },
-      { signal },
-    );
-    // Aborted: the reader has moved to another company.
-    if (!result) return;
-
-    setMetrics(result.metrics);
-    setMetricsProvenance(result.metricsProvenance);
-    setMetricsErrorCode(result.metricsErrorCode);
-    setListedName(result.listedName);
-    setMetricsRetryAfter(result.retryAfterSeconds);
-    setNews(result.news);
-    setNewsProvenance(result.newsProvenance);
-  }, []);
+  const urls = companyUrls(ticker);
+  /** The whole answer, failures included: it says why a source did not answer. */
+  const [figures, setFigures] = useState(() => keptAnswer<MetricsPayload>(urls.figures));
+  const [headlines, setHeadlines] = useState(() => keptAnswer<NewsPayload>(urls.news));
 
   useEffect(() => {
     const controller = new AbortController();
-    const id = ++requestId.current;
+    const options = { signal: controller.signal };
+    const { figures: figuresUrl, news: newsUrl } = companyUrls(ticker);
 
-    // Known exception, tracked for refactor in the set-state-in-effect issue.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears the previous company before fetching
-    setLoading(true);
-    setMetrics(null);
-    setNews(null);
-    setNewsProvenance(null);
-    setMetricsProvenance(null);
-    setMetricsErrorCode(null);
-    setListedName(null);
-    setMetricsRetryAfter(null);
-
-    load(ticker, controller.signal)
-      .catch(() => undefined)
-      .finally(() => {
-        if (id === requestId.current && !controller.signal.aborted) setLoading(false);
-      });
+    // Side by side, and each shown when it arrives: news takes the longest.
+    void loadThenRefresh<MetricsPayload>(figuresUrl, options, {
+      freshMs: FRESH_FIGURES_MS,
+      isOld: figuresAreOld,
+      show: setFigures,
+    });
+    void loadThenRefresh<NewsPayload>(newsUrl, options, {
+      freshMs: FRESH_NEWS_MS,
+      isOld: newsIsOld,
+      show: setHeadlines,
+    });
 
     return () => controller.abort();
-  }, [ticker, load]);
+  }, [ticker]);
+
+  const loading = figures === null;
+  const newsLoading = headlines === null;
+  const metrics = figures ? asRead(figures) : null;
+  const metricsProvenance = figures?.provenance ?? null;
+  const metricsErrorCode = figures?.errorCode ?? null;
+  const listedName = figures?.listedName ?? null;
+  const news = headlines?.data ?? null;
+  const newsProvenance = headlines?.provenance ?? null;
 
   const price = metrics?.quote ?? null;
   const fundamentals = metrics?.fundamentals ?? null;
@@ -98,7 +98,7 @@ export function CompanyPage({ symbol }: { symbol: string }) {
   // when loading ends: Next streams the layout's metadata title in after the
   // first render, which overwrote a title set only on mount.
   useEffect(() => {
-    document.title = documentTitle(companyName);
+    setDocumentTitle(documentTitle(companyName));
   }, [companyName, loading]);
 
   const warnings = [
@@ -139,7 +139,7 @@ export function CompanyPage({ symbol }: { symbol: string }) {
         fundamentals={fundamentals}
         loading={loading}
         failure={
-          nothingLoaded ? describeLoadFailure(ticker, metricsErrorCode, metricsRetryAfter) : null
+          nothingLoaded ? describeLoadFailure(ticker, metricsErrorCode, figures?.retryAfterSeconds ?? null) : null
         }
       />
 
@@ -180,15 +180,16 @@ export function CompanyPage({ symbol }: { symbol: string }) {
           <div className="mt-8 grid gap-x-16 gap-y-10 md:grid-cols-[20rem_minmax(0,1fr)]">
             <SignalsPanel
               price={price}
-              news={summariseNews(news)}
+              news={newsLoading ? null : summariseNews(news)}
               loading={loading}
+              newsLoading={newsLoading}
               unknownSymbol={unknownSymbol}
             />
             <NewsSection
               items={news?.items ?? []}
               provenance={newsProvenance}
-              loading={loading}
-              state={loading ? "loading" : (news?.state ?? "unavailable")}
+              loading={newsLoading}
+              state={newsLoading ? "loading" : (news?.state ?? "unavailable")}
               unknownSymbol={unknownSymbol}
             />
           </div>

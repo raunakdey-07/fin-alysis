@@ -23,10 +23,12 @@ export function MoodPanel({
   market,
   news,
   loading,
+  newsLoading,
 }: {
   market: MarketPayload | null;
   news: NewsPayload | null;
   loading: boolean;
+  newsLoading: boolean;
 }) {
   const breadth = breadthOf(market?.movers ?? []);
   const mood = moodOf(breadth);
@@ -83,7 +85,9 @@ export function MoodPanel({
               Too few Nifty 50 companies answered to say how many rose or fell.
             </p>
           )}
-          <p className="mt-4 text-base leading-relaxed text-ink-soft">{describeHeadlines(news)}</p>
+          <p className="mt-4 text-base leading-relaxed text-ink-soft">
+            {newsLoading ? "Reading the headlines…" : describeHeadlines(news)}
+          </p>
         </>
       )}
     </div>

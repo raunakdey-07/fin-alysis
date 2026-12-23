@@ -32,7 +32,7 @@ export default function Page() {
       </div>
 
       <main id="main" tabIndex={-1} className="outline-none">
-        {symbol ? <CompanyPage symbol={symbol} /> : <MarketPage ready={hydrated} />}
+        {symbol ? <CompanyPage key={symbol} symbol={symbol} /> : <MarketPage ready={hydrated} />}
       </main>
 
       <OpenSourceBand />

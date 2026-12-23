@@ -246,8 +246,11 @@ export const RATE_LIMITS = {
   metrics: { limit: 30, windowSeconds: 60 },
   /** News endpoint: 30 requests per minute */
   news: { limit: 30, windowSeconds: 60 },
-  /** Search endpoint: 20 requests per minute */
-  search: { limit: 20, windowSeconds: 60 },
+  /**
+   * Search endpoint: 60 requests per minute. It reads the bundled stock list and
+   * asks no provider, and typing one company's name can take four requests.
+   */
+  search: { limit: 60, windowSeconds: 60 },
   /** Market overview: 30 requests per minute */
   market: { limit: 30, windowSeconds: 60 },
 } as const;

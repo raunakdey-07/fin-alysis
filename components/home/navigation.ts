@@ -54,6 +54,11 @@ export function companyDisplayName(
 /** The tab title of the market page, the same as the layout's. */
 export const DEFAULT_TITLE = 'Fin-alysis: NSE Research Tool';
 
+/** A function of its own, because a component may not write to the document. */
+export function setDocumentTitle(title: string): void {
+  document.title = title;
+}
+
 /** The browser tab title for a company, so tabs and shared links say which. */
 export function documentTitle(name: string): string {
   return `${name} · Fin-alysis`;

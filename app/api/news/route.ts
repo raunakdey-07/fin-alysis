@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(body, {
       status: 200,
-      headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
+      headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400' },
     });
   } catch (error) {
     console.warn(logDetail('news', error));

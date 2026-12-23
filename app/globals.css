@@ -155,3 +155,11 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * A link to a company, before the script that draws its page has arrived. The
+ * document starts as the market page, whose headline would be wrong here.
+ */
+html[data-company] [data-before-script] > * {
+  visibility: hidden;
+}

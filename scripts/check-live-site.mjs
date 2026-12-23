@@ -37,7 +37,11 @@ const symbols = Array.from(
 );
 
 async function get(path) {
-  const response = await fetch(new URL(path, values.site), {
+  // The CDN may answer with yesterday's copy while a provider is down, so ask
+  // for an address it has not seen.
+  const url = new URL(path, values.site);
+  url.searchParams.set('check', String(Date.now()));
+  const response = await fetch(url, {
     headers: { 'User-Agent': 'fin-alysis-live-check' },
     signal: AbortSignal.timeout(60_000),
   });

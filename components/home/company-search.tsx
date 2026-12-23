@@ -15,6 +15,8 @@ const QUICK_PICKS: { symbol: string; label: string }[] = [
   { symbol: "BHARTIARTL.NS", label: "Airtel" },
 ];
 
+rememberNames(QUICK_PICKS.map(({ symbol, label }) => ({ symbol, name: label })));
+
 const SECTORS = [
   "All",
   "Information Technology",
