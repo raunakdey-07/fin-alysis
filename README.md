@@ -154,6 +154,21 @@ On Vercel the client is the address the platform reports. Elsewhere, set
 `X-Forwarded-For`; left unset, forwarding headers are the client's own words, so
 they are ignored and all clients share one limit.
 
+### How the page stays quick, and within the limits
+
+- **Each answer is shown when it arrives.** Prices do not wait for the news.
+- **The first requests leave with the document**, before the app's script has
+  loaded (`components/home/early-requests.ts`).
+- **The CDN answers from its last copy** for up to a day and fetches a new one
+  behind it. A reader never waits for a provider to see a page someone has
+  opened that day. The page marks an old copy as the last reading and replaces it
+  within seconds.
+- **The tab keeps what it has read.** Going back to a page shows it at once and
+  asks for nothing inside two minutes (one for the market, five for headlines).
+- **A rate-limited page asks once more by itself** when it is allowed to.
+- **The browser never downloads the stock list.** Search runs on the server. A
+  test follows the page's imports to keep it that way.
+
 ## How the scores work
 
 The two screening cards each start from a neutral 50 and adjust it for published

@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Provenance } from "@/types";
 import type { NewsPayload } from "@/app/api/news/route";
 import { marketHeadline, type MarketPayload } from "@/lib/market/summary";
 import { formatExchangeDateTime } from "@/lib/format";
 import { RESEARCH_HOMES } from "@/lib/research-links";
-import { DEFAULT_TITLE, rememberNames } from "@/components/home/navigation";
+import { DEFAULT_TITLE, rememberNames, setDocumentTitle } from "@/components/home/navigation";
 import { NewsSection } from "@/components/home/news-section";
-import { loadCompany } from "@/components/home/page-load";
+import { MARKET_URLS } from "@/components/home/early-requests";
+import { keptAnswer, loadThenRefresh } from "@/components/home/page-load";
 import { LinkGrid } from "@/components/home/research-links";
 import { IndexPanel } from "./index-reading";
 import { MarketRule } from "./market-rule";
@@ -19,50 +19,56 @@ const REFRESH_MS = 60_000;
 /** A reading older than this is replaced when the reader comes back to the tab. */
 const OLD_READING_MS = 5 * 60_000;
 
+const MINUTE_MS = 60_000;
+/** Just under the refresh, so a refresh always asks. */
+const FRESH_READING_MS = 55_000;
+/** Headlines are not re-read every minute with the prices. */
+const FRESH_NEWS_MS = 5 * MINUTE_MS;
+const OLD_NEWS_MS = 30 * MINUTE_MS;
+
+/** While trading, two minutes is old. After the close nothing moves. */
+const isOldReading = (market: MarketPayload, ageMs: number) =>
+  ageMs > (market.session === "open" ? 2 : 10) * MINUTE_MS;
+
 /** The front page: where the market is, who moved it, and what is being written. */
 export function MarketPage({ ready }: { ready: boolean }) {
-  const [market, setMarket] = useState<MarketPayload | null>(null);
-  const [marketProvenance, setMarketProvenance] = useState<Provenance | null>(null);
-  const [rateLimited, setRateLimited] = useState(false);
-  const [news, setNews] = useState<NewsPayload | null>(null);
-  const [newsProvenance, setNewsProvenance] = useState<Provenance | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [reading, setReading] = useState(() => keptAnswer<MarketPayload>(MARKET_URLS.figures));
+  const [headlines, setHeadlines] = useState(() => keptAnswer<NewsPayload>(MARKET_URLS.news));
   const latest = useRef<{ open: boolean; at: number }>({ open: false, at: 0 });
 
   useEffect(() => {
     // Wait for the real address, so a link to a company never asks for this.
     if (!ready) return;
     const controller = new AbortController();
+    const options = { signal: controller.signal };
 
-    const load = async () => {
+    const load = () => {
       latest.current.at = Date.now();
-      const result = await loadCompany<MarketPayload, NewsPayload>(
-        { metrics: "/api/market", news: "/api/news" },
-        { signal: controller.signal },
-      ).catch(() => null);
-      if (!result || controller.signal.aborted) return;
-      // A refresh that fails leaves the last reading, with its time, on screen.
-      if (result.metrics) {
-        setMarket(result.metrics);
-        rememberNames(result.metrics.movers);
-        latest.current.open = result.metrics.session === "open";
-      }
-      if (result.metrics || !latest.current.open) setMarketProvenance(result.metricsProvenance);
-      setRateLimited(result.metricsErrorCode === "RATE_LIMITED");
-      if (result.news) {
-        setNews(result.news);
-        setNewsProvenance(result.newsProvenance);
-      }
-      setLoading(false);
+      void loadThenRefresh<MarketPayload>(MARKET_URLS.figures, options, {
+        freshMs: FRESH_READING_MS,
+        isOld: isOldReading,
+        show: (answer) => {
+          if (answer.data) {
+            latest.current.open = answer.data.session === "open";
+            rememberNames(answer.data.movers);
+          }
+          setReading(answer);
+        },
+      });
+      void loadThenRefresh<NewsPayload>(MARKET_URLS.news, options, {
+        freshMs: FRESH_NEWS_MS,
+        isOld: (_, ageMs) => ageMs > OLD_NEWS_MS,
+        show: setHeadlines,
+      });
     };
 
     const refresh = () => {
       if (document.visibilityState !== "visible") return;
       const age = Date.now() - latest.current.at;
-      if (age >= OLD_READING_MS || (latest.current.open && age >= REFRESH_MS - 1000)) void load();
+      if (age >= OLD_READING_MS || (latest.current.open && age >= REFRESH_MS - 1000)) load();
     };
 
-    void load();
+    load();
     const timer = window.setInterval(refresh, REFRESH_MS);
     document.addEventListener("visibilitychange", refresh);
     return () => {
@@ -73,16 +79,25 @@ export function MarketPage({ ready }: { ready: boolean }) {
   }, [ready]);
 
   useEffect(() => {
-    if (ready) document.title = DEFAULT_TITLE;
-  }, [ready, loading]);
+    if (ready) setDocumentTitle(DEFAULT_TITLE);
+  }, [ready, reading]);
 
+  const loading = reading === null;
+  const newsLoading = headlines === null;
+  const news = headlines?.data ?? null;
+  // Whether the market is trading now is not known from an old reading.
+  const market: MarketPayload | null =
+    reading?.data && isOldReading(reading.data, reading.ageMs)
+      ? { ...reading.data, session: "closed", stale: true }
+      : (reading?.data ?? null);
+  const rateLimited = reading?.errorCode === "RATE_LIMITED";
   const open = market?.session === "open";
   const readAt = formatExchangeDateTime(market?.quotedAt);
-  const warnings = marketProvenance?.warnings ?? [];
+  const warnings = reading?.provenance?.warnings ?? [];
 
   return (
     <>
-      <div className="overflow-x-clip bg-field text-field-ink">
+      <div className="overflow-x-clip bg-field text-field-ink" data-before-script={ready ? undefined : ""}>
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
           <section aria-labelledby="market-heading" className="pb-8 pt-10 sm:pt-14">
             <div className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1fr)_30rem]">
@@ -97,7 +112,7 @@ export function MarketPage({ ready }: { ready: boolean }) {
                     : market
                       ? `${market.stale ? "Last reading" : open ? "Trading now" : "Market closed"}. Prices as of ${readAt ?? "an unrecorded time"}.`
                       : rateLimited
-                        ? "Too many requests from this connection. Try again in a minute."
+                        ? "Too many requests from this connection. This page tries again by itself in a minute."
                         : "The market figures could not be read just now. Company pages may still work."}
                 </p>
                 {warnings.map((warning) => (
@@ -152,13 +167,13 @@ export function MarketPage({ ready }: { ready: boolean }) {
             Mood and news
           </h2>
           <div className="mt-8 grid gap-x-16 gap-y-10 md:grid-cols-[20rem_minmax(0,1fr)]">
-            <MoodPanel market={market} news={news} loading={loading} />
+            <MoodPanel market={market} news={news} loading={loading} newsLoading={newsLoading} />
             <NewsSection
               about="market"
               items={news?.items ?? []}
-              provenance={newsProvenance}
-              loading={loading}
-              state={loading ? "loading" : (news?.state ?? "unavailable")}
+              provenance={headlines?.provenance ?? null}
+              loading={newsLoading}
+              state={newsLoading ? "loading" : (news?.state ?? "unavailable")}
               unknownSymbol={false}
             />
           </div>

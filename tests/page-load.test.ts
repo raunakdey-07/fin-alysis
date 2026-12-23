@@ -3,7 +3,7 @@
  * timeout, and a timeout page threw away good news.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { describeLoadFailure, loadCompany, readApiBody } from '@/components/home/page-load';
+import { describeLoadFailure, keptAnswer, loadAnswer, loadThenRefresh, readApiBody } from '@/components/home/page-load';
 
 const URLS = { metrics: '/api/metrics?symbol=ITC', news: '/api/news?symbol=ITC&limit=8' };
 const NEWS_OK = { success: true, data: { items: [{ title: 'ITC shares rise' }], state: 'ok' }, timestamp: 't' };
@@ -28,8 +28,21 @@ function stubFetch(answers: { metrics: (() => Response)[]; news: (() => Response
   return { fetchImpl, calls };
 }
 
-const run = (fetchImpl: typeof fetch, signal = new AbortController().signal) =>
-  loadCompany<unknown, { items: unknown[] }>(URLS, { signal, fetchImpl, wait: async () => undefined });
+/** Both of a company page's requests, side by side as the page sends them. */
+async function run(fetchImpl: typeof fetch, signal = new AbortController().signal) {
+  const options = { signal, fetchImpl, wait: async () => undefined };
+  const [figures, news] = await Promise.all([
+    loadAnswer<unknown>(URLS.metrics, options),
+    loadAnswer<{ items: unknown[] }>(URLS.news, options),
+  ]);
+  if (!figures || !news) return null;
+  return {
+    metrics: figures.data,
+    metricsErrorCode: figures.errorCode,
+    retryAfterSeconds: figures.retryAfterSeconds,
+    news: news.data,
+  };
+}
 
 describe('a rate-limited reader', () => {
   it('is told to wait, with the seconds from Retry-After, and no source is blamed', async () => {
@@ -44,13 +57,13 @@ describe('a rate-limited reader', () => {
 
     const text = describeLoadFailure('ITC', result.metricsErrorCode, result.retryAfterSeconds);
     expect(text.title).toBe('Too many requests from this connection');
-    expect(text.detail).toMatch(/Try again in 42 seconds\.$/);
+    expect(text.detail).toMatch(/asks again by itself in 42 seconds\.$/);
     expect(`${text.title} ${text.detail}`).not.toMatch(/did not answer|names the source/);
   });
 
   it('falls back to "a minute" without a Retry-After header', () => {
-    expect(describeLoadFailure('ITC', 'RATE_LIMITED', null).detail).toMatch(/Try again in a minute\.$/);
-    expect(describeLoadFailure('ITC', 'RATE_LIMITED', 1).detail).toMatch(/Try again in 1 second\.$/);
+    expect(describeLoadFailure('ITC', 'RATE_LIMITED', null).detail).toMatch(/asks again by itself in a minute\.$/);
+    expect(describeLoadFailure('ITC', 'RATE_LIMITED', 1).detail).toMatch(/asks again by itself in 1 second\.$/);
   });
 });
 
@@ -158,5 +171,97 @@ describe('the unknown-ticker and success cases', () => {
     const { fetchImpl } = stubFetch({ metrics: [() => json(200, METRICS_OK)], news: [() => json(200, NEWS_OK)] });
     const result = (await run(fetchImpl))!;
     expect(result).toMatchObject({ metrics: METRICS_OK.data, metricsErrorCode: null, news: NEWS_OK.data });
+  });
+});
+
+describe('an old copy from the CDN', () => {
+  const copy = (price: number, age?: number) => () =>
+    json(200, { success: true, data: { price }, timestamp: 't' }, age === undefined ? {} : { age: String(age) });
+  const isOld = (_: unknown, ageMs: number) => ageMs > 600_000;
+
+  /** A new address each time, so nothing is left over from the last test. */
+  let visit = 0;
+  async function show(answers: (() => Response)[], url = `/api/metrics?symbol=T${(visit += 1)}`, freshMs = 120_000) {
+    const { fetchImpl, calls } = stubFetch({ metrics: answers, news: [] });
+    const shown: [unknown, boolean][] = [];
+    const waits: number[] = [];
+    await loadThenRefresh<{ price: number }>(
+      url,
+      { signal: new AbortController().signal, fetchImpl, wait: async (ms) => void waits.push(ms) },
+      { freshMs, isOld, show: (answer, old) => shown.push([answer.data?.price, old]) }
+    );
+    return { shown, calls: calls.metrics, waits };
+  }
+  const down = () => failure(503, 'DATA_UNAVAILABLE');
+
+  it('is shown at once, marked old, then replaced', async () => {
+    const { shown, waits } = await show([copy(400, 72_000), copy(410)]);
+    expect(shown).toEqual([[400, true], [410, false]]);
+    expect(waits).toEqual([3000]);
+  });
+
+  it('is asked for only once when it is recent', async () => {
+    expect(await show([copy(400, 90)])).toMatchObject({ shown: [[400, false]], calls: 1 });
+  });
+
+  it('stays, still marked, when nothing newer comes', async () => {
+    expect(await show([copy(400, 72_000), down, down])).toMatchObject({ shown: [[400, true]], calls: 3 });
+  });
+
+  it('shows a first failure instead of waiting for a better answer', async () => {
+    expect(await show([down])).toMatchObject({ shown: [[undefined, false]], calls: 1 });
+  });
+
+  describe('going back to a page', () => {
+    it('shows the kept answer without asking again', async () => {
+      await show([copy(400)], '/api/metrics?symbol=BACK');
+      expect(await show([copy(999)], '/api/metrics?symbol=BACK')).toMatchObject({ shown: [[400, false]], calls: 0 });
+    });
+
+    it('shows it and asks once when it is no longer fresh', async () => {
+      await show([copy(400)], '/api/metrics?symbol=LATER');
+      expect(await show([copy(410)], '/api/metrics?symbol=LATER', 0)).toMatchObject({
+        shown: [[400, false], [410, false]],
+        calls: 1,
+      });
+    });
+
+    it('keeps it on screen when the new request fails, and does not insist', async () => {
+      await show([copy(400)], '/api/metrics?symbol=FAILS');
+      expect(await show([down], '/api/metrics?symbol=FAILS', 0)).toMatchObject({ shown: [[400, false]], calls: 1 });
+    });
+
+    it('does not keep a failure', async () => {
+      await show([down], '/api/metrics?symbol=NEVER');
+      expect(await show([copy(400)], '/api/metrics?symbol=NEVER')).toMatchObject({ shown: [[400, false]], calls: 1 });
+    });
+
+    it('counts the time in the tab towards its age', async () => {
+      await show([copy(400, 500)], '/api/metrics?symbol=AGES');
+      expect(keptAnswer('/api/metrics?symbol=AGES', Date.now() + 200_000)!.ageMs).toBeGreaterThan(699_000);
+    });
+  });
+
+  describe('a rate limit', () => {
+    const limited = () => failure(429, 'RATE_LIMITED', { 'Retry-After': '42' });
+
+    it('is waited out, and asked about once more', async () => {
+      const { shown, waits } = await show([limited, copy(400)]);
+      expect(shown).toEqual([[undefined, false], [400, false]]);
+      expect(waits).toEqual([42_500]);
+    });
+
+    it('never makes the page ask more than twice', async () => {
+      expect((await show([limited])).calls).toBe(2);
+    });
+  });
+});
+
+describe('the name in the stock list', () => {
+  it('arrives with a failure too', async () => {
+    const fetchImpl = (async () =>
+      json(503, { success: false, data: null, errorCode: 'DATA_UNAVAILABLE', listedName: 'ITC Limited' })) as typeof fetch;
+    const answer = await loadAnswer(URLS.metrics, { signal: new AbortController().signal, fetchImpl });
+    expect(answer).toMatchObject({ data: null, listedName: 'ITC Limited' });
   });
 });

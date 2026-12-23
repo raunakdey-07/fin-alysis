@@ -12,7 +12,12 @@ import { fetchNSEQuote } from '@/lib/nse';
 import { getSymbolEntry } from '@/lib/symbol-resolver';
 import type { ApiResponse, Provenance, StockFundamentals, StockPrice } from '@/types';
 
-const CACHE_CONTROL = 'public, s-maxage=120, stale-while-revalidate=300';
+/**
+ * After two minutes the CDN still answers at once with its last copy, for up to
+ * a day, and fetches a new one behind it. The page marks an old copy as old and
+ * asks again, so nobody waits for three providers to see the page.
+ */
+const CACHE_CONTROL = 'public, s-maxage=120, stale-while-revalidate=86400';
 
 function mergeWarnings(...sources: (Provenance['warnings'] | undefined)[]): string[] | undefined {
   const merged = sources.flatMap((source) => source ?? []);

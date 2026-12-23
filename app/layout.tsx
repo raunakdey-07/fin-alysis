@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { EARLY_REQUESTS_SCRIPT } from "@/components/home/early-requests";
 import "./globals.css";
 
 /**
@@ -116,7 +117,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${plex.variable} ${plexExt.variable}`}>
+    <html
+      lang="en-IN"
+      className={`${plex.variable} ${plexExt.variable}`}
+      // The script below may add an attribute before React starts.
+      suppressHydrationWarning
+    >
       {/*
         No font class on the body. `plex.className` would set
         `font-family: plex, "plex Fallback"` and win on specificity, which
@@ -124,6 +130,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         a system font. The body rule in globals.css lists both faces.
       */}
       <body>
+        <script dangerouslySetInnerHTML={{ __html: EARLY_REQUESTS_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

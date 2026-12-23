@@ -53,11 +53,14 @@ export function SignalsPanel({
   price,
   news,
   loading,
+  newsLoading,
   unknownSymbol,
 }: {
   price: StockPrice | null;
   news: NewsSummary | null;
   loading: boolean;
+  /** The price is shown while the headlines are still on their way. */
+  newsLoading: boolean;
   unknownSymbol: boolean;
 }) {
   const change = readMarketSignals(price).dailyChangePercent;
@@ -67,7 +70,7 @@ export function SignalsPanel({
   // sentence below with its own date, never in the row as today's (#22).
   const current = movesAreCurrent(price);
   const recordedOn = formatExchangeDate(price?.quotedAt ?? price?.fetchedAt);
-  const display = describeSignals({ news, loading, unknownSymbol, priceRetrieved: price !== null });
+  const display = describeSignals({ news, loading: newsLoading, unknownSymbol, priceRetrieved: price !== null });
   const reading = calculateSignalsScore(
     price,
     news?.state === "ok" ? news.tone : null,
@@ -97,7 +100,12 @@ export function SignalsPanel({
         </p>
       ) : (
         <>
-          {reading.score === null || !style ? (
+          {newsLoading ? (
+            // The tone is a quarter of the reading, so a number now would change.
+            <p className="mt-4 text-base text-ink-quiet" role="status">
+              Waiting for the headlines…
+            </p>
+          ) : reading.score === null || !style ? (
             <>
               <p className="mt-4 text-lg font-semibold text-ink-quiet">Not scored</p>
               <p className="mt-1 text-base text-ink-soft">{display.notScoredReason}</p>

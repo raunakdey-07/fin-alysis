@@ -35,7 +35,9 @@ export function CompanyHero({
 
   return (
     <section aria-labelledby="company-heading" className="pb-6 pt-10 sm:pt-16">
-      <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6 lg:flex-nowrap">
+      {/* Side by side on a wide screen only, so the price does not jump to a new
+          line when a ticker is replaced by a longer name. */}
+      <div className="flex flex-col gap-x-12 gap-y-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0 max-w-3xl">
           <h1 id="company-heading" className="type-company text-balance wrap-break-word">
             {companyName}

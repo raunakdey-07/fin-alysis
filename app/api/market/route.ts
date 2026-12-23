@@ -23,11 +23,13 @@ export async function GET(request: NextRequest) {
       status: market ? 200 : 503,
       headers: {
         // Shared by every visitor, so a busy minute costs the provider one read.
+        // For up to a day the CDN answers at once with its last copy and fetches
+        // a new one behind it. The page marks an old copy and asks again.
         'Cache-Control': !market
           ? 'no-store'
           : market.session === 'open'
-            ? 'public, s-maxage=60, stale-while-revalidate=60'
-            : 'public, s-maxage=300, stale-while-revalidate=300',
+            ? 'public, s-maxage=60, stale-while-revalidate=86400'
+            : 'public, s-maxage=300, stale-while-revalidate=86400',
       },
     });
   } catch (error) {
