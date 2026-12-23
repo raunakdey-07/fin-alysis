@@ -21,6 +21,12 @@ const PER_RUN = 3;
 /** The longest run of closed days on NSE is under a week. */
 const MAX_QUOTE_AGE_DAYS = 7;
 const DAY_MS = 86_400_000;
+/**
+ * Figures are stored for a day and refreshed behind the stored copy. So the
+ * first question can get an old reading, and the second, asked after the retry
+ * delay, gets the new one, unless reading them has stopped working.
+ */
+const MAX_FIGURES_AGE_DAYS = 2;
 
 const { values } = parseArgs({
   options: {
@@ -81,7 +87,11 @@ const checks = {
       const age = (Date.now() - Date.parse(data?.quote?.quotedAt)) / DAY_MS;
       if (!(data?.quote?.price > 0) || !(age <= MAX_QUOTE_AGE_DAYS)) noPrice.push(symbol);
       const figures = data?.fundamentals;
-      if (![figures?.peRatio, figures?.bookValue, figures?.roe].some(Number.isFinite)) {
+      const figuresAge = (Date.now() - Date.parse(figures?.fetchedAt)) / DAY_MS;
+      if (
+        ![figures?.peRatio, figures?.bookValue, figures?.roe].some(Number.isFinite) ||
+        !(figuresAge <= MAX_FIGURES_AGE_DAYS)
+      ) {
         noFigures.push(symbol);
       }
     }
@@ -92,7 +102,7 @@ const checks = {
     }
     if (noFigures.length * 2 > symbols.length) {
       problems.push(
-        `No company figures for ${noFigures.join(', ')} (Screener.in). If its pages changed, \`pnpm run check:providers\` says where.`
+        `No company figures from the last ${MAX_FIGURES_AGE_DAYS} days for ${noFigures.join(', ')} (Screener.in). If its pages changed, \`pnpm run check:providers\` says where.`
       );
     }
     return problems;
