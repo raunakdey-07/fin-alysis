@@ -371,12 +371,19 @@ Vercel would silently bump on a future major.
   same. It says which way a headline points, not how hard, and nothing about
   what the share price will do next.
 - Headlines are matched to a company by its name, not read. Some are left out
-  before the tone is counted: posts from social sites, copies of a story
-  already listed, headlines or sources in a script other than Latin (tone is
-  read in English), and headlines that name another listed company first,
-  unless this company's own shares are the subject ("Happiest Minds shares
-  fall after ITC deal" is not ITC news). A headline that names the other
-  company only in a single word, or only after this one, is still counted.
+  before the tone is counted: posts from social sites, headlines or sources in
+  a script other than Latin (tone is read in English), and headlines that name
+  another listed company first, unless this company's own shares are the
+  subject ("Happiest Minds shares fall after ITC deal" is not ITC news). A
+  headline that names the other company only in a single word, or only after
+  this one, is still counted.
+- A company with a one-word name is matched when a market word sits beside the
+  name ("Titan shares") or when the headline opens with it and says what it did
+  ("Titan raises ₹2,275 crore"). "Titan Minerals" is another company and is left
+  out. A headline that mentions such a company only later on is missed.
+- One story is shown and counted once, however many publishers carry it. Copies
+  are found by the unusual words they share within three days, so two versions
+  told in different words can both appear.
 - P/B is derived from the current price and the book value on the company page,
   and that page is cached for a day. The ratio is therefore consistent with
   the P/E printed beside it, but not with the live price at the top of the page.

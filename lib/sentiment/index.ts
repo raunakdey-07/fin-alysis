@@ -5,6 +5,7 @@ import { fetchText } from '@/lib/utils/fetch-with-timeout';
 import { increment } from '@/lib/observability/metrics';
 import '@/lib/observability/definitions';
 import stocks from '@/data/stocks.json';
+import { oneHeadlinePerStory } from './same-story';
 import { readHeadlines } from './tone-model';
 
 /**
@@ -662,8 +663,9 @@ function normalizeWords(value: string): string {
  * word. "Reliance" is a case in point: requiring only that the word appear put
  * an article about Korean pop acts into a Reliance Industries feed, because
  * "heavy reliance on" is idiomatic English. So a one-word name is accepted
- * only when a market word sits directly beside it, the way a real headline
- * reads. A multi-word company name is distinctive enough to stand alone.
+ * only when a market word sits directly beside it, or when it opens the
+ * headline and is followed by what the company did (`opensAsSubject`). A
+ * multi-word company name is distinctive enough to stand alone.
  *
  * This deliberately favours precision over recall: an article about the company
  * is occasionally dropped, but an article that is not about the company never
@@ -685,6 +687,64 @@ const FOREIGN_LISTING_SUFFIX =
  */
 export function withoutForeignTickers(text: string): string {
   return text.replace(FOREIGN_EXCHANGE_PREFIX, ' ').replace(FOREIGN_LISTING_SUFFIX, ' ');
+}
+
+/**
+ * What a company does in a headline. Looked up only straight after a one-word
+ * name that opens the headline, so "Titan raises ₹2,275 crore" counts and
+ * "Titan Minerals raises" does not.
+ *
+ * What brokers do is left out on purpose: in "Kotak upgrades", the news is
+ * about the company upgraded.
+ */
+const ACTIONS = new Set(
+  (
+    'to will may plans eyes sees says expects warns seeks aims targets reports posts logs clocks records registers ' +
+    'announces declares unveils launches introduces rolls opens starts begins resumes halts stops suspends shuts closes ' +
+    'wins bags secures gets receives lands loses misses beats tops hits crosses touches nears overtakes surpasses becomes ' +
+    'gains rises jumps surges soars rallies climbs advances rebounds recovers falls drops slips slides sinks slumps dips ' +
+    'plunges tumbles crashes sheds declines eases ends settles trades extends snaps holds shares stock ' +
+    'buys sells acquires merges invests raises cuts hikes lowers trims doubles triples boosts lifts expands adds builds ' +
+    'sets completes finishes signs inks joins partners ties teams agrees approves allots issues redeems repays ' +
+    'appoints names hires elevates promotes sacks fires faces files moves appeals challenges denies clarifies responds ' +
+    'recalls withdraws scraps exits enters replaces returns spends pays earns swaps transfers converts completes ' +
+    'schedules hosts attends updates informs intimates discloses submits revives restructures demerges renames in q1 q2 q3 q4'
+  ).split(' ')
+);
+
+/**
+ * One-word names that a headline also uses for someone else: a business group,
+ * a broker or a foreign parent. These still need a market word beside them.
+ */
+const SHARED_NAMES = new Set(
+  (
+    'adani apollo axis bajaj bharti birla bosch coastal delta godrej hcl hdfc hero icici jai jindal kotak lohia ' +
+    'mahindra mazda midwest minda nestle odyssey pfizer sanofi siemens swan symphony tata urban welspun zee'
+  ).split(' ')
+);
+
+/** Name endings a headline leaves off: "Titan" for Titan Company. */
+const DROPPED_ENDING = /\s+(company|industries|corporation|enterprises|india)$/i;
+
+/**
+ * True when the headline opens with a one-word name and says what the company
+ * did: "NTPC slips Tuesday", "Titan to raise ₹2,500 crore", "Trent's exit".
+ */
+function opensAsSubject(text: string, input: CompanyMatcherInput): boolean {
+  const opening = /^\W*([A-Za-z0-9&-]+)(['’]s\b|\s*[,:]|\s+([A-Za-z0-9]+))/.exec(text);
+  if (!opening) return false;
+  const [, name, follows, next] = opening;
+  // Short names are acronyms or tickers: IDEA is a company, "Idea" is a word.
+  if (!/^[A-Z]/.test(name) || (name.length <= 4 && name !== name.toUpperCase())) return false;
+
+  const word = name.toLowerCase();
+  const ticker = input.symbol.replace(/\.NS$/i, '').toLowerCase();
+  const legalName = normalizeWords((input.companyName ?? '').replace(LEGAL_SUFFIX, ''));
+  const names = [legalName.replace(DROPPED_ENDING, ''), ...(input.aliases ?? []).map(normalizeWords)];
+  if (!names.includes(word) && word !== ticker) return false;
+  if (SHARED_NAMES.has(word)) return false;
+
+  return next === undefined ? /['’,:]/.test(follows) : ACTIONS.has(next.toLowerCase());
 }
 
 export function matchesCompany(text: string, input: CompanyMatcherInput): boolean {
@@ -719,6 +779,7 @@ export function matchesCompany(text: string, input: CompanyMatcherInput): boolea
     if (withoutSuffix.length >= 3 && phraseMatches(withoutSuffix)) return true;
   }
   if ((input.aliases ?? []).some(phraseMatches)) return true;
+  if (opensAsSubject(withoutForeignTickers(text), input)) return true;
 
   // The ticker is a stronger signal than a name substring, so it gets first
   // refusal, but it is still held to the same rule: a market word has to sit
@@ -881,9 +942,10 @@ type CachedNews = {
   toneMethod: ToneMethod;
 };
 
+// v7: entries cached before this can hold one story many times.
 // v6: entries cached before this were read by the word list and do not say so.
 // v5 dropped non-Latin sources and headlines about another company.
-const newsCacheKey = (symbol: string) => `news_v6_${symbol.toUpperCase()}`;
+const newsCacheKey = (symbol: string) => `news_v7_${symbol.toUpperCase()}`;
 
 function buildProvenance(params: {
   cacheHit: boolean;
@@ -1057,7 +1119,7 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
   // happened to return first rather than the most recent.
   collected.sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate));
   const market = context ? null : pickMarketHeadlines(collected);
-  const items = (market?.shown ?? collected).slice(0, MAX_ARTICLES);
+  const items = (market?.shown ?? oneHeadlinePerStory(collected, companyNames(context))).slice(0, MAX_ARTICLES);
   // `shown` holds the same objects as `read`, so reading those covers both.
   const counted = market?.read ?? items;
   const toneMethod = await readTone(counted, context);
