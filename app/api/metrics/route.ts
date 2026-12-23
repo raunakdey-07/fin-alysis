@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
         provenance: {
           source: `${quoteResult.provenance.source} + ${fundamentalsResult.provenance.source}`,
           lastUpdated: null,
-          cacheTTL: '10m / 30d',
+          cacheTTL: '10m / 1d',
           cacheHit: false,
           confidenceLevel: 'unavailable',
           warnings,
@@ -109,7 +109,7 @@ export async function GET(request: NextRequest) {
         source: `${quoteResult.provenance.source} + ${fundamentalsResult.provenance.source}`,
         // The price is the fastest-moving input, so it sets the headline time.
         lastUpdated: quoteResult.provenance.lastUpdated,
-        cacheTTL: '10m / 30d',
+        cacheTTL: '10m / 1d',
         cacheHit: quoteResult.provenance.cacheHit && fundamentalsResult.provenance.cacheHit,
         confidenceLevel: !quoteResult.price
           ? 'low'

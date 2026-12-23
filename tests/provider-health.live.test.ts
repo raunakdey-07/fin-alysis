@@ -18,9 +18,8 @@
  *
  *   pnpm run check:providers
  *
- * The 30-day fundamentals cache means a markup change can stay invisible for up
- * to a month before anything here fails, which is another reason to run this on
- * a schedule rather than only when someone suspects a problem.
+ * The site keeps answering from stored readings after a markup change, so the
+ * pages look fine when this fails.
  */
 import { describe, expect, it } from 'vitest';
 import { isValidFundamentals } from '@/lib/fundamentals/validate';

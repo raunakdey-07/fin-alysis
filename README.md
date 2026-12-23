@@ -84,7 +84,7 @@ company figures. The page says which happened.
 | Data | Source | Refresh |
 | --- | --- | --- |
 | Share price | Yahoo Finance chart API | 30 minutes, per instance |
-| Company figures | Screener.in public company page: consolidated view when the company has one, standalone otherwise | 30 days, per instance |
+| Company figures | Screener.in public company page: consolidated view when the company has one, standalone otherwise | 1 day, shared by all servers, then refreshed behind the stored copy |
 | Index levels and Nifty 50 moves | Yahoo Finance chart and batch APIs | 1 minute while trading, 5 minutes after the close |
 | Headlines | Google News RSS | 1 hour for a company, 15 minutes for the market, per instance |
 | End-of-day close | Redis snapshot, written by a scheduled job | rotating slice, weekdays |
@@ -296,10 +296,11 @@ after the close: are the settings there, and do a price, company figures and new
 arrive? When one is missing it opens an issue, and closes it once the data is
 back. `node scripts/check-live-site.mjs` runs the same check by hand.
 
-It is also worth running periodically for a duller reason. Company figures are
-cached for 30 days, so a provider that changes its markup today keeps serving
-the cached copy for up to a month before anything visibly breaks. The damage
-arrives all at once rather than gradually.
+Company figures are stored for a day and refreshed behind the stored copy, so a
+provider that changes its markup today keeps being answered from old readings.
+The weekday check looks at when the figures were read for that reason: the first
+request makes the site read them again, and if they are still old when it asks a
+second time, reading them has stopped working.
 
 ## Local platform
 
@@ -371,7 +372,7 @@ Vercel would silently bump on a future major.
   fall after ITC deal" is not ITC news). A headline that names the other
   company only in a single word, or only after this one, is still counted.
 - P/B is derived from the current price and the book value on the company page,
-  and that page is cached for 30 days. The ratio is therefore consistent with
+  and that page is cached for a day. The ratio is therefore consistent with
   the P/E printed beside it, but not with the live price at the top of the page.
 - A failed request is retried once automatically, so the page does not depend on
   the reader pressing anything.

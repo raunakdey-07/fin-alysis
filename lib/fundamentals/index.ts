@@ -2,6 +2,7 @@ import cache from '@/lib/cache';
 import { Provenance, StockFundamentals } from '@/types';
 import { describeOutage, logDetail, parseRetryAfter, RateLimited } from '@/lib/errors';
 import { fetchText } from '@/lib/utils/fetch-with-timeout';
+import { SHARED_TTL_S, sharedAcrossServers, type FundamentalsReading } from './shared';
 import { isValidFundamentals } from './validate';
 import { getSymbolEntry } from '@/lib/symbol-resolver';
 import { increment } from '@/lib/observability/metrics';
@@ -15,10 +16,14 @@ import '@/lib/observability/definitions';
  * value reports "unavailable" instead of borrowing the neighbouring metric.
  */
 
-// Screener.in is a static page with no revision date. 30 days is a compromise:
-// long enough to stay well inside the provider's tolerance of our request rate,
-// short enough that a figures revision is picked up within a month.
-const FUNDAMENTALS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+// How long one server answers from its own memory before asking the cache all
+// servers share, which reads Screener.in again after a day.
+const FUNDAMENTALS_TTL_MS = 6 * 60 * 60 * 1000;
+// A stored reading past its day is being replaced as it is answered, so it is
+// held only long enough for that.
+const BEING_REPLACED_TTL_MS = 10 * 1000;
+// If Screener.in stops answering, an old reading beats none.
+const FUNDAMENTALS_STALE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 // Standalone figures kept only because a group's consolidated page could not
 // be read are held briefly, so the next visit after a few hours tries again
 // instead of showing the parent alone for a month.
@@ -29,8 +34,8 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 /**
  * A courtesy brake on the one provider we scrape.
  *
- * The 30-day cache and the per-symbol single-flight mean a normal visitor
- * costs one request a month. That still leaves no ceiling on what a cold cache
+ * The shared cache and the per-symbol single-flight mean a company costs one
+ * reading a day at most. That still leaves no ceiling on what an empty cache
  * plus a spread of client addresses can produce, and a burst is what gets an
  * address refused outright. Two requests at a time with a small gap between
  * starts is slower than the theoretical maximum and never close to the
@@ -380,7 +385,7 @@ function buildProvenance(params: {
     source: params.basis
       ? `Screener.in (public company page, ${params.basis} figures)`
       : 'Screener.in (public company page)',
-    cacheTTL: '30d',
+    cacheTTL: '1d',
     cacheHit: params.cacheHit,
     lastUpdated: params.lastUpdated.toISOString(),
     confidenceLevel,
@@ -472,11 +477,6 @@ async function requestPage(url: string, slug: string): Promise<string> {
   });
 }
 
-interface FundamentalsReading {
-  fundamentals: StockFundamentals;
-  warnings: string[];
-}
-
 /**
  * Read a company's figures, preferring the consolidated view.
  *
@@ -524,6 +524,8 @@ async function readFundamentals(slug: string): Promise<FundamentalsReading> {
   }
 }
 
+const readShared = sharedAcrossServers(readFundamentals);
+
 export async function fetchFundamentals(symbol: string): Promise<FundamentalsResult> {
   // v3: records carry `basis`, and group companies switched to consolidated
   // figures, so readings stored under v2 are not reused.
@@ -540,8 +542,7 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
         cacheHit: true,
         basis: cached.data.basis,
         lastUpdated: new Date(cached.data.fetchedAt),
-        // A cache hit can be up to 30 days old, which is not the same as a
-        // figure that was just read from the source.
+        // A stored reading is not the same as a figure just read from the source.
         warnings: [],
         cacheAge: true,
       }),
@@ -551,24 +552,35 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
   const slug = symbolToSlug(symbol);
   const warnings: string[] = [];
 
+  const askedAt = Date.now();
   try {
-    const reading = await cache.dedupe(cacheKey, () => readFundamentals(slug));
+    const reading = await cache.dedupe(cacheKey, () => readShared(slug));
     const { fundamentals } = reading;
+    const readAt = Date.parse(fundamentals.fetchedAt);
+    const stored = readAt < askedAt;
 
-    increment('finalysis_upstream_requests_total', { provider: 'fundamentals', result: 'success' });
+    if (!stored) {
+      increment('finalysis_upstream_requests_total', { provider: 'fundamentals', result: 'success' });
+    }
     cache.set(
       cacheKey,
       fundamentals,
-      reading.warnings.length > 0 ? CONSOLIDATED_RETRY_TTL_MS : FUNDAMENTALS_TTL_MS
+      reading.warnings.length > 0
+        ? CONSOLIDATED_RETRY_TTL_MS
+        : askedAt - readAt > SHARED_TTL_S * 1000
+          ? BEING_REPLACED_TTL_MS
+          : FUNDAMENTALS_TTL_MS,
+      { staleTtl: FUNDAMENTALS_STALE_TTL_MS }
     );
 
     return {
       fundamentals: withListedSector(fundamentals),
       provenance: buildProvenance({
-        cacheHit: false,
+        cacheHit: stored,
         basis: fundamentals.basis,
-        lastUpdated: new Date(),
+        lastUpdated: new Date(readAt),
         warnings: reading.warnings,
+        cacheAge: stored,
       }),
     };
   } catch (err) {
