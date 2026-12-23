@@ -166,6 +166,8 @@ they are ignored and all clients share one limit.
 - **The tab keeps what it has read.** Going back to a page shows it at once and
   asks for nothing inside two minutes (one for the market, five for headlines).
 - **A rate-limited page asks once more by itself** when it is allowed to.
+- **Google News gets one search**, by company name. The second, by ticker, is
+  sent only when the first leaves places empty.
 - **The browser never downloads the stock list.** Search runs on the server. A
   test follows the page's imports to keep it that way.
 
