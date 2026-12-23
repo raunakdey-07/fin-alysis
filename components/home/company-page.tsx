@@ -191,6 +191,7 @@ export function CompanyPage({ symbol }: { symbol: string }) {
               loading={newsLoading}
               state={newsLoading ? "loading" : (news?.state ?? "unavailable")}
               unknownSymbol={unknownSymbol}
+              toneMethod={news?.toneMethod}
             />
           </div>
         </section>

@@ -111,13 +111,14 @@ spec:
           resources:
             requests:
               cpu: 100m
-              memory: 256Mi
+              # The headline tone model takes a server to about 420 MB.
+              memory: 512Mi
             limits:
               # No CPU limit on purpose. A cpu limit throttles rather than
               # reschedules, and a Node process that is briefly slow would be
               # throttled for the rest of the period instead of being given
               # the node it was scheduled onto.
-              memory: 512Mi
+              memory: 1Gi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

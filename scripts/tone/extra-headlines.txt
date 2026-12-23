@@ -1,0 +1,119 @@
+# Invented headlines for kinds of news that SEntFiN (2002-2017) hardly has.
+# One pattern per line: label, a bar, then the headline. [MASK] is the company.
+# {a|b|c} is one choice. scripts/tone/train.py draws a few versions of each.
+positive | [MASK] {gets|receives|wins} {US FDA|USFDA} {approval|nod|clearance} for {generic diabetes drug|cancer biosimilar|asthma inhaler|eye drops}
+positive | {US FDA|USFDA} {clears|approves} [MASK]'s {generic heart drug|injectable|biosimilar} {after inspection|for US market|}
+positive | [MASK] announces U.S. FDA approval of {two new products|its respiratory generic|its oncology injection}
+positive | [MASK] plant {clears|passes} US FDA inspection with {no observations|zero observations}
+negative | [MASK] receives complete response letter from {USFDA|US FDA} for {biosimilar|new drug application|injectable}
+negative | {USFDA|US FDA} {issues|sends} {warning letter|Form 483|import alert} {to|for} [MASK]'s {Goa|Pithampur|Halol} plant
+negative | [MASK] {launch|drug launch|biosimilar launch} {delayed|pushed back} after {USFDA letter|regulator raises queries}, analysts flag earnings risk
+negative | [MASK]'s {Gujarat|Telangana} unit faces {licence suspension|closure notice|production halt}
+negative | {Fire|Explosion|Gas leak} {breaks out at|reported at|halts work at} [MASK] {plant|factory|warehouse|refinery}
+negative | [MASK] {discloses|reports} {fire incident|accident|safety incident} at {its Odisha facility|its Pune plant|a mine}
+negative | {Two|Three|Five} workers {killed|injured} in accident at [MASK] {mine|plant|site}
+negative | Supplier {strike|shutdown|fire} may {cut|hit} [MASK] output by {10,000|25,000} units
+negative | Supply {trouble|shortage|disruption} threatens production at [MASK] {smelter|plant}
+negative | [MASK] recalls {12,000|40,000|1 lakh} {cars|scooters|units|vehicles} over {brake fault|battery issue|airbag defect|software glitch}
+negative | [MASK] to recall {some batches of|} {medicines|products} in {US|Europe} over {impurity|labelling error|quality concerns}
+negative | [MASK] {hit by|suffers|reports} {cyber attack|ransomware attack|data breach}
+negative | {Hackers|Cyber attack} {disrupt|disrupts} [MASK] {systems|services|operations}
+negative | [MASK] {outage|network outage|app outage} leaves {lakhs of|} {users|customers} stranded
+negative | [MASK] {gets|receives|slapped with} {tax demand|GST demand|customs demand|penalty order} of Rs {12|48|230} crore
+negative | [MASK] named in {tax evasion|GST irregularities|bribery} {list|case|probe}
+negative | {SEBI|ED|CBI|Income tax department} {raids|searches|probes|questions} [MASK] {offices|premises|over disclosures|}
+negative | {SEBI|RBI} {fines|penalises|bars|restricts} [MASK] {over lapses|for rule violations|from adding customers}
+negative | {Minister|State government} asks officials to {blacklist|penalise|act against} [MASK] over {delays|poor work}
+negative | [MASK] {loses|fails to win} {court case|arbitration|appeal|licence bid} {against government|over land|}
+negative | {Supreme Court|High Court} {rules against|rejects plea by|quashes order in favour of} [MASK]
+positive | {Supreme Court|High Court|NCLT|SAT} {rules in favour of|gives relief to|sets aside order against} [MASK]
+positive | [MASK] gets {NCLT|CCI|SEBI|RBI|shareholder} {nod|approval|clearance|waiver} for {merger|demerger|acquisition|unit merger}
+negative | [MASK] {scraps|calls off|shelves|drops} {merger|asset sale|IPO plan|fundraise} after {investor backlash|opposition|weak demand}
+negative | {Shareholders|Investors|Proxy firms} {oppose|question|push back on} [MASK]'s {merger plan|pay proposal|related-party deal}
+negative | [MASK] {CEO|CFO|managing director|auditor|chairman} {quits|resigns|steps down abruptly} {months before results|after dispute|}
+negative | {Third|Another|Second} senior exit at [MASK] in {a month|two weeks}
+negative | [MASK] {to cut|cuts|lays off} {500|1,200|3,000} jobs {amid weak demand|in restructuring|}
+negative | Workers {strike|walk out|protest} at [MASK] {plant|factory}
+negative | {Block deal|Bulk deal}: {early investor|private equity firm|foreign fund} {sells|offloads|dumps} {2%|4.5%|Rs 900 crore} stake in [MASK]
+negative | {Promoter|Investor|Founder} to {offload|sell|pare} {up to 3%|stake|shares} in [MASK] via block deal
+negative | Promoter {pledges|pledges more} [MASK] shares
+positive | Promoters {buy|raise stake in|add to stake in} [MASK] {from open market|}
+positive | {Mutual funds|FIIs|LIC} {raise|increase} stake in [MASK] {for third quarter|}
+positive | {Japanese|Foreign|Global} {bank|fund|investor} {cleared|open|set} to {raise|buy} {larger|10%|} stake in [MASK]
+positive | [MASK] {signs|wins|bags|secures} {pact|deal|contract|order} {with state government|with defence ministry|with global major|worth Rs 700 crore}
+positive | [MASK] to {build|set up|develop} {data centres|solar project|two ships|battery plant} {in Assam|for Navy|in Tamil Nadu}
+positive | [MASK] {secures|wins} {500 MW|975 MW|1.2 GW} {solar|wind|storage} {project|order}
+positive | {State|Ministry|Navy|Railways} {signs deal with|picks|awards contract to|selects} [MASK]
+positive | [MASK] {commissions|starts|opens} {new plant|new line|expanded capacity} {ahead of schedule|}
+positive | [MASK] {completes|closes} {acquisition|purchase} of {US rival|European unit|speciality business}
+positive | [MASK] {tops|ranks first in|leads} {brand|customer satisfaction|employer|sustainability} ranking
+positive | [MASK] among {biggest wealth creators|fastest wealth creators} {in five years|of the decade}
+negative | [MASK] among {biggest wealth eroders|top losers|worst performers} {in five years|this year|}
+negative | {Rs 90,000 crore|Rs 1.2 lakh crore|Rs 4 lakh crore} wiped out: [MASK] among {biggest losers|top wealth destroyers}
+positive | {ICRA|CRISIL|CARE|Moody's|Fitch} {upgrades|assigns AAA rating to|raises outlook on} [MASK] {bonds|}
+negative | {ICRA|CRISIL|CARE|Moody's|Fitch} {downgrades|cuts rating of|puts on watch} [MASK] {debt|bonds|}
+positive | {Brokerages|Four brokerages|Analysts} {raise|hike|lift} {target price|targets} {on|for} [MASK] {after results|after merger plan is dropped|}
+negative | {Brokerages|Analysts} {cut|trim|lower} {target price|targets} {on|for} [MASK] {after results|on margin worries|}
+negative | [MASK] 12-month price target cut to Rs {240|1,180|2,310}, implies {4%|12%|16%} upside
+positive | [MASK] 12-month price target raised to Rs {240|1,180|2,310}
+positive | Buy [MASK], target Rs {420|1,250|3,600}: {ICICI Securities|Motilal Oswal|Emkay}
+positive | {Stocks to buy|Top picks}: {Kotak|Axis Securities|Jefferies} {picks|lists|adds} [MASK] {among 10 names for 2027|with 24% upside|}
+negative | Sell [MASK], target Rs {420|1,250|3,600}: {Nuvama|Citi|JPMorgan}
+neutral | Hold [MASK], target Rs {420|1,250|3,600}: {Prabhudas Lilladher|Geojit|HDFC Securities}
+neutral | {Goldman, Jefferies, UBS|Brokerages|Analysts} split on [MASK] after {Q2|Q3} results
+neutral | [MASK] {gains|jumps} {3%|5%} but {Kotak|Citi} says sell
+neutral | [MASK] {Q1|Q2|Q3|Q4} results: {date, time|earnings date|board meeting date}, dividend news, earnings call {schedule|details} and more
+neutral | [MASK] {Q3|Q4} results date announced: {what shareholders need to know|check earnings schedule and share price history}
+neutral | [MASK] {bonus|dividend} history: {record date, ratio and past payouts|check details}
+neutral | [MASK] share price {analysis 2027|today live|prediction for Monday}: {levels and risks|key levels|latest updates}
+neutral | {Zenith Steel, |Orbit Motors, |}[MASK], {Apex Cement|Nova Pharma} top gainers and losers {on Nifty and Sensex|today|on Tuesday}
+neutral | Stocks to watch today: {Orbit Motors|Apex Cement}, [MASK], {Nova Pharma|Zenith Steel} {and more|in focus}
+neutral | [MASK] sees {sharp open interest surge|heavy options activity} amid mixed signals
+neutral | [MASK] {to host|to attend|schedules} {analyst meet|investor conference|one-to-one investor meeting} on {December 10|January 5}
+neutral | [MASK] {intimates|announces} {board meeting and trading window closure|allotment of shares under ESOP|record date}
+neutral | [MASK] {redeems|repays} {commercial paper|commercial papers} worth Rs {500|1,000} crore
+neutral | [MASK] to raise Rs {1,000|2,500} crore through {NCDs|bonds}
+neutral | [MASK] {appoints|names} {new marketing head|independent director|chief information officer}
+neutral | [MASK] {hiring|recruitment 2026}: {apply online|check eligibility and last date}
+neutral | [MASK] {launches|unveils} {new ad campaign|micro-drama series|festive campaign}
+neutral | [MASK] Foundation {opens school library|organises health camp|plants trees}
+neutral | [MASK] to {raise|increase|hike} prices {by 0.5% from January|by up to 2% as costs rise}
+neutral | {Tribunal|Court} rejects former [MASK] {CEO's|director's} plea {for documents|}
+neutral | [MASK] sells {42,300|60,350} units in November
+positive | [MASK] {November|October} {sales|output|production} {rise|jump|up} {5%|16%|22%}
+negative | [MASK] {November|October} {sales|output|production} {fall|drop|down} {5%|16%|22%}
+negative | [MASK] reports {Q2|Q3} net loss of Rs {90|850|5,400} crore
+negative | [MASK] {Q2|Q3} results: revenue up slightly but losses {widen|balloon} to Rs {310|5,900} crore
+positive | [MASK] {turns profitable|swings to profit|returns to profit} in {Q2|Q3}
+positive | [MASK] {Q2|Q3} net loss narrows {sharply|to Rs 210 crore}, revenue up 30%
+neutral | [MASK] {Q2|Q3} results: revenue {jumps|rises} 13%, higher expenses dent margin
+negative | [MASK] {flags|warns of} {margin pressure|cheap imports|weak demand|rising costs}
+negative | Is [MASK] stock attractive after a {30%|45%} {drop|fall}?
+negative | [MASK] trades {40%|35%} below its 52-week high {as growth slows|}
+negative | [MASK] makes {muted|weak|flat} {market debut|stock market debut}
+positive | [MASK] makes {strong|bumper} {market debut|stock market debut}
+negative | Why {optimism on|the rally in} [MASK] needs a reality check
+negative | [MASK] among {top polluters|biggest carbon emitters}, says report
+positive | [MASK] {signs|contracts} green power {deal|supply} for its plants
+negative | [MASK] {denies|rejects} {fraud claims|allegations by short seller|allegations of accounting lapses}
+negative | {Rival's entry|Price war|New tariff rule} {hits|spooks|weighs on} [MASK] {shares|stock|}
+positive | {Rival exits|Rival's retreat from} {10 cities|key market}, [MASK] {seen gaining|set to benefit}
+# Results and monthly sales. Without these, the "results date" patterns above
+# teach the model that every headline with "Q2 results" in it is neutral.
+positive | [MASK] {Q1|Q2|Q3|Q4} {results|Results|FY27 results}: {net profit|profit|PAT} {jumps|rises|climbs|surges|grows} {9%|14%|31%|48%} {YoY|} to Rs {310|975|8,880} crore{, revenue up 16%|; sales grow 25%|}
+positive | [MASK] {Q1|Q2|Q3|Q4} {net profit|profit|PAT} {rises|up|jumps|grows} {8%|18%|27%} {on strong demand|on higher volumes|to Rs 1,570 crore|}
+positive | [MASK] {Q1|Q2|Q3|Q4} {results|FY27 results}: {profit|PAT} up {12%|22%}, {margins expand|board declares dividend of Rs 5|beats estimates}
+positive | [MASK] {Q2|Q3} revenue {grows|rises|up} {13%|20%} to Rs {740|7,420} crore{, margins improve|}
+positive | [MASK] {beats|tops} {Q2|Q3} estimates {as volumes recover|on lower costs|}
+positive | [MASK] {posts|reports} {record|highest ever} {quarterly profit|quarterly revenue}
+positive | [MASK] {quarterly|second-quarter|third-quarter} profit {rises|jumps} {11%|35%}
+negative | [MASK] {Q1|Q2|Q3|Q4} {results|Results|FY27 results}: {net profit|profit|PAT} {falls|drops|declines|plunges|slumps} {9%|14%|40%} {YoY|} to Rs {90|620|2,310} crore{, revenue flat|; margins shrink|}
+negative | [MASK] {Q1|Q2|Q3|Q4} {net profit|profit|PAT} {falls|down|slips|drops} {6%|18%|33%} {on weak demand|on higher costs|to Rs 410 crore|}
+negative | [MASK] {Q1|Q2|Q3|Q4} {results|FY27 results}: {profit|PAT} down {12%|22%}, {margins contract|misses estimates}
+negative | [MASK] {Q2|Q3} revenue {falls|declines|down} {5%|13%} to Rs {740|7,420} crore{, margins narrow|}
+negative | [MASK] {misses|falls short of} {Q2|Q3} estimates {as volumes slip|on higher costs|}
+negative | [MASK] {quarterly|second-quarter|third-quarter} profit {falls|slumps} {11%|35%}
+positive | [MASK] sells {42,300|4.55 lakh} units in {November|October}{, up 12%| as exports rise 12%| in best month ever}
+negative | [MASK] sells {42,300|4.55 lakh} units in {November|October}, down {6%|12%}
+positive | [MASK] {November|October} {sales|volumes|deliveries} {rise|grow|jump} {8%|12%} to {39,000|4.5 lakh} units
+negative | [MASK] {November|October} {sales|volumes|deliveries} {fall|decline|slip} {8%|12%} to {39,000|4.5 lakh} units

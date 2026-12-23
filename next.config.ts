@@ -39,6 +39,17 @@ const nextConfig: NextConfig = {
   // It emits a self-contained server with only the modules actually imported,
   // which is what keeps the runtime stage small and free of build tooling.
   output: "standalone",
+  // The tone model runs in WebAssembly. Left out of the bundle, the runtime
+  // finds its own .wasm file. It loads a second file by a computed name, which
+  // the build cannot see, so that one is listed here with the model's two.
+  serverExternalPackages: ["onnxruntime-web"],
+  outputFileTracingIncludes: {
+    "/api/news": [
+      "./lib/sentiment/model/tone.onnx",
+      "./lib/sentiment/model/vocab.txt",
+      "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
+    ],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
