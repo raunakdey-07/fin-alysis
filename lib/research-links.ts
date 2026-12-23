@@ -5,11 +5,10 @@
  * are where the reader goes for the filings, notes and disclosures the screen
  * does not read.
  *
- * Server-safe on purpose: the news route offers the same links when no article
- * was retrieved, and the page offers them on every company.
+ * Used on both sides: the news route offers the same links when no article was
+ * retrieved, and the page offers them on every company. So it must not import
+ * the stock list, which would send all of it to the browser (#113).
  */
-import { getSymbolEntry } from '@/lib/symbol-resolver';
-
 export interface ResearchLink {
   label: string;
   href: string;
@@ -33,6 +32,8 @@ export function nseCompanyPage(ticker: string, name: string | null): string {
  * `basis` points the Screener.in link at the view the figures were read from,
  * so a reader who follows it sees the same numbers as the page.
  *
+ * `companyName` should be the stock list's name, which NSE's address uses.
+ *
  * There is no BSE link. BSE addresses a company by its numeric scrip code
  * (/stock-share-price/itc-ltd/itc/500875/), which the stock list does not
  * carry, and the link built from the ticker alone never reached the company.
@@ -43,7 +44,6 @@ export function buildResearchLinks(
   basis?: 'consolidated' | 'standalone'
 ): ResearchLink[] {
   const ticker = symbol.replace(/\.NS$/i, '').toUpperCase();
-  const listedName = getSymbolEntry(ticker)?.name ?? companyName;
   const screenerPage = `https://www.screener.in/company/${encodeURIComponent(ticker)}/`;
 
   return [
@@ -59,7 +59,7 @@ export function buildResearchLinks(
     },
     {
       label: 'Announcements, results and filings',
-      href: nseCompanyPage(ticker, listedName),
+      href: nseCompanyPage(ticker, companyName),
       source: 'NSE India',
     },
   ];
