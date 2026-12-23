@@ -175,6 +175,7 @@ export function MarketPage({ ready }: { ready: boolean }) {
               loading={newsLoading}
               state={newsLoading ? "loading" : (news?.state ?? "unavailable")}
               unknownSymbol={false}
+              toneMethod={news?.toneMethod}
             />
           </div>
         </section>

@@ -1,3 +1,4 @@
+import type { ToneMethod } from "@/lib/sentiment";
 import type { NewsItem, Provenance } from "@/types";
 import { formatExchangeDateTime, formatRelativeTime } from "@/lib/format";
 
@@ -28,6 +29,7 @@ export function NewsSection({
   loading,
   state,
   unknownSymbol,
+  toneMethod,
   about = "company",
 }: {
   items: NewsItem[];
@@ -35,6 +37,8 @@ export function NewsSection({
   loading: boolean;
   state: "loading" | "unavailable" | "empty" | "ok";
   unknownSymbol: boolean;
+  /** What read the headlines. Said out loud when it is the stand-in. */
+  toneMethod: ToneMethod | undefined;
   about?: "company" | "market";
 }) {
   const articles = items.filter((item) => !item.synthetic);
@@ -92,8 +96,11 @@ export function NewsSection({
       </ul>
       <p className="mt-3 text-sm leading-relaxed text-ink-quiet">
         From {provenance?.source ?? "Google News RSS"}
-        {provenance?.lastUpdated ? `, ${formatExchangeDateTime(provenance.lastUpdated)}` : ""}. “Reads
-        positive” counts words. It is not an opinion.
+        {provenance?.lastUpdated ? `, ${formatExchangeDateTime(provenance.lastUpdated)}` : ""}.{" "}
+        {toneMethod === "word-list"
+          ? "“Reads positive” counts words here, because the language model did not load."
+          : "“Reads positive” is a small language model’s reading of the headline alone."}{" "}
+        It can be wrong, and it is not an opinion.
       </p>
     </div>
   );

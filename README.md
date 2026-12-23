@@ -356,18 +356,24 @@ Vercel would silently bump on a future major.
   82 for business quality. That is the design, not a fault: the score answers
   "where does this sit against its sector", not "how good is this company". The
   published figures are on the card, and they are where the difference shows.
-- Headline tone is a keyword reading, not an understanding of the article. It
-  needs at least five retrieved articles before it is reported at all, and at
-  least three of those carrying a direction before it will call one either way.
-  Below that it reports neutral, which means thin coverage rather than a
-  balanced news picture, and the card says which it was.
+- Headline tone is a small language model's reading of the headline, not of the
+  article. On 2,450 Indian financial headlines labelled by people it reads 82%
+  correctly, against 58% for the word list it replaced, and it reads 2.2% as
+  the opposite of what they say. Newer headlines are harder: 76% on 185 from
+  December 2026. The [model card](lib/sentiment/model/README.md) has the tests,
+  the limits and how to rebuild it. If the model cannot load, the word list
+  reads the headlines instead and the page says so.
+- A tone needs at least five retrieved articles before it is reported at all,
+  and at least three of those carrying a direction before it will call one
+  either way. Below that it reports neutral, which means thin coverage rather
+  than a balanced news picture, and the card says which it was.
 - Headline tone cannot measure intensity. A 2% rise and a collapse score the
-  same, because a word list does not know how much a word is worth. It says
-  which way a headline points, not how hard.
+  same. It says which way a headline points, not how hard, and nothing about
+  what the share price will do next.
 - Headlines are matched to a company by its name, not read. Some are left out
   before the tone is counted: posts from social sites, copies of a story
-  already listed, headlines or sources in a script other than Latin (the word
-  list is English), and headlines that name another listed company first,
+  already listed, headlines or sources in a script other than Latin (tone is
+  read in English), and headlines that name another listed company first,
   unless this company's own shares are the subject ("Happiest Minds shares
   fall after ITC deal" is not ITC news). A headline that names the other
   company only in a single word, or only after this one, is still counted.

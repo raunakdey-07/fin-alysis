@@ -5,6 +5,7 @@ import { fetchText } from '@/lib/utils/fetch-with-timeout';
 import { increment } from '@/lib/observability/metrics';
 import '@/lib/observability/definitions';
 import stocks from '@/data/stocks.json';
+import { readHeadlines } from './tone-model';
 
 /**
  * News retrieval and tone estimation.
@@ -846,6 +847,30 @@ export function aboutAnotherCompany(text: string, input: CompanyMatcherInput): b
 
 export type CompanyContext = CompanyMatcherInput | null;
 
+/** What read the headlines. The word list stands in when the model cannot run. */
+export type ToneMethod = 'model' | 'word-list';
+
+/** Sets `sentimentScore` on each headline and says what did the reading. */
+async function readTone(items: NewsItem[], context: CompanyContext): Promise<ToneMethod> {
+  const directions = await readHeadlines(items.map((item) => item.title), companyNames(context));
+  items.forEach((item, index) => {
+    item.sentimentScore = directions ? directions[index] : scoreHeadline(item.title, context);
+  });
+  return directions ? 'model' : 'word-list';
+}
+
+/** Every name a headline may use for the company. */
+export function companyNames(context: CompanyContext): string[] {
+  if (!context) return [];
+  const name = context.companyName ?? '';
+  return [
+    name,
+    name.replace(LEGAL_SUFFIX, ''),
+    context.symbol.replace(/\.(NS|BO)$/i, ''),
+    ...(context.aliases ?? []),
+  ].filter(Boolean);
+}
+
 type CachedNews = {
   items: NewsItem[];
   fetchedAt: string;
@@ -853,11 +878,12 @@ type CachedNews = {
   state: CompanyNewsResult['state'];
   /** Set when the tone was read from more headlines than are shown. */
   scores?: number[];
+  toneMethod: ToneMethod;
 };
 
-// v5: entries cached before this hold non-Latin sources and headlines about
-// another company; v4 dropped those with reposts and duplicate pages (#65).
-const newsCacheKey = (symbol: string) => `news_v5_${symbol.toUpperCase()}`;
+// v6: entries cached before this were read by the word list and do not say so.
+// v5 dropped non-Latin sources and headlines about another company.
+const newsCacheKey = (symbol: string) => `news_v6_${symbol.toUpperCase()}`;
 
 function buildProvenance(params: {
   cacheHit: boolean;
@@ -950,6 +976,7 @@ export interface CompanyNewsResult {
   items: NewsItem[];
   state: 'ok' | 'empty' | 'unavailable';
   tone: ToneReading;
+  toneMethod: ToneMethod;
   provenance: Provenance;
 }
 
@@ -979,6 +1006,7 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
       items,
       state: cached.data.state,
       tone: summariseTone(scored, scored.length),
+      toneMethod: cached.data.toneMethod,
       provenance: buildProvenance({
         cacheHit: true,
         lastUpdated: cached.data.fetchedAt,
@@ -1021,7 +1049,6 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
       link: article.link,
       pubDate: article.pubDate,
       source: article.source,
-      sentimentScore: scoreHeadline(article.title, context),
       synthetic: false,
     });
   }
@@ -1031,7 +1058,10 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
   collected.sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate));
   const market = context ? null : pickMarketHeadlines(collected);
   const items = (market?.shown ?? collected).slice(0, MAX_ARTICLES);
-  const scores = (market?.read ?? items)
+  // `shown` holds the same objects as `read`, so reading those covers both.
+  const counted = market?.read ?? items;
+  const toneMethod = await readTone(counted, context);
+  const scores = counted
     .map((item) => item.sentimentScore)
     .filter((score): score is number => typeof score === 'number');
 
@@ -1042,7 +1072,7 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
   // Cache misses too, briefly, so an uncovered symbol cannot fan out requests.
   cache.set(
     key,
-    { items, fetchedAt, warnings, state, scores: market ? scores : undefined },
+    { items, fetchedAt, warnings, state, scores: market ? scores : undefined, toneMethod },
     items.length === 0 ? NEWS_EMPTY_TTL_MS : context ? NEWS_TTL_MS : MARKET_NEWS_TTL_MS
   );
 
@@ -1056,6 +1086,7 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
     items,
     state,
     tone,
+    toneMethod,
     provenance: buildProvenance({
       cacheHit: false,
       lastUpdated: fetchedAt,

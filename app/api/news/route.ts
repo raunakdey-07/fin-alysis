@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { boundedInt, failure, guardRateLimit, guardSymbol } from '@/lib/api';
 import { logDetail } from '@/lib/errors';
-import { getNews, MAX_ARTICLES, type CompanyNewsResult, type ToneReading } from '@/lib/sentiment';
+import { getNews, MAX_ARTICLES, type CompanyNewsResult, type ToneMethod, type ToneReading } from '@/lib/sentiment';
 import { buildResearchLinks } from '@/lib/research-links';
 import { getSymbolEntry } from '@/lib/symbol-resolver';
 import type { ApiResponse, NewsItem } from '@/types';
@@ -14,6 +14,8 @@ export interface NewsPayload {
    * field to the reading left the API still advertising the old one.
    */
   tone: ToneReading;
+  /** What read the headlines: the language model, or the word list in its place. */
+  toneMethod: ToneMethod;
 }
 
 export async function GET(request: NextRequest) {
@@ -57,7 +59,7 @@ export async function GET(request: NextRequest) {
 
     const body: ApiResponse<NewsPayload> = {
       success: true,
-      data: { items, state: result.state, tone: result.tone },
+      data: { items, state: result.state, tone: result.tone, toneMethod: result.toneMethod },
       timestamp: new Date().toISOString(),
       provenance: result.provenance,
     };

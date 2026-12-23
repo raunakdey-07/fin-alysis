@@ -45,11 +45,12 @@ probes:
 resources:
   requests:
     cpu: 100m
-    memory: 256Mi
+    # The headline tone model takes a server to about 420 MB.
+    memory: 512Mi
   limits:
     # No CPU limit on purpose: it throttles rather than reschedules, and a brief
     # slowdown would be punished for the rest of the period.
-    memory: 512Mi
+    memory: 1Gi
 
 podAnnotations: {}
 podLabels: {}
