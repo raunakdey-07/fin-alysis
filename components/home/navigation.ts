@@ -1,7 +1,6 @@
 /**
  * Small rules the page applies when the company changes (#58, #61).
  */
-import { getSymbolEntry } from "@/lib/symbol-resolver";
 
 /**
  * Up, down or flat, judged on the move as the page prints it (two decimals),
@@ -26,14 +25,30 @@ export function historyMode(currentSymbol: string, nextSymbol: string): "push" |
   return currentSymbol.toUpperCase() === nextSymbol.toUpperCase() ? "replace" : "push";
 }
 
+const tickerOf = (symbol: string) => symbol.replace(/\.NS$/i, '').toUpperCase();
+
 /**
- * The name to show for a company: the provider's, then the stock list's, then
- * the bare ticker. When the company-figures source failed the heading read
- * "ITC" although the list knows "ITC Limited".
+ * Names the reader has already been shown, in a search result or on the market
+ * page. The heading uses one until the company's own answer arrives. The full
+ * list stays on the server: it was the largest file the page loaded (#113).
  */
-export function companyDisplayName(providerName: string | null | undefined, symbol: string): string {
-  const ticker = symbol.replace(/\.NS$/i, '').toUpperCase();
-  return providerName?.trim() || getSymbolEntry(ticker)?.name?.trim() || ticker;
+const seenNames = new Map<string, string>();
+
+export function rememberNames(companies: readonly { symbol: string; name: string }[]): void {
+  for (const { symbol, name } of companies) seenNames.set(tickerOf(symbol), name);
+}
+
+/**
+ * The name to show for a company: the provider's, then the stock list's, which
+ * the server sends with every answer, then one seen earlier, then the ticker.
+ */
+export function companyDisplayName(
+  providerName: string | null | undefined,
+  listedName: string | null | undefined,
+  symbol: string,
+): string {
+  const ticker = tickerOf(symbol);
+  return providerName?.trim() || listedName?.trim() || seenNames.get(ticker) || ticker;
 }
 
 /** The tab title of the market page, the same as the layout's. */

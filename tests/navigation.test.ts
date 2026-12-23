@@ -9,6 +9,7 @@ import {
   documentTitle,
   historyMode,
   moveDirection,
+  rememberNames,
 } from '@/components/home/navigation';
 
 describe('moveDirection', () => {
@@ -43,11 +44,16 @@ describe('historyMode', () => {
 
 describe('the company heading and tab title', () => {
   it("falls back to the stock list's name before the ticker", () => {
-    expect(companyDisplayName(null, 'ITC.NS')).toBe('ITC Limited');
-    expect(companyDisplayName(undefined, 'itc')).toBe('ITC Limited');
-    expect(companyDisplayName('ITC Ltd', 'ITC.NS')).toBe('ITC Ltd');
-    expect(companyDisplayName(null, 'XYZNOTLISTED.NS')).toBe('XYZNOTLISTED');
-    expect(companyDisplayName('  ', 'XYZNOTLISTED')).toBe('XYZNOTLISTED');
+    expect(companyDisplayName(null, 'ITC Limited', 'ITC.NS')).toBe('ITC Limited');
+    expect(companyDisplayName('ITC Ltd', 'ITC Limited', 'ITC.NS')).toBe('ITC Ltd');
+    expect(companyDisplayName(null, null, 'XYZNOTLISTED.NS')).toBe('XYZNOTLISTED');
+    expect(companyDisplayName('  ', undefined, 'xyznotlisted')).toBe('XYZNOTLISTED');
+  });
+
+  it('uses a name already seen on the page until the answer arrives', () => {
+    rememberNames([{ symbol: 'HDFCBANK.NS', name: 'HDFC Bank Limited' }]);
+    expect(companyDisplayName(null, null, 'HDFCBANK.NS')).toBe('HDFC Bank Limited');
+    expect(companyDisplayName(null, 'HDFC Bank Ltd', 'HDFCBANK.NS')).toBe('HDFC Bank Ltd');
   });
 
   it('names the company in the tab', () => {

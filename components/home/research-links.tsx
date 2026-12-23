@@ -34,12 +34,15 @@ export function LinkGrid({ links }: { links: readonly ResearchLink[] }) {
  */
 export function ResearchLinks({
   symbol,
+  listedName,
   fundamentals,
 }: {
   symbol: string;
+  /** The company's name in NSE's own list. */
+  listedName: string | null;
   fundamentals: StockFundamentals | null;
 }) {
-  const links = buildResearchLinks(symbol, fundamentals?.companyName ?? null, fundamentals?.basis);
+  const links = buildResearchLinks(symbol, listedName ?? fundamentals?.companyName ?? null, fundamentals?.basis);
 
   return (
     <section aria-labelledby="research-heading" className="border-t border-line py-10 sm:py-14">

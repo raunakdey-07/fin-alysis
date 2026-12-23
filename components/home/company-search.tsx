@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import type { ApiResponse, StockSearchSuggestion } from "@/types";
 import { cn } from "@/lib/utils/cn";
+import { rememberNames } from "./navigation";
 
 const QUICK_PICKS: { symbol: string; label: string }[] = [
   { symbol: "RELIANCE.NS", label: "Reliance" },
@@ -151,6 +152,7 @@ export function CompanySearch({
         if (controller.signal.aborted) return;
 
         const found = (body.data ?? []).slice(0, 5);
+        rememberNames(found);
 
         // The API explains itself: a miss, a rate limit and an unsupported
         // ticker are different problems. Discarding that message and showing a
@@ -209,6 +211,7 @@ export function CompanySearch({
       const body: ApiResponse<StockSearchSuggestion[]> = await response.json();
 
       const matches = body.data ?? [];
+      rememberNames(matches);
       if (matches.length === 0) {
         setSearchMessage(body.error ?? "No stock matched that search.");
         return;

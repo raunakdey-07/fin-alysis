@@ -6,7 +6,7 @@ import type { NewsPayload } from "@/app/api/news/route";
 import { marketHeadline, type MarketPayload } from "@/lib/market/summary";
 import { formatExchangeDateTime } from "@/lib/format";
 import { RESEARCH_HOMES } from "@/lib/research-links";
-import { DEFAULT_TITLE } from "@/components/home/navigation";
+import { DEFAULT_TITLE, rememberNames } from "@/components/home/navigation";
 import { NewsSection } from "@/components/home/news-section";
 import { loadCompany } from "@/components/home/page-load";
 import { LinkGrid } from "@/components/home/research-links";
@@ -44,6 +44,7 @@ export function MarketPage({ ready }: { ready: boolean }) {
       // A refresh that fails leaves the last reading, with its time, on screen.
       if (result.metrics) {
         setMarket(result.metrics);
+        rememberNames(result.metrics.movers);
         latest.current.open = result.metrics.session === "open";
       }
       if (result.metrics || !latest.current.open) setMarketProvenance(result.metricsProvenance);

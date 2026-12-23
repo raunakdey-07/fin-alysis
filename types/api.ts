@@ -14,6 +14,8 @@ export interface ApiResponse<T> {
   message?: string;
   timestamp: string;
   provenance?: Provenance;
+  /** The company's name in the stock list. Sent even when nothing else was found. */
+  listedName?: string;
 }
 
 export interface StockSearchSuggestion {

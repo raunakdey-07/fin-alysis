@@ -39,6 +39,7 @@ export function CompanyPage({ symbol }: { symbol: string }) {
    */
   const [metricsProvenance, setMetricsProvenance] = useState<Provenance | null>(null);
   const [metricsErrorCode, setMetricsErrorCode] = useState<string | null>(null);
+  const [listedName, setListedName] = useState<string | null>(null);
   const [metricsRetryAfter, setMetricsRetryAfter] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -59,6 +60,7 @@ export function CompanyPage({ symbol }: { symbol: string }) {
     setMetrics(result.metrics);
     setMetricsProvenance(result.metricsProvenance);
     setMetricsErrorCode(result.metricsErrorCode);
+    setListedName(result.listedName);
     setMetricsRetryAfter(result.retryAfterSeconds);
     setNews(result.news);
     setNewsProvenance(result.newsProvenance);
@@ -76,6 +78,7 @@ export function CompanyPage({ symbol }: { symbol: string }) {
     setNewsProvenance(null);
     setMetricsProvenance(null);
     setMetricsErrorCode(null);
+    setListedName(null);
     setMetricsRetryAfter(null);
 
     load(ticker, controller.signal)
@@ -89,7 +92,7 @@ export function CompanyPage({ symbol }: { symbol: string }) {
 
   const price = metrics?.quote ?? null;
   const fundamentals = metrics?.fundamentals ?? null;
-  const companyName = companyDisplayName(fundamentals?.companyName, symbol);
+  const companyName = companyDisplayName(fundamentals?.companyName, listedName, symbol);
 
   // The tab and any shared link name the company on screen (#58). Set again
   // when loading ends: Next streams the layout's metadata title in after the
@@ -191,7 +194,7 @@ export function CompanyPage({ symbol }: { symbol: string }) {
           </div>
         </section>
 
-        <ResearchLinks symbol={ticker} fundamentals={fundamentals} />
+        <ResearchLinks symbol={ticker} listedName={listedName} fundamentals={fundamentals} />
       </div>
     </>
   );

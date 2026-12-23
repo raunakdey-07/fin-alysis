@@ -1,5 +1,4 @@
 import type { Provenance, StockFundamentals, StockPrice } from "@/types";
-import { COVERED_SYMBOL_COUNT } from "@/lib/symbol-resolver";
 import { formatRupees, formatSignedPercent } from "@/lib/format";
 import { DataStatus } from "./data-status";
 import { moveDirection } from "./navigation";
@@ -67,7 +66,7 @@ export function CompanyHero({
           ) : (
             <p className="max-w-sm text-base">
               {unknownSymbol
-                ? `${ticker} is not one of the ${COVERED_SYMBOL_COUNT} tickers Fin-alysis covers.`
+                ? `${ticker} is not one of the tickers Fin-alysis covers.`
                 : `No price could be retrieved for ${ticker}.`}
             </p>
           )}

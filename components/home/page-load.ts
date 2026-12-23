@@ -21,6 +21,8 @@ export interface PageLoadResult<M, N> {
   metrics: M | null;
   metricsProvenance: Provenance | null;
   metricsErrorCode: LoadErrorCode | null;
+  /** The company's name in the stock list, which arrives even without figures. */
+  listedName: string | null;
   /** Seconds to wait, from Retry-After, when the reader was rate-limited. */
   retryAfterSeconds: number | null;
   news: N | null;
@@ -106,6 +108,7 @@ export async function loadCompany<M, N>(
     metrics: null,
     metricsProvenance: null,
     metricsErrorCode: "REQUEST_FAILED",
+    listedName: null,
     retryAfterSeconds: null,
     news: null,
     newsProvenance: null,
@@ -116,6 +119,7 @@ export async function loadCompany<M, N>(
     const body = await readApiBody<M>(response);
     if (body) {
       result.metricsProvenance = body.provenance ?? null;
+      result.listedName = body.listedName ?? null;
       result.metrics = body.success && body.data ? body.data : null;
       result.metricsErrorCode = result.metrics ? null : (body.errorCode ?? "DATA_UNAVAILABLE");
     }

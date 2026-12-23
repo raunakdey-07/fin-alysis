@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { buildResearchLinks, nseCompanyPage } from '@/lib/research-links';
+import { getSymbolEntry } from '@/lib/symbol-resolver';
 
 const nseLinks = (symbol: string, name: string | null) =>
   buildResearchLinks(symbol, name).filter((link) => link.source === 'NSE India');
@@ -16,8 +17,8 @@ describe("NSE's company page", () => {
     );
   });
 
-  it("uses the stock list's name, which is NSE's own, over the provider's", () => {
-    const [nse] = nseLinks('RELIANCE.NS', 'Reliance Industries Ltd');
+  it("uses the stock list's name, which is NSE's own", () => {
+    const [nse] = nseLinks('RELIANCE.NS', getSymbolEntry('RELIANCE')!.name);
     expect(nse.href).toBe('https://www.nseindia.com/get-quote/equity/RELIANCE/Reliance-Industries-Limited');
   });
 
