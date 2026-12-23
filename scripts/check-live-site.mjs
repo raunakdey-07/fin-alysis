@@ -108,6 +108,16 @@ const checks = {
     return problems;
   },
 
+  async sensexClose() {
+    const { data } = await get('/api/market');
+    const sensex = data?.indices?.find((index) => index.symbol === '^BSESN');
+    // BSE publishes the file within about an hour and a half of the close.
+    const waited = Date.now() - Date.parse(sensex?.quotedAt) > 2 * 60 * 60 * 1000;
+    return data?.session === 'closed' && waited && sensex.official === false
+      ? ["The Sensex shows its last traded level, not the official close. BSE's daily index file could not be read."]
+      : [];
+  },
+
   async news() {
     const states = [];
     for (const symbol of symbols) {

@@ -346,6 +346,8 @@ export interface YahooIndexSession {
   previousClose: number;
   quotedAt: string | null;
   line: [number, number][];
+  /** Set when the level is the exchange's own close, not the last traded one. */
+  official?: boolean;
 }
 
 type YahooIndexChart = YahooChartResult & {

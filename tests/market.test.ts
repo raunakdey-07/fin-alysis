@@ -7,10 +7,20 @@ import { readFileSync } from 'node:fs';
 import nifty50 from '@/data/nifty50.json';
 import stocks from '@/data/stocks.json';
 import cache from '@/lib/cache';
-import { batches, BATCH_SIZE, FEWEST_MOVERS, getMarket, readMarket, shortName } from '@/lib/market';
+import { parseSensexClose } from '@/lib/bse';
+import {
+  batches,
+  BATCH_SIZE,
+  FEWEST_MOVERS,
+  getMarket,
+  readMarket,
+  shortName,
+  withOfficialClose,
+} from '@/lib/market';
 import {
   breadthOf,
   buildMoveRule,
+  indexNotes,
   marketHeadline,
   moodOf,
   nearestMover,
@@ -25,6 +35,12 @@ const fixture = JSON.parse(readFileSync('tests/fixtures/market-close.json', 'utf
 const sessions = ['^NSEI', '^BSESN'].map((symbol) => parseYahooIndexSession(fixture.charts[symbol], symbol));
 const moves = parseYahooMoves(fixture.spark);
 const EVENING = Date.parse('2026-12-22T12:30:00Z');
+/** The top of BSE's file for the same session. */
+const BSE_FILE = [
+  'IndexCode,IndexID,IndexName,PreviousClose,OpenPrice,HighPrice,LowPrice,ClosePrice,52weeksHigh,52weeksLow,Filler1,Filler2,Filler3,Filler4',
+  '1,SENSEX,BSE SENSEX,83277.82,83191.16,83375.72,82152.71,82831.56,85883.50,71292.88,,,,',
+  '2,BSE100,BSE 100,27014.18,26975.37,27020.17,26629.93,26866.12,27621.72,23249.92,,,,',
+].join('\r\n');
 const market = readMarket(sessions, moves, EVENING)!;
 
 const mover = (symbol: string, changePercent: number): Mover => ({ symbol, name: symbol, price: 100, changePercent });
@@ -173,10 +189,72 @@ describe('names', () => {
   });
 });
 
+describe('the official close of the Sensex', () => {
+  const sensex = sessions[1];
+
+  it('is read from the file BSE publishes', () => {
+    expect(parseSensexClose(BSE_FILE)).toEqual({ close: 82831.56, previousClose: 83277.82 });
+    expect(parseSensexClose('<html>The Page you are looking for has been moved</html>')).toBeNull();
+    expect(parseSensexClose('')).toBeNull();
+  });
+  it('replaces the last traded level, the move and the end of the line', () => {
+    expect(sensex.level).toBe(82756.25);
+    const settled = withOfficialClose(sensex, parseSensexClose(BSE_FILE));
+    expect(settled).toMatchObject({ level: 82831.56, previousClose: 83277.82, official: true });
+    expect(settled.change).toBeCloseTo(-446.26, 2);
+    expect(settled.changePercent).toBeCloseTo(-0.54, 2);
+    expect(settled.line.at(-1)![1]).toBe(82831.56);
+    expect(settled.line).toHaveLength(sensex.line.length);
+  });
+  it('is ignored when it cannot belong to the same session', () => {
+    expect(withOfficialClose(sensex, { close: 8283.16, previousClose: 8327.78 })).toBe(sensex);
+  });
+});
+
+describe('what the page says about the two indices', () => {
+  // As read on 23 Dec 2026 at 10:57 IST, when Google showed the Sensex at 10:56.
+  const at = (session: MarketPayload['session'], nifty: string, sensex: string, official = false): MarketPayload => ({
+    ...market,
+    session,
+    quotedAt: nifty,
+    indices: [
+      { ...market.indices[0], quotedAt: nifty, official: session === 'closed' },
+      { ...market.indices[1], quotedAt: sensex, official },
+    ],
+  });
+
+  it('gives the time of an index that is behind', () => {
+    expect(indexNotes(at('open', '2026-12-23T05:27:45Z', '2026-12-23T05:12:44Z'))).toEqual([
+      'Sensex: as of 10:42 IST, 15 minutes behind the other prices.',
+    ]);
+  });
+  it('says nothing when both are from the same moment', () => {
+    expect(indexNotes(at('open', '2026-12-23T05:27:45Z', '2026-12-23T05:27:10Z'))).toEqual([]);
+  });
+  it('names the day when an index has not started its session', () => {
+    expect(indexNotes(at('open', '2026-12-23T03:50:00Z', '2026-12-22T10:12:27Z', true))).toEqual([
+      'Sensex: still the close of 22 Dec 2026.',
+    ]);
+  });
+  it('says when a level is not the official close yet', () => {
+    expect(indexNotes(at('closed', '2026-12-22T10:11:11Z', '2026-12-22T10:12:27Z'))).toEqual([
+      'Sensex: last traded level. The official close can differ slightly.',
+    ]);
+    expect(indexNotes(at('closed', '2026-12-22T10:11:11Z', '2026-12-22T10:12:27Z', true))).toEqual([]);
+  });
+  it('counts the Nifty 50 as settled only after the closing auction', () => {
+    expect(market.indices[0].official).toBe(true);
+    const early = sessions.map((entry) => ({ ...entry, quotedAt: '2026-12-22T10:01:00.000Z' }));
+    expect(readMarket(early, [], Date.parse('2026-12-22T10:02:00Z'))!.indices[0].official).toBe(false);
+  });
+});
+
 describe('getMarket', () => {
   const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+  let bse: () => Response;
   const provider = vi.fn(async (input: string | URL | Request) => {
     const url = new URL(String(input));
+    if (url.hostname === 'www.bseindia.com') return bse();
     if (url.pathname.endsWith('/spark')) {
       const symbols = url.searchParams.get('symbols')!.split(',');
       return answer(Object.fromEntries(symbols.map((symbol) => [symbol, fixture.spark[symbol]])));
@@ -188,6 +266,7 @@ describe('getMarket', () => {
   beforeEach(() => {
     cache.clear();
     provider.mockClear();
+    bse = () => new Response(BSE_FILE);
     vi.useFakeTimers({ toFake: ['Date'], now: EVENING });
     vi.stubGlobal('fetch', provider);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -198,19 +277,52 @@ describe('getMarket', () => {
     vi.restoreAllMocks();
   });
 
-  it('asks five times, then answers from its cache', async () => {
+  const askedBse = () => provider.mock.calls.map(([url]) => String(url)).filter((url) => url.includes('bseindia'));
+
+  it('shows the official close of the Sensex after the session', async () => {
+    const { market: read, provenance } = await getMarket();
+    expect(read?.indices[1]).toMatchObject({ level: 82831.56, official: true });
+    expect(askedBse()).toEqual(['https://www.bseindia.com/bsedata/Index_Bhavcopy/INDEXSummary_22122026.csv']);
+    expect(provenance.warnings).toBeUndefined();
+  });
+
+  it.each([
+    ['has not published it yet', () => new Response('moved', { status: 404 })],
+    ['refuses', () => new Response('denied', { status: 403 })],
+    ['answers with a page', () => new Response('<html></html>')],
+  ])('keeps the last traded level when BSE %s, and asks again after ten minutes', async (_, reply) => {
+    bse = reply;
+    const first = await getMarket();
+    expect(first.market?.indices[1]).toMatchObject({ level: 82756.25, official: false });
+    expect(first.provenance.warnings).toBeUndefined();
+    vi.setSystemTime(EVENING + 5 * 60_000 + 1);
+    await getMarket();
+    expect(askedBse()).toHaveLength(1);
+    bse = () => new Response(BSE_FILE);
+    vi.setSystemTime(EVENING + 10 * 60_000 + 2);
+    expect((await getMarket()).market?.indices[1].level).toBe(82831.56);
+  });
+
+  it('does not ask BSE before the closing auction is over', async () => {
+    vi.setSystemTime(Date.parse('2026-12-22T10:05:00Z'));
+    await getMarket();
+    expect(askedBse()).toEqual([]);
+  });
+
+  it('asks six times, then answers from its cache', async () => {
     const first = await getMarket();
     expect(first.market?.movers).toHaveLength(50);
     expect(first.provenance.warnings).toBeUndefined();
     await getMarket();
-    expect(provider).toHaveBeenCalledTimes(5);
+    expect(provider).toHaveBeenCalledTimes(6);
   });
 
   it('reads again five minutes after the close, because the official close arrives late', async () => {
     await getMarket();
     vi.setSystemTime(EVENING + 5 * 60_000 + 1);
     await getMarket();
-    expect(provider).toHaveBeenCalledTimes(10);
+    // The close itself is kept: five prices again, and no second file.
+    expect(provider).toHaveBeenCalledTimes(11);
   });
 
   it('shows the last reading, and says so, when the provider goes down', async () => {

@@ -14,8 +14,9 @@ Read an NSE company from published numbers.
 [![Fin-alysis: read an NSE company from published numbers](https://fin-alysis.vercel.app/opengraph-image)](https://fin-alysis.vercel.app)
 
 Built with Next.js 16, React 19, TypeScript and Tailwind CSS 4, tested with
-Vitest, and deployed on Vercel. Prices come from Yahoo Finance, company figures
-from Screener.in, and headlines from Google News.
+Vitest, and deployed on Vercel. Prices come from Yahoo Finance, the Sensex's
+official close from BSE, company figures from Screener.in, and headlines from
+Google News.
 
 Fin-alysis pulls a share price with the timestamp the exchange recorded it, the
 valuation and return figures a public company page actually publishes, and
@@ -86,6 +87,7 @@ company figures. The page says which happened.
 | Share price | Yahoo Finance chart API | 30 minutes, per instance |
 | Company figures | Screener.in public company page: consolidated view when the company has one, standalone otherwise | 1 day, shared by all servers, then refreshed behind the stored copy |
 | Index levels and Nifty 50 moves | Yahoo Finance chart and batch APIs | 1 minute while trading, 5 minutes after the close |
+| Sensex official close | BSE's daily index file | once a session, after the close |
 | Headlines | Google News RSS | 1 hour for a company, 15 minutes for the market, per instance |
 | End-of-day close | Redis snapshot, written by a scheduled job | rotating slice, weekdays |
 | Nifty 50 members | NSE index list, stored in `data/nifty50.json` | with the ticker list |
@@ -348,9 +350,15 @@ Vercel would silently bump on a future major.
 
 - Gainers and losers are among the Nifty 50, not all of NSE. A whole-market list
   is mostly very small companies at their daily price limit.
-- After the close, Yahoo Finance often keeps the Sensex's last traded level
-  rather than the official close BSE publishes some minutes later. On 22 Dec 2026
-  it gave 82,756.25 against BSE's 82,831.56. The page says the two can differ.
+- While the market trades, the Sensex is about 15 minutes behind, because Yahoo
+  Finance gets BSE's levels late. The Nifty 50 is not. The page gives the time
+  of the Sensex beside it. BSE's own live level is not used, because BSE does
+  not license live levels for open websites.
+- An auction after the last trade sets the official close. Yahoo Finance takes
+  it for the Nifty 50 but not for the Sensex: on 22 Dec 2026 it kept 82,756.25
+  against BSE's 82,831.56. So the Sensex's close is read from the file BSE
+  publishes after each session. Until that file is out, the page shows the last
+  traded level and says so.
 - **The screening scores are banded, so they are coarse.** A figure inside a
   band contributes a fixed amount, which means two companies in the same band
   score identically however far apart their actual figures are. TCS at ROE 65%

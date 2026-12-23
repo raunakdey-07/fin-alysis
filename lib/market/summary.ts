@@ -4,6 +4,7 @@
  * Kept free of fetching and drawing so the sentences and the scale can be
  * tested against a real session.
  */
+import { formatExchangeDate, formatExchangeTime } from '@/lib/format';
 import { niceStep } from '@/lib/range-ruler';
 
 export interface Mover {
@@ -25,6 +26,8 @@ export interface IndexReading {
   quotedAt: string | null;
   /** The session so far: how far through the session (0 to 1), and the level. */
   line: [number, number][];
+  /** The exchange's own close, set by the auction after the last trade. */
+  official?: boolean;
 }
 
 export interface MarketPayload {
@@ -73,6 +76,31 @@ export function marketHeadline(market: MarketPayload | null): string {
   if (size === '0.00') return `The ${nifty.name} ${open ? 'is' : 'ended'} flat`;
   const did = nifty.changePercent > 0 ? (open ? 'is up' : 'rose') : open ? 'is down' : 'fell';
   return `The ${nifty.name} ${did} ${size}%`;
+}
+
+const LATE_MS = 5 * 60_000;
+
+/**
+ * What a reader comparing an index with another site has to know: that it is
+ * from an earlier moment than the rest of the page, or not the close yet.
+ */
+export function indexNotes(market: MarketPayload): string[] {
+  const newest = market.quotedAt ? Date.parse(market.quotedAt) : NaN;
+  const late = market.indices.flatMap((index) => {
+    const lateMs = index.quotedAt ? newest - Date.parse(index.quotedAt) : 0;
+    if (!(lateMs >= LATE_MS)) return [];
+    const day = formatExchangeDate(index.quotedAt);
+    if (day !== formatExchangeDate(market.quotedAt)) return [`${index.name}: still the close of ${day}.`];
+    if (index.official) return [];
+    return [
+      `${index.name}: as of ${formatExchangeTime(index.quotedAt)}, ${Math.round(lateMs / 60_000)} minutes behind the other prices.`,
+    ];
+  });
+  if (market.session === 'open' || market.stale) return late;
+
+  const unsettled = market.indices.filter((index) => !index.official).map((index) => index.name);
+  if (unsettled.length === 0) return late;
+  return [...late, `${unsettled.join(' and ')}: last traded level. The official close can differ slightly.`];
 }
 
 /** The biggest rises and falls, biggest first. A company that did not rise is never a gainer. */

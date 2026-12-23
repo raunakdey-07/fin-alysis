@@ -55,8 +55,8 @@ export function SiteFooter() {
     <footer className="mx-auto w-full max-w-6xl px-5 py-10 text-sm leading-relaxed text-ink-quiet sm:px-8">
       <p className="max-w-3xl">
         This is not financial advice, and nothing here recommends buying or selling. Prices come from
-        Yahoo Finance, company figures from Screener.in, and headlines from Google News. Any of it may
-        be delayed, incomplete or wrong.
+        Yahoo Finance, the Sensex&apos;s official close from BSE, company figures from Screener.in, and
+        headlines from Google News. Any of it may be delayed, incomplete or wrong.
       </p>
       <MethodologyDialog />
     </footer>

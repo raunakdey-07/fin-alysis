@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { NewsPayload } from "@/app/api/news/route";
-import { marketHeadline, type MarketPayload } from "@/lib/market/summary";
+import { indexNotes, marketHeadline, type MarketPayload } from "@/lib/market/summary";
 import { formatExchangeDateTime } from "@/lib/format";
 import { RESEARCH_HOMES } from "@/lib/research-links";
 import { DEFAULT_TITLE, rememberNames, setDocumentTitle } from "@/components/home/navigation";
@@ -131,10 +131,12 @@ export function MarketPage({ ready }: { ready: boolean }) {
                       <IndexPanel key={index.symbol} index={index} />
                     ))}
                   </div>
-                  <p className="mt-3 text-sm text-field-quiet">
-                    Dashed line: previous close.
-                    {open ? "" : " The official close can differ slightly from this reading."}
-                  </p>
+                  <p className="mt-3 text-sm text-field-quiet">Dashed line: previous close.</p>
+                  {indexNotes(market).map((note) => (
+                    <p key={note} className="mt-1 text-sm text-field-quiet">
+                      {note}
+                    </p>
+                  ))}
                 </div>
               ) : null}
             </div>
