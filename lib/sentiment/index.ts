@@ -964,8 +964,9 @@ function buildProvenance(params: {
 }
 
 /**
- * Company queries. The ticker is tried first because it is the most precise
- * signal available, then the company name.
+ * What to search for, in the order to try it. Headlines use a company's name far
+ * more often than its ticker: on 23 December 2026 the name alone found eight
+ * stories for every one of 51 companies.
  */
 function buildQueries(context: CompanyContext): string[] {
   if (!context) {
@@ -977,7 +978,7 @@ function buildQueries(context: CompanyContext): string[] {
     ? context.companyName.replace(/\s+(Limited|Ltd\.?|Private)\.?$/i, '').trim()
     : null;
 
-  return [`"${ticker}" stock`, ...(name && name !== ticker ? [`"${name}"`] : [])];
+  return [...(name && name !== ticker ? [`"${name}"`] : []), `"${ticker}" stock`];
 }
 
 async function fetchQuery(query: string): Promise<ParsedArticle[]> {
@@ -1046,6 +1047,29 @@ export interface CompanyNewsResult {
  * Retrieve recent articles about a company, or the general market when no
  * company is in context.
  */
+/** The articles about this company, or about the market, newest first. */
+function collectNews(articles: ParsedArticle[], context: CompanyContext): NewsItem[] {
+  // Every search's results together, before the cut to MAX_ARTICLES, so a slot
+  // freed by a copy goes to a real story. Headline only: a publisher's name
+  // ("NDTV Profit", "Zee Business") says nothing about who the story is about.
+  return dedupeArticles(articles)
+    .filter(
+      (article) =>
+        !context || (matchesCompany(article.title, context) && !aboutAnotherCompany(article.title, context))
+    )
+    .map((article) => ({
+      id: stableId(article.link || article.title),
+      title: article.title,
+      link: article.link,
+      pubDate: article.pubDate,
+      source: article.source,
+      synthetic: false,
+    }))
+    // Sorted before truncating, otherwise the articles kept are whichever the
+    // feed happened to return first rather than the most recent.
+    .sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate));
+}
+
 export async function getNews(context: CompanyContext): Promise<CompanyNewsResult> {
   const key = newsCacheKey(context?.symbol ?? 'market');
   const warnings: string[] = [];
@@ -1082,44 +1106,30 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
   }
 
   let articles: ParsedArticle[] = [];
-  const queries = buildQueries(context);
+  let answered = false;
+  let market: ReturnType<typeof pickMarketHeadlines> | null = null;
+  let items: NewsItem[] = [];
 
-  const responses = await Promise.allSettled(queries.map(fetchQuery));
-  responses.forEach((response) => {
-    if (response.status === 'fulfilled') {
-      articles = articles.concat(response.value);
-    } else {
-      console.warn(logDetail('news', response.reason));
-      warnings.push(describeOutage('news', response.reason));
-    }
-  });
-
-  const collected: NewsItem[] = [];
-
-  // Both queries' results together, before the cut to MAX_ARTICLES, so a slot
-  // freed by a copy goes to a real story.
-  for (const article of dedupeArticles(articles)) {
-    // Headline only: a publisher's name ("NDTV Profit", "Zee Business") says
-    // nothing about which company the story is about.
-    if (context && (!matchesCompany(article.title, context) || aboutAnotherCompany(article.title, context))) {
+  // One search at a time, and the next only when this one left places empty.
+  // Google News refused one of two sent together, for a page it did not need.
+  for (const query of buildQueries(context)) {
+    try {
+      articles = articles.concat(await fetchQuery(query));
+      answered = true;
+    } catch (error) {
+      console.warn(logDetail('news', error));
+      warnings.push(describeOutage('news', error));
       continue;
     }
 
-    collected.push({
-      id: stableId(article.link || article.title),
-      title: article.title,
-      link: article.link,
-      pubDate: article.pubDate,
-      source: article.source,
-      synthetic: false,
-    });
+    const collected = collectNews(articles, context);
+    market = context ? null : pickMarketHeadlines(collected);
+    items = (market?.shown ?? oneHeadlinePerStory(collected, companyNames(context))).slice(0, MAX_ARTICLES);
+    if (items.length >= MAX_ARTICLES) break;
   }
+  // A search that failed is worth saying only when the list is short for it.
+  if (items.length >= MAX_ARTICLES) warnings.length = 0;
 
-  // Sort before truncating, otherwise the articles kept are whichever the feed
-  // happened to return first rather than the most recent.
-  collected.sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate));
-  const market = context ? null : pickMarketHeadlines(collected);
-  const items = (market?.shown ?? oneHeadlinePerStory(collected, companyNames(context))).slice(0, MAX_ARTICLES);
   // `shown` holds the same objects as `read`, so reading those covers both.
   const counted = market?.read ?? items;
   const toneMethod = await readTone(counted, context);
@@ -1130,7 +1140,7 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
   const fetchedAt = new Date().toISOString();
   const state = items.length > 0
     ? 'ok'
-    : responses.some((response) => response.status === 'fulfilled') ? 'empty' : 'unavailable';
+    : answered ? 'empty' : 'unavailable';
   // Cache misses too, briefly, so an uncovered symbol cannot fan out requests.
   cache.set(
     key,
