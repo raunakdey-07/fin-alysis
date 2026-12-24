@@ -6,7 +6,7 @@
  * when a function times out) threw before the news answer was read, so good
  * headlines were thrown away and both panels blamed the news source.
  */
-import type { ApiResponse, Provenance } from "@/types";
+import type { ApiResponse, Peers, Provenance } from "@/types";
 import { takeEarlyRequest } from "./early-requests";
 
 /** Why the company's figures are missing, when they are. */
@@ -25,6 +25,8 @@ export interface Answer<T> {
   errorCode: LoadErrorCode | null;
   /** The company's name in the stock list, which arrives even without figures. */
   listedName: string | null;
+  /** Others like it, from the same lists. */
+  peers?: Peers | null;
   /** Seconds to wait, from Retry-After, when the reader was rate-limited. */
   retryAfterSeconds: number | null;
   /** How long the CDN has held this copy. Zero when the server just answered. */
@@ -121,6 +123,7 @@ export async function loadAnswer<T>(url: string, options: LoadOptions): Promise<
     answer.data = body.data ?? null;
     answer.provenance = body.provenance ?? null;
     answer.listedName = body.listedName ?? null;
+    answer.peers = body.peers ?? null;
     answer.errorCode = answer.data ? null : (body.errorCode ?? "DATA_UNAVAILABLE");
   }
   // A body that is not JSON stays REQUEST_FAILED: nothing says why.

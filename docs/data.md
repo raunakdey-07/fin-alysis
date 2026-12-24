@@ -10,7 +10,7 @@
 | Company figures | The company's Screener.in page: consolidated when there is one, standalone otherwise | Once a day, for all servers together |
 | Headlines | Google News RSS | Once an hour for a company, every 15 minutes for the market, for all servers together |
 | Closing prices, for when Yahoo Finance is down | A weekday job that stores them in Redis | 300 companies a run, so each one about every nine weekdays |
-| Stock list and Nifty 50 members | NSE's published lists | Weekly, through a reviewed pull request |
+| Stock list, and the members of the Nifty 50 and Nifty 500 | NSE's published lists | Weekly, through a reviewed pull request |
 
 "While prices move" means weekdays from 09:15 to 16:00 IST, which includes the
 closing auction.
