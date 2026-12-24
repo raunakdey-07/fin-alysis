@@ -163,3 +163,8 @@ body {
 html[data-company] [data-before-script] > * {
   visibility: hidden;
 }
+
+/* The notice, once it is closed and on every visit after the first. See components/notice-text.ts. */
+html[data-notice-hidden] [data-notice] {
+  display: none;
+}

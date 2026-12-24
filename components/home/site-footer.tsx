@@ -1,5 +1,6 @@
 import { GitFork } from "lucide-react";
-import { MethodologyDialog } from "@/components/disclaimer-modal";
+import { MethodologyDialog } from "@/components/methodology-dialog";
+import { NOT_ADVICE, NOT_REGISTERED } from "@/components/notice-text";
 import { REPO_LINKS, REPO_URL } from "@/lib/project";
 
 const FOOT_LINK =
@@ -54,7 +55,7 @@ export function SiteFooter() {
   return (
     <footer className="mx-auto w-full max-w-6xl px-5 py-10 text-sm leading-relaxed text-ink-quiet sm:px-8">
       <p className="max-w-3xl">
-        This is not financial advice, and nothing here recommends buying or selling. Prices come from
+        {NOT_REGISTERED} {NOT_ADVICE} Prices come from
         Yahoo Finance, the Sensex&apos;s official close from BSE, company figures from Screener.in, and
         headlines from Google News. Any of it may be delayed, incomplete or wrong.
       </p>
