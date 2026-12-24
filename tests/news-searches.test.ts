@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import cache from '@/lib/cache';
 import { getNews } from '@/lib/sentiment';
+import { forgetPauses } from '@/lib/utils/ask-provider';
 
 const CONTEXT = { symbol: 'TATASTEEL', companyName: 'Tata Steel Limited', aliases: ['tatasteel', 'tata steel'] };
 const EVENTS = ['Kalinganagar', 'Netherlands', 'Jamshedpur', 'Ludhiana', 'Rotterdam', 'Odisha', 'Meramandali', 'Thailand', 'Sukinda'];
@@ -31,6 +32,7 @@ const refused = () => new Response('', { status: 429 });
 
 beforeEach(() => {
   cache.clear();
+  forgetPauses();
   searches = [];
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
@@ -74,6 +76,7 @@ describe('searching Google News', () => {
     google(refused, refused);
     expect((await getNews(CONTEXT)).state).toBe('unavailable');
     cache.clear();
+    forgetPauses();
     google(found(0), found(0));
     expect((await getNews(CONTEXT)).state).toBe('empty');
   });

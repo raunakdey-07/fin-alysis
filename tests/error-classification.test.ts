@@ -39,7 +39,7 @@ describe('describeOutage', () => {
 
   it('reports rate limiting as rate limiting', () => {
     expect(describeOutage('news', new Error('Google News returned HTTP 429'))).toMatch(
-      /rate limiting/i
+      /limiting requests/i
     );
   });
 

@@ -1,6 +1,6 @@
 import { ConfidenceLevel, Provenance, StockPrice } from '@/types';
 import cache from '@/lib/cache';
-import { describeOutage, isWorthRetrying, logDetail } from '@/lib/errors';
+import { describeOutage, isWorthRetrying, logDetail, RateLimited } from '@/lib/errors';
 import { getDailyPricesSnapshot, MAX_SNAPSHOT_AGE_MS, StoredQuote } from '@/lib/nse/daily-prices';
 import { fetchYahooQuote } from '@/lib/yahoo';
 import { increment, setGauge } from '@/lib/observability/metrics';
@@ -79,7 +79,8 @@ async function withRetries<T>(fn: () => Promise<T>): Promise<T> {
     }
   }
 
-  recordFailure();
+  // A refusal already pauses the provider for as long as it asked for.
+  if (!(lastError instanceof RateLimited)) recordFailure();
   throw lastError instanceof Error ? lastError : new Error('Price provider request failed');
 }
 
@@ -246,7 +247,7 @@ export async function fetchNSEQuote(
         cacheHit: true,
         lastUpdated: stale.data.quotedAt ?? stale.data.fetchedAt,
         confidenceLevel: 'low',
-        warnings: [`Live price unavailable (${liveError}). Showing the last price we retrieved.`],
+        warnings: [`${liveError} Showing the last price we retrieved.`],
       }),
     };
   }
@@ -265,7 +266,7 @@ export async function fetchNSEQuote(
         lastUpdated: snapshotQuote.quotedAt ?? snapshotQuote.fetchedAt,
         confidenceLevel: 'low',
         warnings: [
-          `Live price unavailable (${liveError}). Showing the most recent end-of-day close.`,
+          `${liveError} Showing the most recent end-of-day close.`,
         ],
       }),
     };
