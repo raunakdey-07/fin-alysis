@@ -1,7 +1,7 @@
 import cache from '@/lib/cache';
 import { Provenance, StockFundamentals } from '@/types';
-import { describeOutage, logDetail, parseRetryAfter, RateLimited } from '@/lib/errors';
-import { fetchText } from '@/lib/utils/fetch-with-timeout';
+import { describeOutage, logDetail } from '@/lib/errors';
+import { askProvider } from '@/lib/utils/ask-provider';
 import { SHARED_TTL_S, sharedAcrossServers, type FundamentalsReading } from './shared';
 import { isValidFundamentals } from './validate';
 import { getSymbolEntry } from '@/lib/symbol-resolver';
@@ -459,15 +459,12 @@ export function parseFundamentalsHtml(html: string, symbol: string): StockFundam
 /** One company page, or a thrown error naming why it could not be read. */
 async function requestPage(url: string, slug: string): Promise<string> {
   return withProviderSlot(async () => {
-    const response = await fetchText(url, { headers: { 'User-Agent': UA } }, REQUEST_TIMEOUT_MS);
+    const response = await askProvider('screener', url, { headers: { 'User-Agent': UA } }, REQUEST_TIMEOUT_MS);
 
     if (response.status === 404) {
       throw new Error(
         `Screener.in has no page for ${slug}. Its ticker may differ from the NSE symbol.`
       );
-    }
-    if (response.status === 429) {
-      throw new RateLimited(parseRetryAfter(response.headers['retry-after']));
     }
     if (!response.ok) {
       throw new Error(`Screener.in returned HTTP ${response.status}`);

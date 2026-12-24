@@ -1,6 +1,6 @@
 import { StockPrice } from '@/types';
-import { fetchJson } from '@/lib/utils/fetch-with-timeout';
-import { parseRetryAfter, RateLimited, Unavailable } from '@/lib/errors';
+import { askProvider } from '@/lib/utils/ask-provider';
+import { Unavailable } from '@/lib/errors';
 
 const YAHOO_BASE_URL = 'https://query1.finance.yahoo.com';
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -224,27 +224,32 @@ export function parseYahooChartResult(
   };
 }
 
-async function fetchYahooChart(symbol: string): Promise<YahooChartResult | null> {
-  const response = await fetchJson<YahooChartResponse>(
-    `${YAHOO_BASE_URL}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=5d`,
+/**
+ * Ask Yahoo Finance one question. Only a good answer is read as JSON: its
+ * refusals and errors are plain text, and reading those first hid the status.
+ */
+async function askYahoo<T>(path: string): Promise<{ data: T | null; status: number; ok: boolean }> {
+  const { text, status, ok } = await askProvider(
+    'yahoo',
+    `${YAHOO_BASE_URL}${path}`,
     { headers: YAHOO_HEADERS },
     REQUEST_TIMEOUT_MS
   );
+  return { data: ok ? (JSON.parse(text) as T) : null, status, ok };
+}
+
+async function fetchYahooChart(symbol: string): Promise<YahooChartResult | null> {
+  const response = await askYahoo<YahooChartResponse>(
+    `/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=5d`
+  );
 
   if (response.status === 404) return null;
-
-  if (response.status === 429) {
-    // Refuse immediately rather than spending the remaining budget on requests
-    // the provider has already declined, and carry its cooldown so the caller
-    // can wait it out instead of retrying straight away.
-    throw new RateLimited(parseRetryAfter(response.headers['retry-after']));
-  }
 
   if (!response.ok) {
     throw new Error(`Yahoo Finance chart error: ${response.status}`);
   }
 
-  return response.data.chart?.result?.[0] ?? null;
+  return response.data?.chart?.result?.[0] ?? null;
 }
 
 /**
@@ -265,28 +270,26 @@ function buildQuoteCandidates(symbol: string): string[] {
 
 export async function fetchYahooQuote(symbol: string): Promise<YahooQuote> {
   const candidates = buildQuoteCandidates(symbol);
-  let rejection: Error | null = null;
-  let rejected = 0;
+  let rejection: QuoteRejected | null = null;
 
   for (const candidate of candidates) {
+    // A failed request is thrown at once. It says nothing about the listing, so
+    // the next one must not be tried: that turned one failure into three
+    // requests, and could show the BSE price, which is late, as NSE's.
+    const result = await fetchYahooChart(candidate);
+    if (!result) continue;
     try {
-      const result = await fetchYahooChart(candidate);
-      if (result) return parseYahooChartResult(result, symbol);
+      return parseYahooChartResult(result, symbol);
     } catch (error) {
-      rejection = error instanceof Error ? error : new Error('Yahoo Finance quote fetch failed');
-      rejected += 1;
+      if (!(error instanceof QuoteRejected)) throw error;
+      rejection ??= error;
     }
   }
 
-  // A candidate that returned nothing was a 404, which is a real answer. If any
-  // candidate instead failed outright, that failure is the useful one to report,
-  // otherwise a dead connection reads downstream as "no such ticker".
-  //
-  // Every candidate answering 404 is the permanent case: the provider has said
-  // this ticker does not exist, and saying so again costs three more requests
-  // each time the symbol is asked for.
-  if (rejection && rejected > 0) throw rejection;
+  if (rejection) throw rejection;
 
+  // Every candidate answered 404: the provider has said this ticker does not
+  // exist, which is a different answer from not answering.
   throw new Unavailable(`No NSE quote available for ${symbol}`);
 }
 
@@ -327,12 +330,9 @@ export function parseYahooMoves(payload: Record<string, YahooSparkEntry | null |
 
 /** Latest prices and moves for up to 20 shares in one request, Yahoo's limit. */
 export async function fetchYahooMoves(symbols: string[]): Promise<YahooMove[]> {
-  const response = await fetchJson<Record<string, YahooSparkEntry>>(
-    `${YAHOO_BASE_URL}/v8/finance/spark?symbols=${symbols.map(encodeURIComponent).join(',')}&range=1d&interval=1d`,
-    { headers: YAHOO_HEADERS },
-    REQUEST_TIMEOUT_MS
+  const response = await askYahoo<Record<string, YahooSparkEntry>>(
+    `/v8/finance/spark?symbols=${symbols.map(encodeURIComponent).join(',')}&range=1d&interval=1d`
   );
-  if (response.status === 429) throw new RateLimited(parseRetryAfter(response.headers['retry-after']));
   if (!response.ok) throw new Error(`Yahoo Finance batch error: ${response.status}`);
   return parseYahooMoves(response.data ?? {});
 }
@@ -397,13 +397,10 @@ export function parseYahooIndexSession(result: YahooIndexChart, symbol: string):
 }
 
 export async function fetchYahooIndexSession(symbol: string): Promise<YahooIndexSession> {
-  const response = await fetchJson<YahooChartResponse>(
-    `${YAHOO_BASE_URL}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=5m&range=1d`,
-    { headers: YAHOO_HEADERS },
-    REQUEST_TIMEOUT_MS
+  const response = await askYahoo<YahooChartResponse>(
+    `/v8/finance/chart/${encodeURIComponent(symbol)}?interval=5m&range=1d`
   );
-  if (response.status === 429) throw new RateLimited(parseRetryAfter(response.headers['retry-after']));
-  const result = response.ok ? response.data.chart?.result?.[0] : undefined;
+  const result = response.data?.chart?.result?.[0];
   if (!result) throw new Error(`Yahoo Finance index error: ${response.status}`);
   return parseYahooIndexSession(result as YahooIndexChart, symbol);
 }

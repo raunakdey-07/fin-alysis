@@ -1,7 +1,7 @@
 import cache from '@/lib/cache';
 import { ConfidenceLevel, NewsItem, Provenance } from '@/types';
 import { describeOutage, logDetail } from '@/lib/errors';
-import { fetchText } from '@/lib/utils/fetch-with-timeout';
+import { askProvider } from '@/lib/utils/ask-provider';
 import { increment } from '@/lib/observability/metrics';
 import '@/lib/observability/definitions';
 import stocks from '@/data/stocks.json';
@@ -985,7 +985,7 @@ async function fetchQuery(query: string): Promise<ParsedArticle[]> {
   const url = `${GOOGLE_NEWS_ENDPOINT}?q=${encodeURIComponent(query)}&hl=en-IN&gl=IN&ceid=IN:en`;
 
   try {
-    const response = await fetchText(url, { headers: { 'User-Agent': UA } }, REQUEST_TIMEOUT_MS);
+    const response = await askProvider('google-news', url, { headers: { 'User-Agent': UA } }, REQUEST_TIMEOUT_MS);
     if (!response.ok) {
       throw new Error(`Google News returned HTTP ${response.status}`);
     }

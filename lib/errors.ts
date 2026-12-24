@@ -117,7 +117,7 @@ export function describeOutage(scope: Scope, error: unknown): string {
     case 'network':
       return `${label} could not be reached. The provider may be down, or the connection failed.`;
     case 'rate-limited':
-      return `${label} is rate limiting requests right now.`;
+      return `${label} could not be read. The source is limiting requests, so Fin-alysis is waiting before it asks again.`;
     case 'not-found':
       return `${label} has no record for this ticker. Its NSE symbol may differ from the company name.`;
     case 'rejected':
