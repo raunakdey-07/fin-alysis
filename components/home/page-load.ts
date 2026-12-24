@@ -67,7 +67,7 @@ function retryAfterSeconds(response: Response): number | null {
  * what the page shows, so a transport failure or a 5xx is tried once more. A
  * 503 DATA_UNAVAILABLE is not: it is the server's answer that the providers did
  * not answer, and retrying it asked both providers twice on every page view
- * during an outage.
+ * during an outage. Nor is a 503 that carries what the other sources said.
  */
 async function fetchWithRetry(url: string, options: LoadOptions): Promise<Response> {
   const fetchImpl = options.fetchImpl ?? fetch;
@@ -85,7 +85,7 @@ async function fetchWithRetry(url: string, options: LoadOptions): Promise<Respon
   if (first.status < 500) return first;
   if (first.status === 503) {
     const body = await readApiBody(first.clone());
-    if (body?.errorCode === "DATA_UNAVAILABLE") return first;
+    if (body?.errorCode === "DATA_UNAVAILABLE" || body?.errorCode === "PARTIAL_DATA") return first;
   }
 
   await wait(RETRY_DELAY_MS);
@@ -117,7 +117,8 @@ export async function loadAnswer<T>(url: string, options: LoadOptions): Promise<
 
   const body = await readApiBody<T>(response);
   if (body) {
-    answer.data = body.success && body.data ? body.data : null;
+    // An error can still carry the half that was found.
+    answer.data = body.data ?? null;
     answer.provenance = body.provenance ?? null;
     answer.listedName = body.listedName ?? null;
     answer.errorCode = answer.data ? null : (body.errorCode ?? "DATA_UNAVAILABLE");
@@ -165,6 +166,8 @@ export interface Showing<T> {
   freshMs: number;
   /** Whether a copy is too old to pass as the current reading. */
   isOld: (data: T, ageMs: number) => boolean;
+  /** What to show when a source failed since the last answer: the parts it still had. */
+  fillGaps?: (next: T, last: T) => T;
   show: (answer: Answer<T>, old: boolean) => void;
 }
 
@@ -174,13 +177,13 @@ export interface Showing<T> {
  * - An answer kept in this tab is shown first. If it is recent, that is all.
  * - The CDN answers from its last copy straight away and fetches a new one
  *   behind it, so an old copy is shown, marked as old, and asked for again.
- * - A failure never replaces an answer that is on screen.
+ * - A failure never replaces an answer that is on screen, whole or in part.
  * - A rate-limited page asks once more, when it was told it may.
  */
 export async function loadThenRefresh<T>(
   url: string,
   options: LoadOptions,
-  { freshMs, isOld, show }: Showing<T>,
+  { freshMs, isOld, fillGaps, show }: Showing<T>,
 ): Promise<void> {
   const wait = options.wait ?? pause;
   const oldCopy = (answer: Answer<T>) => answer.data !== null && isOld(answer.data, answer.ageMs);
@@ -194,6 +197,7 @@ export async function loadThenRefresh<T>(
   /** Nothing on screen, or something old: worth asking more than once. */
   let wanting = last === null || oldCopy(last);
   let shown = last !== null;
+  let best: T | null = last?.data ?? null;
   let waitedForLimit = false;
   const delays = [0, ...ASK_AGAIN_MS];
   while (delays.length > 0) {
@@ -205,6 +209,8 @@ export async function loadThenRefresh<T>(
     if (!answer) return;
 
     if (answer.data) {
+      if (best && fillGaps) answer.data = fillGaps(answer.data, best);
+      best = answer.data;
       keep(url, answer);
       wanting = oldCopy(answer);
       show(answer, wanting);

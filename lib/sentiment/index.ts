@@ -1,4 +1,6 @@
 import cache from '@/lib/cache';
+import { sharedAcrossServers } from '@/lib/cache/shared';
+import { formatExchangeDateTime } from '@/lib/format';
 import { ConfidenceLevel, NewsItem, Provenance } from '@/types';
 import { describeOutage, logDetail } from '@/lib/errors';
 import { askProvider } from '@/lib/utils/ask-provider';
@@ -31,6 +33,12 @@ const NEWS_TTL_MS = 60 * 60 * 1000;
 const NEWS_EMPTY_TTL_MS = 5 * 60 * 1000;
 /** Market headlines go out of date within a session. */
 const MARKET_NEWS_TTL_MS = 15 * 60 * 1000;
+/** A stored reading past its time is being replaced as it is answered. */
+const NEWS_REPLACED_TTL_MS = 2 * 1000;
+/** Older than this, a new reading is waited for rather than fetched behind the old one. */
+const NEWS_TOO_OLD_MS = 6 * 60 * 60 * 1000;
+/** If Google News stops answering, yesterday's headlines beat none. */
+const NEWS_STALE_TTL_MS = 24 * 60 * 60 * 1000;
 export const MAX_ARTICLES = 8;
 
 /** Below this many retrieved articles we report no tone at all. */
@@ -1040,13 +1048,11 @@ export interface CompanyNewsResult {
   state: 'ok' | 'empty' | 'unavailable';
   tone: ToneReading;
   toneMethod: ToneMethod;
+  /** An older reading, answered while a new one is fetched. Worth asking again soon. */
+  beingReplaced: boolean;
   provenance: Provenance;
 }
 
-/**
- * Retrieve recent articles about a company, or the general market when no
- * company is in context.
- */
 /** The articles about this company, or about the market, newest first. */
 function collectNews(articles: ParsedArticle[], context: CompanyContext): NewsItem[] {
   // Every search's results together, before the cut to MAX_ARTICLES, so a slot
@@ -1070,41 +1076,9 @@ function collectNews(articles: ParsedArticle[], context: CompanyContext): NewsIt
     .sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate));
 }
 
-export async function getNews(context: CompanyContext): Promise<CompanyNewsResult> {
-  const key = newsCacheKey(context?.symbol ?? 'market');
+/** Search Google News, choose the headlines, and read their tone. */
+async function readNews(context: CompanyContext): Promise<CachedNews> {
   const warnings: string[] = [];
-
-  const cached = cache.getEntry<CachedNews>(key);
-  increment('finalysis_cache_events_total', {
-    cache: 'news',
-    event: cached ? 'hit' : 'miss',
-  });
-  if (cached) {
-    const items = cached.data.items;
-    const retrieved = items.filter((item) => !item.synthetic);
-    const scored =
-      cached.data.scores ??
-      retrieved
-        .map((item) => item.sentimentScore)
-        .filter((score): score is number => typeof score === 'number');
-
-    return {
-      items,
-      state: cached.data.state,
-      tone: summariseTone(scored, scored.length),
-      toneMethod: cached.data.toneMethod,
-      provenance: buildProvenance({
-        cacheHit: true,
-        lastUpdated: cached.data.fetchedAt,
-        confidenceLevel: 'medium',
-        // Only the original fetch's failures are re-emitted. A cache hit is
-        // not a failure, and listing it under "what went wrong" turned normal
-        // operation into an error state.
-        warnings: cached.data.warnings,
-      }),
-    };
-  }
-
   let articles: ParsedArticle[] = [];
   let answered = false;
   let market: ReturnType<typeof pickMarketHeadlines> | null = null;
@@ -1137,33 +1111,99 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
     .map((item) => item.sentimentScore)
     .filter((score): score is number => typeof score === 'number');
 
-  const fetchedAt = new Date().toISOString();
-  const state = items.length > 0
-    ? 'ok'
-    : answered ? 'empty' : 'unavailable';
-  // Cache misses too, briefly, so an uncovered symbol cannot fan out requests.
-  cache.set(
-    key,
-    { items, fetchedAt, warnings, state, scores: market ? scores : undefined, toneMethod },
-    items.length === 0 ? NEWS_EMPTY_TTL_MS : context ? NEWS_TTL_MS : MARKET_NEWS_TTL_MS
-  );
+  return {
+    items,
+    fetchedAt: new Date().toISOString(),
+    warnings,
+    state: items.length > 0 ? 'ok' : answered ? 'empty' : 'unavailable',
+    scores: market ? scores : undefined,
+    toneMethod,
+  };
+}
 
-  const tone = summariseTone(scores, scores.length);
+/** Everyone who wants the same headlines at the same moment shares one search. */
+const readOnce = (context: CompanyContext) =>
+  cache.dedupe(newsCacheKey(context?.symbol ?? 'market'), () => readNews(context));
 
-  if (items.length === 0) {
+/** A full list, read by the model. Anything less is tried again, not shared. */
+const isComplete = (news: CachedNews) =>
+  news.state === 'ok' && news.warnings.length === 0 && news.toneMethod === 'model';
+
+const readShared = {
+  company: sharedAcrossServers('news_company_v1', NEWS_TTL_MS / 1000, readOnce, isComplete),
+  market: sharedAcrossServers('news_market_v1', MARKET_NEWS_TTL_MS / 1000, readOnce, isComplete),
+};
+
+function answer(news: CachedNews, cacheHit: boolean, beingReplaced = false): CompanyNewsResult {
+  const scores =
+    news.scores ??
+    news.items.map((item) => item.sentimentScore).filter((score): score is number => typeof score === 'number');
+
+  return {
+    items: news.items,
+    state: news.state,
+    tone: summariseTone(scores, scores.length),
+    toneMethod: news.toneMethod,
+    beingReplaced,
+    provenance: buildProvenance({
+      cacheHit,
+      lastUpdated: news.fetchedAt,
+      confidenceLevel: cacheHit ? 'medium' : news.items.length === 0 ? 'unavailable' : 'high',
+      // Only what went wrong when the headlines were read. An answer from the
+      // cache is not a failure.
+      warnings: news.warnings,
+    }),
+  };
+}
+
+/** The same headlines, with a sentence saying they are not new. */
+const notRefreshed = (news: CachedNews): CachedNews => ({
+  ...news,
+  warnings: [`Headlines could not be refreshed. These were read on ${formatExchangeDateTime(news.fetchedAt)}.`],
+});
+
+/**
+ * Recent articles about a company, or about the market when none is given.
+ *
+ * Headlines already read are never given up for an outage: this server's own
+ * copy is tried first, then the one all servers share, then Google News.
+ */
+export async function getNews(context: CompanyContext): Promise<CompanyNewsResult> {
+  const key = newsCacheKey(context?.symbol ?? 'market');
+  const ttl = context ? NEWS_TTL_MS : MARKET_NEWS_TTL_MS;
+
+  const cached = cache.getEntry<CachedNews>(key);
+  increment('finalysis_cache_events_total', { cache: 'news', event: cached ? 'hit' : 'miss' });
+  if (cached) return answer(cached.data, true, cached.ttl === NEWS_REPLACED_TTL_MS);
+
+  const last = cache.getStale<CachedNews>(key)?.data;
+  const askedAt = Date.now();
+  let news = await readShared[context ? 'company' : 'market'](context);
+  let ageMs = askedAt - Date.parse(news.fetchedAt);
+
+  if (ageMs > NEWS_TOO_OLD_MS) {
+    const fresh = await readOnce(context);
+    news = fresh.items.length > 0 ? fresh : notRefreshed(news);
+    ageMs = 0;
+  } else if (news.state === 'unavailable' && last && last.items.length > 0) {
+    news = notRefreshed(last);
+  }
+
+  if (news.items.length === 0) {
     increment('finalysis_degraded_responses_total', { reason: 'news_unavailable' });
   }
 
-  return {
-    items,
-    state,
-    tone,
-    toneMethod,
-    provenance: buildProvenance({
-      cacheHit: false,
-      lastUpdated: fetchedAt,
-      confidenceLevel: items.length === 0 ? 'unavailable' : 'high',
-      warnings,
-    }),
-  };
+  const beingReplaced = ageMs > ttl;
+  cache.set(
+    key,
+    news,
+    beingReplaced
+      ? NEWS_REPLACED_TTL_MS
+      : // Cache misses too, briefly, so an uncovered symbol cannot fan out requests.
+        news.items.length === 0 || Date.parse(news.fetchedAt) < askedAt - ttl
+        ? NEWS_EMPTY_TTL_MS
+        : ttl,
+    { staleTtl: NEWS_STALE_TTL_MS }
+  );
+  return answer(news, Date.parse(news.fetchedAt) < askedAt, beingReplaced);
 }

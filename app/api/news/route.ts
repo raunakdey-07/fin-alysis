@@ -16,6 +16,8 @@ export interface NewsPayload {
   tone: ToneReading;
   /** What read the headlines: the language model, or the word list in its place. */
   toneMethod: ToneMethod;
+  /** Set on an older reading that is being replaced: ask again in a few seconds. */
+  beingReplaced?: boolean;
 }
 
 export async function GET(request: NextRequest) {
@@ -57,16 +59,32 @@ export async function GET(request: NextRequest) {
             }))
         : retrieved.slice(0, limit);
 
+    // "No answer" goes out as an error, so the CDN keeps the headlines it holds
+    // instead of storing their absence for everyone. An older reading is not
+    // stored either, because a newer one is seconds away.
+    const outage = result.state === 'unavailable';
     const body: ApiResponse<NewsPayload> = {
-      success: true,
-      data: { items, state: result.state, tone: result.tone, toneMethod: result.toneMethod },
+      success: !outage,
+      ...(outage ? { error: 'Google News did not answer.', errorCode: 'DATA_UNAVAILABLE' } : {}),
+      data: {
+        items,
+        state: result.state,
+        tone: result.tone,
+        toneMethod: result.toneMethod,
+        ...(result.beingReplaced ? { beingReplaced: true } : {}),
+      },
       timestamp: new Date().toISOString(),
       provenance: result.provenance,
     };
 
     return NextResponse.json(body, {
-      status: 200,
-      headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400' },
+      status: outage ? 503 : 200,
+      headers: {
+        'Cache-Control':
+          outage || result.beingReplaced
+            ? 'no-store'
+            : 'public, s-maxage=300, stale-while-revalidate=86400, stale-if-error=86400',
+      },
     });
   } catch (error) {
     console.warn(logDetail('news', error));

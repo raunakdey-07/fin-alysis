@@ -17,7 +17,7 @@ import type { ApiResponse, Provenance, StockFundamentals, StockPrice } from '@/t
  * a day, and fetches a new one behind it. The page marks an old copy as old and
  * asks again, so nobody waits for three providers to see the page.
  */
-const CACHE_CONTROL = 'public, s-maxage=120, stale-while-revalidate=86400';
+const CACHE_CONTROL = 'public, s-maxage=120, stale-while-revalidate=86400, stale-if-error=86400';
 
 function mergeWarnings(...sources: (Provenance['warnings'] | undefined)[]): string[] | undefined {
   const merged = sources.flatMap((source) => source ?? []);
@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
         provenance: {
           source: `${quoteResult.provenance.source} + ${fundamentalsResult.provenance.source}`,
           lastUpdated: null,
-          cacheTTL: '10m / 1d',
+          cacheTTL: '30m / 1d',
           cacheHit: false,
           confidenceLevel: 'unavailable',
           warnings,
@@ -100,8 +100,13 @@ export async function GET(request: NextRequest) {
       fundamentalsProvenance: fundamentalsResult.provenance,
     };
 
+    // Half an answer is worth showing to whoever asked, and no more than that. A
+    // 200 would replace the whole answer the CDN is holding, for everyone, for a
+    // day. On an error it keeps its own copy and tries again.
+    const outage = quoteResult.outage || fundamentalsResult.outage;
     const body: ApiResponse<MetricsPayload> = {
-      success: true,
+      success: !outage,
+      ...(outage ? { error: 'One of the sources did not answer.', errorCode: 'PARTIAL_DATA' } : {}),
       data: payload,
       timestamp: new Date().toISOString(),
       listedName,
@@ -109,7 +114,7 @@ export async function GET(request: NextRequest) {
         source: `${quoteResult.provenance.source} + ${fundamentalsResult.provenance.source}`,
         // The price is the fastest-moving input, so it sets the headline time.
         lastUpdated: quoteResult.provenance.lastUpdated,
-        cacheTTL: '10m / 1d',
+        cacheTTL: '30m / 1d',
         cacheHit: quoteResult.provenance.cacheHit && fundamentalsResult.provenance.cacheHit,
         confidenceLevel: !quoteResult.price
           ? 'low'
@@ -123,7 +128,12 @@ export async function GET(request: NextRequest) {
       },
     };
 
-    return NextResponse.json(body, { status: 200, headers: { 'Cache-Control': CACHE_CONTROL } });
+    return NextResponse.json(
+      body,
+      outage
+        ? { status: 503, headers: { 'Cache-Control': 'no-store' } }
+        : { status: 200, headers: { 'Cache-Control': CACHE_CONTROL } }
+    );
   } catch (error) {
     console.warn(logDetail('fundamentals', error));
     return failure(500, describeOutage('fundamentals', error), 'INTERNAL_ERROR');

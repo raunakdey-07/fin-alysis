@@ -11,25 +11,28 @@ export async function GET(request: NextRequest) {
 
   try {
     const { market, provenance } = await getMarket();
+    // The last reading, standing in for an answer. Sent as an error, so the CDN
+    // keeps its own copy and asks again instead of storing this one.
+    const outage = market === null || Boolean(market.stale);
     const body: ApiResponse<MarketPayload | null> = {
-      success: market !== null,
+      success: !outage,
       data: market,
       timestamp: new Date().toISOString(),
       provenance,
-      ...(market ? {} : { error: 'Market figures could not be retrieved right now.', errorCode: 'DATA_UNAVAILABLE' }),
+      ...(!outage ? {} : { error: 'Market figures could not be retrieved right now.', errorCode: 'DATA_UNAVAILABLE' }),
     };
 
     return NextResponse.json(body, {
-      status: market ? 200 : 503,
+      status: outage ? 503 : 200,
       headers: {
         // Shared by every visitor, so a busy minute costs the provider one read.
         // For up to a day the CDN answers at once with its last copy and fetches
         // a new one behind it. The page marks an old copy and asks again.
-        'Cache-Control': !market
+        'Cache-Control': outage
           ? 'no-store'
           : market.session === 'open'
-            ? 'public, s-maxage=60, stale-while-revalidate=86400'
-            : 'public, s-maxage=300, stale-while-revalidate=86400',
+            ? 'public, s-maxage=60, stale-while-revalidate=86400, stale-if-error=86400'
+            : 'public, s-maxage=300, stale-while-revalidate=86400, stale-if-error=86400',
       },
     });
   } catch (error) {

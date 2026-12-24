@@ -127,6 +127,11 @@ export function describeOutage(scope: Scope, error: unknown): string {
   }
 }
 
+/** The provider answered that it does not have this, which is not an outage. */
+export function hasNoRecord(error: unknown): boolean {
+  return error instanceof Unavailable || (error instanceof Error && classify(error.message) === 'not-found');
+}
+
 /** Kept server-side for logs; never serialised into an API response. */
 export function logDetail(scope: Scope, error: unknown): string {
   const message = error instanceof Error ? error.message : String(error ?? '');

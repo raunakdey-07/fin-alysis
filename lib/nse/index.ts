@@ -1,6 +1,6 @@
 import { ConfidenceLevel, Provenance, StockPrice } from '@/types';
 import cache from '@/lib/cache';
-import { describeOutage, isWorthRetrying, logDetail, RateLimited } from '@/lib/errors';
+import { describeOutage, hasNoRecord, isWorthRetrying, logDetail, RateLimited } from '@/lib/errors';
 import { getDailyPricesSnapshot, MAX_SNAPSHOT_AGE_MS, StoredQuote } from '@/lib/nse/daily-prices';
 import { fetchYahooQuote } from '@/lib/yahoo';
 import { increment, setGauge } from '@/lib/observability/metrics';
@@ -106,6 +106,8 @@ function buildProvenance(params: {
 export interface QuoteResult {
   price: StockPrice | null;
   provenance: Provenance;
+  /** Yahoo Finance did not answer, so this is an older price or none. */
+  outage: boolean;
 }
 
 function toPrice(quote: StoredQuote, freshness: StockPrice['freshness']): StockPrice {
@@ -159,10 +161,12 @@ export async function fetchNSEQuote(
         lastUpdated: cached.data.quotedAt ?? cached.data.fetchedAt,
         confidenceLevel: ageMs > 5 * 60 * 1000 ? 'medium' : 'high',
       }),
+      outage: false,
     };
   }
 
   let liveError: string | null = null;
+  let outage = true;
 
   try {
     if (!canRequest()) {
@@ -189,10 +193,12 @@ export async function fetchNSEQuote(
         // provider quote, but it is not a current price.
         confidenceLevel: ageMs !== null && ageMs > 20 * 60 * 60 * 1000 ? 'medium' : 'high',
       }),
+      outage: false,
     };
   } catch (error) {
     console.warn(logDetail('price', error));
     liveError = describeOutage('price', error);
+    outage = !hasNoRecord(error);
     increment('finalysis_upstream_requests_total', {
       provider: 'price',
       result: error instanceof Error && error.name === 'RateLimited' ? 'rate_limited' : 'error',
@@ -210,6 +216,7 @@ export async function fetchNSEQuote(
         confidenceLevel: 'unavailable',
         warnings: [liveError ?? 'Live pricing could not be retrieved.'],
       }),
+      outage,
     };
   }
 
@@ -249,6 +256,7 @@ export async function fetchNSEQuote(
         confidenceLevel: 'low',
         warnings: [`${liveError} Showing the last price we retrieved.`],
       }),
+      outage,
     };
   }
 
@@ -269,6 +277,7 @@ export async function fetchNSEQuote(
           `${liveError} Showing the most recent end-of-day close.`,
         ],
       }),
+      outage,
     };
   }
 
@@ -282,5 +291,6 @@ export async function fetchNSEQuote(
       confidenceLevel: 'unavailable',
       warnings: [liveError ?? 'Live pricing could not be retrieved.'],
     }),
+    outage,
   };
 }
