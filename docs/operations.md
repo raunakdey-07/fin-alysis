@@ -1,0 +1,77 @@
+# Running it
+
+## Settings
+
+Copy `.env.example` to `.env.local`. None is needed to try the app.
+
+| Variable | Needed for | What it is |
+| --- | --- | --- |
+| `CRON_SECRET` | The closing-price job | The token the job must present. Without it the job answers 503 and does not run. |
+| `KV_REDIS_URL` | The closing-price job | Where the closes are stored. `REDIS_URL` works too. |
+| `NEXT_PUBLIC_SITE_URL` | Your own address | Used in links and the sitemap. Defaults to the live site. |
+| `TRUSTED_PROXY_HOPS` | Running behind your own proxy | How many proxies add to `X-Forwarded-For`. Not needed on Vercel. |
+
+Outside Vercel, with `TRUSTED_PROXY_HOPS` unset, forwarding headers are ignored
+because the reader can write them. All readers then share one limit.
+
+## Deployment
+
+The site runs on Vercel. One setting is not in the repository: **the Install Command
+must be pnpm, or unset.** With npm, Vercel ignores `pnpm-lock.yaml` and deploys
+versions that CI never tested. If a build log says `Running "install" command: npm
+install`, fix it in the project's settings.
+
+Node is pinned to 22, in `package.json`, CI and the container.
+
+To run it in a container or a local Kubernetes cluster, see
+[`deploy/`](../deploy/README.md).
+
+## Is the data still arriving?
+
+Tests use stored pages, so they stay green when a source changes its layout. Two
+other checks cover that:
+
+- **The live check** (`.github/workflows/live-check.yml`) runs every weekday after
+  the close. It asks the live site for its settings, a price, company figures, news
+  and the Sensex's close. When one is missing it opens an issue, and it closes the
+  issue when the data is back. Run it by hand from the Actions tab, or with
+  `node scripts/check-live-site.mjs`.
+- **`pnpm run check:providers`** reads the real pages with the real parsers. It is not
+  in CI, because a source having a bad day should not turn a pull request red. Run
+  it when something looks wrong.
+
+Stored company figures could hide a broken source, so the live check also looks at
+when they were read. Over two days old means that reading them has stopped working.
+
+## The closing-price job
+
+`vercel.json` runs `/api/cron/update-prices` at 10:45 UTC, Monday to Friday. Each run
+reads 300 companies, starting where the last run stopped, and adds them to the
+stored closes. A full round takes about nine weekdays. A close older than three weeks
+is not used, and one without a readable time is refused.
+
+## The stock list
+
+`.github/workflows/stocks-sync.yml` runs every Monday at 06:53 IST, and from the
+Actions tab. It opens or updates one pull request with what was added, removed or
+could not be given a sector.
+
+- **New companies** get their industry from their Screener.in page. One without a
+  recognisable sector goes under "Other" and is named in the pull request. Give it a
+  sector in `SECTOR_OVERRIDES` in `scripts/sync-nse-symbols.mjs`.
+- **Renamed companies** keep the old name as a search word.
+- **Nifty 50 members** are refreshed in the same run. NSE changes them in March and
+  September.
+- **If NSE's list comes back under 90% of the current one**, nothing is written.
+- **The workflow needs** "Allow GitHub Actions to create and approve pull requests"
+  under Settings, Actions, General.
+- **GitHub does not start CI** on a pull request opened by a workflow. Close and
+  reopen it to run the checks.
+
+By hand:
+
+```bash
+pnpm run stocks:sync --dry-run   # show what would change
+pnpm run stocks:sync
+pnpm run stocks:validate
+```
