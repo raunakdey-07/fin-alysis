@@ -39,7 +39,8 @@ export function VerdictSection({
 }) {
   if (loading) {
     return (
-      <section aria-label="Screening readings" className="min-h-80 bg-sunk py-12 sm:py-16">
+      // About as tall as the readings are, so the sections below hardly move.
+      <section aria-label="Screening readings" className="min-h-144 bg-sunk py-12 sm:py-16 lg:min-h-105">
         <p className="mx-auto w-full max-w-6xl px-5 text-base text-ink-quiet sm:px-8" role="status">
           Working out the screening picture…
         </p>
