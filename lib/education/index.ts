@@ -60,7 +60,7 @@ export const EXPLANATIONS: Record<EducationKey, Explanation> = {
     name: 'Recent signals',
     meaning: 'The average of the readings listed here. Above 50 means the shares have been holding up.',
     caution:
-      'A good company near its 52-week low scores low. News tone only counts words, so it can misread a headline.',
+      'A good company near its 52-week low scores low. News tone comes from the headlines, not the articles, and can misread one.',
   },
   marketMood: {
     name: 'Market mood',
