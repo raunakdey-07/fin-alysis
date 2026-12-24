@@ -1,10 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { guardRateLimit } from '@/lib/api';
-import { extractSymbol, isSymbolInSector, resolveSymbol } from '@/lib/symbol-resolver';
+import {
+  companyPart,
+  extractSymbol,
+  isSymbolInSector,
+  namesakes,
+  namesAnIndex,
+  resolveSymbol,
+} from '@/lib/symbol-resolver';
 import type { ApiResponse, StockSearchSuggestion } from '@/types';
 
 const MIN_QUERY_LENGTH = 2;
-const SEARCH_CACHE_CONTROL = 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400';
+const MOST_SUGGESTIONS = 8;
+/** The stock list only changes with a deployment, which empties the CDN too. */
+const SEARCH_CACHE_CONTROL = 'public, max-age=300, s-maxage=86400';
 
 function toSuggestion(payload: {
   symbol: string;
@@ -60,7 +69,19 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const directSymbol = extractSymbol(query);
+  if (namesAnIndex(query)) {
+    return respond({
+      success: true,
+      data: [],
+      error: 'This box finds companies. The Nifty 50 and the Sensex are on the Market page.',
+      errorCode: 'NOT_IN_DATASET',
+      timestamp: new Date().toISOString(),
+      provenance: provenanceFor('Local ticker dataset (no match)', 'high'),
+    });
+  }
+
+  const company = companyPart(query);
+  const directSymbol = extractSymbol(company);
 
   if (directSymbol) {
     if (!isSymbolInSector(directSymbol, sector)) {
@@ -87,6 +108,7 @@ export async function GET(request: NextRequest) {
           sector: resolved.sector ?? 'Other',
           industry: resolved.industry,
         }),
+        ...namesakes(company, directSymbol, sector).map(toSuggestion),
       ],
       message: `Showing ${name}`,
       timestamp: new Date().toISOString(),
@@ -94,7 +116,7 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const resolution = resolveSymbol(query, { sector, limit: 5 });
+  const resolution = resolveSymbol(company, { sector, limit: MOST_SUGGESTIONS });
 
   if (resolution.type === 'exact' || resolution.type === 'confident') {
     const suggestion =
@@ -109,7 +131,9 @@ export async function GET(request: NextRequest) {
 
     return respond({
       success: true,
-      data: suggestion ? [suggestion] : [],
+      data: suggestion
+        ? [suggestion, ...namesakes(company, suggestion.symbol, sector).map(toSuggestion)]
+        : [],
       message: resolution.message,
       timestamp: new Date().toISOString(),
       provenance: provenanceFor('Local ticker dataset (name or alias match)', 'high'),

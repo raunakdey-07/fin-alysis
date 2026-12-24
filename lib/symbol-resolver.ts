@@ -5,6 +5,7 @@
  * Deterministic, fast, no external API dependencies
  */
 
+import nifty50 from '@/data/nifty50.json';
 import stocksIndex from '@/data/stocks.json';
 
 export interface SymbolEntry {
@@ -435,6 +436,49 @@ const normalizedEntries: NormalizedSymbolEntry[] = symbols.map((entry) => {
     return entry ? inSector(entry, canonicalSector) : false;
   }
 
+const NIFTY_50 = new Set(nifty50.symbols.map((symbol) => `${symbol}.NS`));
+
+/** Among equally good matches, the companies most people mean, then by name. */
+function byProminence(a: { symbol: string; name: string }, b: { symbol: string; name: string }): number {
+  return Number(NIFTY_50.has(b.symbol)) - Number(NIFTY_50.has(a.symbol)) || a.name.localeCompare(b.name);
+}
+
+const MARKET_WORDS = /\s+(?:shares?|stocks?|prices?|today|live|news|results?|nse|bse)$/i;
+
+/**
+ * The company in "ITC share price today", which is how people search the web.
+ *
+ * Without this, those words were matched against company names: "ITC share
+ * price" opened VL E-Governance, and "HDFC Bank share price" found nothing.
+ */
+export function companyPart(query: string): string {
+  let rest = query.trim();
+  if (normalizedEntries.some((entry) => entry.normalizedName === normalize(rest))) return rest;
+  while (MARKET_WORDS.test(rest)) rest = rest.replace(MARKET_WORDS, '');
+  return rest;
+}
+
+/** Whether the search is for an index, which the market page shows. */
+export const namesAnIndex = (query: string): boolean => /\b(?:nifty|sensex)\b/i.test(query);
+
+/**
+ * Other companies whose name starts with the same words: HDFC Life, for "hdfc".
+ * The first match is still the answer. These say that it is not the only one.
+ */
+export function namesakes(query: string, found: string, sector?: string, limit = 7): SymbolEntry[] {
+  const start = `${normalize(query)} `;
+  if (start.length < 3) return [];
+  return resolveCandidatesBySector(sector)
+    .candidates.filter(
+      (entry) =>
+        entry.symbol !== found &&
+        [entry.normalizedName, ...entry.normalizedAliases].some((name) => name.startsWith(start))
+    )
+    .sort(byProminence)
+    .slice(0, limit)
+    .map((entry) => rawBySymbol.get(entry.symbol.toUpperCase())!);
+}
+
 /**
  * Resolve human input to NSE symbol(s)
  * 
@@ -482,7 +526,7 @@ export function resolveSymbol(query: string, options: ResolveSymbolOptions = {})
       type: 'suggestions',
       message: 'Multiple results found. Please select:',
       suggestions: formatSuggestions(
-        [...aliasMatches].sort((a, b) => a.name.localeCompare(b.name)),
+        [...aliasMatches].sort(byProminence),
         limit
       ),
     };
@@ -532,7 +576,7 @@ export function resolveSymbol(query: string, options: ResolveSymbolOptions = {})
     .filter((item): item is { entry: NormalizedSymbolEntry; score: number } => item !== null)
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
-      return a.entry.name.localeCompare(b.entry.name);
+      return byProminence(a.entry, b.entry);
     });
 
   if (partialMatches.length === 1) {
@@ -580,7 +624,7 @@ export function resolveSymbol(query: string, options: ResolveSymbolOptions = {})
   meaningful.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     if (a.distance !== b.distance) return a.distance - b.distance;
-    return a.entry.name.localeCompare(b.entry.name);
+    return byProminence(a.entry, b.entry);
   });
 
   // If top candidate is clearly better and sufficiently strong, return as confident
