@@ -11,6 +11,7 @@ export interface DataSourcesFacts {
   figuresDate: string | null;
   /** When the company figures were read, already formatted. */
   fetchedOn: string | null;
+  loading?: boolean;
 }
 
 /** The provider's name without the note some carry: "Screener.in (public company page)". */
@@ -38,6 +39,6 @@ export function describeDataSources(facts: DataSourcesFacts): string[] {
       : 'Price: not retrieved.',
     facts.figuresDate || facts.fetchedOn
       ? `Company figures: ${figures.join(', ')}.`
-      : 'Company figures: not retrieved.',
+      : `Company figures: ${facts.loading ? 'on their way' : 'not retrieved'}.`,
   ];
 }

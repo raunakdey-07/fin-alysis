@@ -3,7 +3,15 @@
  * timeout, and a timeout page threw away good news.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { describeLoadFailure, keptAnswer, loadAnswer, loadThenRefresh, readApiBody } from '@/components/home/page-load';
+import {
+  describeLoadFailure,
+  keptAnswer,
+  loadAnswer,
+  loadIfSlow,
+  loadThenRefresh,
+  PATIENCE_MS,
+  readApiBody,
+} from '@/components/home/page-load';
 
 const URLS = { metrics: '/api/metrics?symbol=ITC', news: '/api/news?symbol=ITC&limit=8' };
 const NEWS_OK = { success: true, data: { items: [{ title: 'ITC shares rise' }], state: 'ok' }, timestamp: 't' };
@@ -263,5 +271,36 @@ describe('the name in the stock list', () => {
       json(503, { success: false, data: null, errorCode: 'DATA_UNAVAILABLE', listedName: 'ITC Limited' })) as typeof fetch;
     const answer = await loadAnswer(URLS.metrics, { signal: new AbortController().signal, fetchImpl });
     expect(answer).toMatchObject({ data: null, listedName: 'ITC Limited' });
+  });
+});
+
+describe('the price, while the company figures take long', () => {
+  const PRICE = { success: true, data: { price: 304 }, listedName: 'ITC Limited', timestamp: 't' };
+
+  /** `waiting` says, each time it is asked, whether the whole answer is still missing. */
+  async function run(waiting: boolean[], reply = () => json(200, PRICE)) {
+    const fetchImpl = vi.fn(async () => reply()) as unknown as typeof fetch;
+    const shown: unknown[] = [];
+    const waits: number[] = [];
+    await loadIfSlow<{ price: number }>(
+      '/api/nse/quote?symbol=ITC',
+      { signal: new AbortController().signal, fetchImpl, wait: async (ms) => void waits.push(ms) },
+      () => waiting.shift() ?? false,
+      (answer) => shown.push([answer.data?.price, answer.listedName])
+    );
+    return { shown, waits, asked: vi.mocked(fetchImpl).mock.calls.length };
+  }
+
+  it('is asked for by itself, and shown with the company name', async () => {
+    expect(await run([true, true])).toEqual({ shown: [[304, 'ITC Limited']], waits: [PATIENCE_MS], asked: 1 });
+  });
+  it('costs no request when the whole answer was quick', async () => {
+    expect(await run([false])).toMatchObject({ shown: [], asked: 0 });
+  });
+  it('does not replace the whole answer when that arrives first', async () => {
+    expect(await run([true, false])).toMatchObject({ shown: [], asked: 1 });
+  });
+  it('shows nothing when it is not there either', async () => {
+    expect(await run([true, true], () => failure(503, 'PRICE_UNAVAILABLE'))).toMatchObject({ shown: [] });
   });
 });

@@ -27,6 +27,11 @@ describe('the data sources list', () => {
     ).toEqual(['Price: not retrieved.', 'Company figures: not retrieved.']);
   });
 
+  it('says the figures are on their way while they are', () => {
+    const waiting = { ...facts, figuresSource: null, basis: null, figuresDate: null, fetchedOn: null, loading: true };
+    expect(describeDataSources(waiting)[1]).toBe('Company figures: on their way.');
+  });
+
   it('says no lookup was made for a ticker outside the list', () => {
     expect(describeDataSources({ ...facts, unknownSymbol: true })[0]).toMatch(/^No lookup was made\./);
   });

@@ -19,6 +19,9 @@ export function companyUrls(ticker: string): PageUrls {
   return { figures: `/api/metrics?symbol=${symbol}`, news: `/api/news?symbol=${symbol}&limit=8` };
 }
 
+/** The price alone, for when the company's figures keep it waiting. */
+export const priceUrl = (ticker: string) => `/api/nse/quote?symbol=${encodeURIComponent(ticker)}`;
+
 type EarlyWindow = { __early?: Record<string, Promise<Response>> };
 
 /**

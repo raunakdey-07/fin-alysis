@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { failure, guardRateLimit, guardSymbol } from '@/lib/api';
 import { describeOutage, logDetail } from '@/lib/errors';
 import { fetchNSEQuote } from '@/lib/nse';
+import { getSymbolEntry } from '@/lib/symbol-resolver';
 import type { ApiResponse, StockPrice } from '@/types';
 
 export async function GET(request: NextRequest) {
@@ -10,6 +11,8 @@ export async function GET(request: NextRequest) {
 
   const { symbol, error } = guardSymbol(request, { required: true });
   if (error || !symbol) return error ?? failure(400, 'Symbol is required', 'VALIDATION_ERROR');
+
+  const listedName = getSymbolEntry(symbol)?.name;
 
   try {
     const { price, provenance } = await fetchNSEQuote(symbol);
@@ -21,6 +24,7 @@ export async function GET(request: NextRequest) {
         error: `No price is available for ${symbol} right now.`,
         errorCode: 'PRICE_UNAVAILABLE',
         timestamp: new Date().toISOString(),
+        listedName,
         provenance,
       };
       return NextResponse.json(body, { status: 503 });
@@ -30,6 +34,7 @@ export async function GET(request: NextRequest) {
       success: true,
       data: price,
       timestamp: new Date().toISOString(),
+      listedName,
       provenance,
     };
 
