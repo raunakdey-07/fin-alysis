@@ -9,6 +9,7 @@ import { FigureScales } from "./figure-scales";
 import { companyDisplayName, documentTitle, setDocumentTitle } from "./navigation";
 import { NewsSection } from "./news-section";
 import { companyUrls } from "./early-requests";
+import { keepFigures, keepHeadlines } from "./fill-gaps";
 import { describeLoadFailure, keptAnswer, loadThenRefresh, type Answer } from "./page-load";
 import { ResearchLinks } from "./research-links";
 import { SignalsPanel } from "./signals-panel";
@@ -24,7 +25,7 @@ const OLD_FIGURES_MS = 10 * MINUTE_MS;
 const OLD_NEWS_MS = 30 * MINUTE_MS;
 
 const figuresAreOld = (_: MetricsPayload, ageMs: number) => ageMs > OLD_FIGURES_MS;
-const newsIsOld = (_: NewsPayload, ageMs: number) => ageMs > OLD_NEWS_MS;
+const newsIsOld = (news: NewsPayload, ageMs: number) => Boolean(news.beingReplaced) || ageMs > OLD_NEWS_MS;
 
 /**
  * An old copy still says its price was "live", because it was when the server
@@ -70,11 +71,13 @@ export function CompanyPage({ symbol }: { symbol: string }) {
     void loadThenRefresh<MetricsPayload>(figuresUrl, options, {
       freshMs: FRESH_FIGURES_MS,
       isOld: figuresAreOld,
+      fillGaps: keepFigures,
       show: setFigures,
     });
     void loadThenRefresh<NewsPayload>(newsUrl, options, {
       freshMs: FRESH_NEWS_MS,
       isOld: newsIsOld,
+      fillGaps: keepHeadlines,
       show: setHeadlines,
     });
 

@@ -52,7 +52,8 @@ async function get(path) {
     signal: AbortSignal.timeout(60_000),
   });
   const body = await response.json().catch(() => null);
-  if (!response.ok || body === null) {
+  // A source that did not answer gives a 503 with whatever the others said.
+  if (body === null || (!response.ok && !body.data)) {
     throw new Error(`${path} answered ${response.status}${body?.error ? `: ${body.error}` : ''}`);
   }
   return body;

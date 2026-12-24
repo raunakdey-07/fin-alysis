@@ -8,6 +8,7 @@ import { RESEARCH_HOMES } from "@/lib/research-links";
 import { DEFAULT_TITLE, rememberNames, setDocumentTitle } from "@/components/home/navigation";
 import { NewsSection } from "@/components/home/news-section";
 import { MARKET_URLS } from "@/components/home/early-requests";
+import { keepHeadlines } from "@/components/home/fill-gaps";
 import { keptAnswer, loadThenRefresh } from "@/components/home/page-load";
 import { LinkGrid } from "@/components/home/research-links";
 import { IndexPanel } from "./index-reading";
@@ -57,7 +58,8 @@ export function MarketPage({ ready }: { ready: boolean }) {
       });
       void loadThenRefresh<NewsPayload>(MARKET_URLS.news, options, {
         freshMs: FRESH_NEWS_MS,
-        isOld: (_, ageMs) => ageMs > OLD_NEWS_MS,
+        isOld: (news, ageMs) => Boolean(news.beingReplaced) || ageMs > OLD_NEWS_MS,
+        fillGaps: keepHeadlines,
         show: setHeadlines,
       });
     };

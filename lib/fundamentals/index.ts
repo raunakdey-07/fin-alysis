@@ -1,8 +1,8 @@
 import cache from '@/lib/cache';
 import { Provenance, StockFundamentals } from '@/types';
-import { describeOutage, logDetail } from '@/lib/errors';
+import { describeOutage, hasNoRecord, logDetail } from '@/lib/errors';
 import { askProvider } from '@/lib/utils/ask-provider';
-import { SHARED_TTL_S, sharedAcrossServers, type FundamentalsReading } from './shared';
+import { sharedAcrossServers } from '@/lib/cache/shared';
 import { isValidFundamentals } from './validate';
 import { getSymbolEntry } from '@/lib/symbol-resolver';
 import { increment } from '@/lib/observability/metrics';
@@ -16,6 +16,8 @@ import '@/lib/observability/definitions';
  * value reports "unavailable" instead of borrowing the neighbouring metric.
  */
 
+/** Figures change once a quarter, so one reading a day is plenty for all servers. */
+const SHARED_TTL_S = 24 * 60 * 60;
 // How long one server answers from its own memory before asking the cache all
 // servers share, which reads Screener.in again after a day.
 const FUNDAMENTALS_TTL_MS = 6 * 60 * 60 * 1000;
@@ -396,6 +398,13 @@ function buildProvenance(params: {
 export interface FundamentalsResult {
   fundamentals: StockFundamentals | null;
   provenance: Provenance;
+  /** Screener.in did not answer. False when it answered that it has no such company. */
+  outage: boolean;
+}
+
+interface FundamentalsReading {
+  fundamentals: StockFundamentals;
+  warnings: string[];
 }
 
 /**
@@ -521,7 +530,13 @@ async function readFundamentals(slug: string): Promise<FundamentalsReading> {
   }
 }
 
-const readShared = sharedAcrossServers(readFundamentals);
+const readShared = sharedAcrossServers(
+  'fundamentals_v3',
+  SHARED_TTL_S,
+  readFundamentals,
+  // The parent's figures standing in for the group's: try again next time.
+  (reading) => reading.warnings.length === 0
+);
 
 export async function fetchFundamentals(symbol: string): Promise<FundamentalsResult> {
   // v3: records carry `basis`, and group companies switched to consolidated
@@ -543,6 +558,7 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
         warnings: [],
         cacheAge: true,
       }),
+      outage: false,
     };
   }
 
@@ -579,6 +595,7 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
         warnings: reading.warnings,
         cacheAge: stored,
       }),
+      outage: false,
     };
   } catch (err) {
     console.warn(logDetail('fundamentals', err));
@@ -602,12 +619,14 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
           lastUpdated: new Date(stale.data.fetchedAt),
           warnings,
         }),
+        outage: true,
       };
     }
 
     return {
       fundamentals: null,
       provenance: buildProvenance({ cacheHit: false, lastUpdated: new Date(), warnings }),
+      outage: !hasNoRecord(err),
     };
   }
 }
