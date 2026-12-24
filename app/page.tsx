@@ -6,7 +6,7 @@ import { goTo, useHydrated, useLocationSymbol } from "@/components/home/location
 import { OpenSourceBand, SiteFooter } from "@/components/home/site-footer";
 import { SiteHeader } from "@/components/home/site-header";
 import { MarketPage } from "@/components/market/market-page";
-import { DisclaimerGate } from "@/components/disclaimer-modal";
+import { Notice } from "@/components/notice";
 
 /** The market when the address names no company, and that company when it does. */
 export default function Page() {
@@ -21,6 +21,8 @@ export default function Page() {
       >
         Skip to content
       </a>
+
+      <Notice />
 
       <div className="bg-field text-field-ink">
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
@@ -37,12 +39,6 @@ export default function Page() {
 
       <OpenSourceBand />
       <SiteFooter />
-
-      {/*
-        Rendered last so the dialog's own heading sits after the page heading in
-        the accessibility outline, whether or not the portal has mounted yet.
-      */}
-      <DisclaimerGate />
     </>
   );
 }

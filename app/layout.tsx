@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { EARLY_REQUESTS_SCRIPT } from "@/components/home/early-requests";
+import { NOTICE_SCRIPT } from "@/components/notice-text";
 import "./globals.css";
 
 /**
@@ -76,7 +77,7 @@ const structuredData = {
           name: "Does Fin-alysis give financial advice?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "No. Fin-alysis is an educational research tool. Its scores are arithmetic on a few published numbers, not recommendations, predictions, or target prices.",
+            text: "No. Fin-alysis is not registered with SEBI as an investment adviser or research analyst. Its scores are arithmetic on a few published numbers, not recommendations, predictions, or target prices.",
           },
         },
       ],
@@ -132,7 +133,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         a system font. The body rule in globals.css lists both faces.
       */}
       <body>
-        <script dangerouslySetInnerHTML={{ __html: EARLY_REQUESTS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: `${NOTICE_SCRIPT};${EARLY_REQUESTS_SCRIPT}` }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
