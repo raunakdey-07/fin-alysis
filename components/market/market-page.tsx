@@ -108,7 +108,8 @@ export function MarketPage({ ready }: { ready: boolean }) {
               </div>
 
               {loading ? (
-                <div className="h-44" aria-hidden="true" />
+                // These heights are those of the finished blocks, so nothing below moves.
+                <div className="h-58 sm:h-54" aria-hidden="true" />
               ) : market && market.indices.length > 0 ? (
                 <div>
                   <div className="grid grid-cols-2 gap-x-6 sm:gap-x-10">
@@ -129,23 +130,27 @@ export function MarketPage({ ready }: { ready: boolean }) {
             {market && market.movers.length > 0 ? (
               <MarketRule movers={market.movers} />
             ) : loading ? (
-              <div className="mt-10 h-72 sm:h-60" aria-hidden="true" />
+              <div className="mt-10 h-72 sm:mt-12 sm:h-56" aria-hidden="true" />
             ) : null}
           </section>
         </div>
       </div>
 
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-        {market && market.movers.length > 0 ? (
+        {loading || (market && market.movers.length > 0) ? (
           <section aria-labelledby="movers-heading" className="py-10 sm:py-14">
             <h2 id="movers-heading" className="type-section">
               Top gainers and losers
             </h2>
             <p className="mt-2 max-w-2xl text-base text-ink-soft">
               From the Nifty 50 only
-              {market.stale ? `, as of ${readAt}` : ""}.
+              {market?.stale ? `, as of ${readAt}` : ""}.
             </p>
-            <Movers movers={market.movers} open={open} />
+            {market ? (
+              <Movers movers={market.movers} open={open} />
+            ) : (
+              <div className="mt-8 h-211 md:h-100.5" aria-hidden="true" />
+            )}
           </section>
         ) : null}
 
