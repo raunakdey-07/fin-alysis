@@ -1,5 +1,6 @@
 import { ConfidenceLevel, Provenance, StockPrice } from '@/types';
 import cache from '@/lib/cache';
+import { priceClock } from '@/lib/format';
 import { describeOutage, hasNoRecord, isWorthRetrying, logDetail, RateLimited } from '@/lib/errors';
 import { getDailyPricesSnapshot, MAX_SNAPSHOT_AGE_MS, StoredQuote } from '@/lib/nse/daily-prices';
 import { fetchYahooQuote } from '@/lib/yahoo';
@@ -7,18 +8,24 @@ import { increment, setGauge } from '@/lib/observability/metrics';
 import '@/lib/observability/definitions';
 
 /**
- * How long a fetched quote is reused.
+ * How long a fetched quote is reused: a minute while prices move, as on the
+ * market page, and half an hour when they do not.
  *
- * Thirty minutes, up from ten. The exchange data itself is already around
- * fifteen minutes behind, so a shorter window mostly bought extra requests
- * against a provider that rate limits, and the page states the quote's own
- * timestamp rather than the age of the copy, so a longer window costs the
- * reader nothing they can see. The snapshot fallback and the stale-cache path
- * behind it are what a longer outage falls back to.
+ * It used to be half an hour always, on the belief that Yahoo Finance's NSE
+ * prices were 15 minutes late anyway. They are not: on 23 Dec 2026 it gave ITC
+ * at 14:18:21, within seconds of Google. So a company's page could show a price
+ * half an hour older than the same company's on the market page.
  */
-const QUOTE_TTL_MS = 30 * 60 * 1000;
-/** The same window in the units the reader sees, derived so it cannot drift. */
-const QUOTE_TTL_LABEL = `${QUOTE_TTL_MS / 60_000}m`;
+const MOVING_TTL_MS = 60 * 1000;
+const QUIET_TTL_MS = 30 * 60 * 1000;
+
+export function quoteTtlMs(now: number): number {
+  const { moving, changesInMs } = priceClock(now);
+  // Never past the opening bell.
+  return moving ? MOVING_TTL_MS : Math.min(QUIET_TTL_MS, changesInMs);
+}
+/** How long the last price may stand in while Yahoo Finance is down. */
+const STALE_QUOTE_TTL_MS = 24 * 60 * 60 * 1000;
 const CIRCUIT_BREAKER_THRESHOLD = 4;
 const CIRCUIT_BREAKER_COOLDOWN_MS = 60 * 1000;
 const RETRY_DELAYS_MS = [400, 800];
@@ -156,7 +163,7 @@ export async function fetchNSEQuote(
       price: toPrice(cached.data, { kind: 'cached', ageMs }),
       provenance: buildProvenance({
         source: 'Yahoo Finance',
-        cacheTTL: QUOTE_TTL_LABEL,
+        cacheTTL: '1m while trading',
         cacheHit: true,
         lastUpdated: cached.data.quotedAt ?? cached.data.fetchedAt,
         confidenceLevel: ageMs > 5 * 60 * 1000 ? 'medium' : 'high',
@@ -178,7 +185,7 @@ export async function fetchNSEQuote(
     const quote = await cache.dedupe(key, () => withRetries(() => fetchYahooQuote(normalized)));
     increment('finalysis_upstream_requests_total', { provider: 'price', result: 'success' });
     increment('finalysis_upstream_duration_seconds_sum', { provider: 'price' }, Date.now() - startedAt);
-    cache.set(key, quote, QUOTE_TTL_MS);
+    cache.set(key, quote, quoteTtlMs(Date.now()), { staleTtl: STALE_QUOTE_TTL_MS });
 
     const ageMs = ageOf(quote.quotedAt);
 
@@ -186,7 +193,7 @@ export async function fetchNSEQuote(
       price: toPrice(quote, { kind: 'live', ageMs }),
       provenance: buildProvenance({
         source: 'Yahoo Finance',
-        cacheTTL: QUOTE_TTL_LABEL,
+        cacheTTL: '1m while trading',
         cacheHit: false,
         lastUpdated: quote.quotedAt ?? quote.fetchedAt,
         // A quote from a session the exchange has already closed is still a
@@ -210,7 +217,7 @@ export async function fetchNSEQuote(
       price: null,
       provenance: buildProvenance({
         source: 'Yahoo Finance',
-        cacheTTL: QUOTE_TTL_LABEL,
+        cacheTTL: '1m while trading',
         cacheHit: false,
         lastUpdated: null,
         confidenceLevel: 'unavailable',
@@ -250,7 +257,7 @@ export async function fetchNSEQuote(
       price: toPrice(stale.data, { kind: 'stale-cache', ageMs: stale.ageMs }),
       provenance: buildProvenance({
         source: 'Yahoo Finance (cached)',
-        cacheTTL: QUOTE_TTL_LABEL,
+        cacheTTL: '1m while trading',
         cacheHit: true,
         lastUpdated: stale.data.quotedAt ?? stale.data.fetchedAt,
         confidenceLevel: 'low',
@@ -285,7 +292,7 @@ export async function fetchNSEQuote(
     price: null,
     provenance: buildProvenance({
       source: 'Yahoo Finance',
-      cacheTTL: QUOTE_TTL_LABEL,
+      cacheTTL: '1m while trading',
       cacheHit: false,
       lastUpdated: null,
       confidenceLevel: 'unavailable',

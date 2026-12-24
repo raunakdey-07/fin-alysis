@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { failure, guardRateLimit, guardSymbol } from '@/lib/api';
 import { describeOutage, logDetail } from '@/lib/errors';
+import { priceClock } from '@/lib/format';
 import {
   calculateMetrics,
   describeVerdict,
@@ -13,11 +14,13 @@ import { getSymbolEntry } from '@/lib/symbol-resolver';
 import type { ApiResponse, Provenance, StockFundamentals, StockPrice } from '@/types';
 
 /**
- * After two minutes the CDN still answers at once with its last copy, for up to
- * a day, and fetches a new one behind it. The page marks an old copy as old and
- * asks again, so nobody waits for three providers to see the page.
+ * The CDN answers from its copy for a minute while prices move, and for five
+ * when they do not. After that it still answers at once with its last copy, for
+ * up to a day, and fetches a new one behind it. The page marks an old copy as
+ * old and asks again, so nobody waits for three providers to see the page.
  */
-const CACHE_CONTROL = 'public, s-maxage=120, stale-while-revalidate=86400, stale-if-error=86400';
+const cacheControl = () =>
+  `public, s-maxage=${priceClock(Date.now()).moving ? 60 : 300}, stale-while-revalidate=86400, stale-if-error=86400`;
 
 function mergeWarnings(...sources: (Provenance['warnings'] | undefined)[]): string[] | undefined {
   const merged = sources.flatMap((source) => source ?? []);
@@ -82,7 +85,7 @@ export async function GET(request: NextRequest) {
         provenance: {
           source: `${quoteResult.provenance.source} + ${fundamentalsResult.provenance.source}`,
           lastUpdated: null,
-          cacheTTL: '30m / 1d',
+          cacheTTL: '1m while trading / 1d',
           cacheHit: false,
           confidenceLevel: 'unavailable',
           warnings,
@@ -114,7 +117,7 @@ export async function GET(request: NextRequest) {
         source: `${quoteResult.provenance.source} + ${fundamentalsResult.provenance.source}`,
         // The price is the fastest-moving input, so it sets the headline time.
         lastUpdated: quoteResult.provenance.lastUpdated,
-        cacheTTL: '30m / 1d',
+        cacheTTL: '1m while trading / 1d',
         cacheHit: quoteResult.provenance.cacheHit && fundamentalsResult.provenance.cacheHit,
         confidenceLevel: !quoteResult.price
           ? 'low'
@@ -132,7 +135,7 @@ export async function GET(request: NextRequest) {
       body,
       outage
         ? { status: 503, headers: { 'Cache-Control': 'no-store' } }
-        : { status: 200, headers: { 'Cache-Control': CACHE_CONTROL } }
+        : { status: 200, headers: { 'Cache-Control': cacheControl() } }
     );
   } catch (error) {
     console.warn(logDetail('fundamentals', error));
