@@ -134,6 +134,28 @@ export async function loadAnswer<T>(url: string, options: LoadOptions): Promise<
   return options.signal.aborted ? null : answer;
 }
 
+/** A stored answer takes less than this, so the price is asked for alone only when it helps. */
+export const PATIENCE_MS = 800;
+
+/**
+ * Ask for one part of an answer when the whole is taking long.
+ *
+ * A company nobody has opened lately needs one or two pages read from
+ * Screener.in, which can take many seconds. Its price does not, and it is what
+ * most readers came for.
+ */
+export async function loadIfSlow<T>(
+  url: string,
+  options: LoadOptions,
+  stillWaiting: () => boolean,
+  show: (answer: Answer<T>) => void
+): Promise<void> {
+  await (options.wait ?? pause)(PATIENCE_MS);
+  if (options.signal.aborted || !stillWaiting()) return;
+  const answer = await loadAnswer<T>(url, options);
+  if (answer?.data && stillWaiting()) show(answer);
+}
+
 /** Long enough for the server to have replaced the copy it just handed out. */
 const ASK_AGAIN_MS = [3000, 7000];
 /** The longest a rate-limited page waits before asking again by itself. */

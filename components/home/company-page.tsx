@@ -3,16 +3,17 @@
 import { useEffect, useState } from "react";
 import type { MetricsPayload } from "@/app/api/metrics/route";
 import type { NewsPayload } from "@/app/api/news/route";
+import type { StockPrice } from "@/types";
 import { priceClock } from "@/lib/format";
 import { MetricExplanation } from "@/components/ui/metric-explanation";
 import { CompanyHero } from "./company-hero";
 import { FigureScales } from "./figure-scales";
 import { companyDisplayName, documentTitle, setDocumentTitle } from "./navigation";
 import { NewsSection } from "./news-section";
-import { companyUrls } from "./early-requests";
+import { companyUrls, priceUrl } from "./early-requests";
 import { keepCurrent } from "./keep-current";
 import { keepFigures, keepHeadlines } from "./fill-gaps";
-import { describeLoadFailure, keptAnswer, loadThenRefresh, type Answer } from "./page-load";
+import { describeLoadFailure, keptAnswer, loadIfSlow, loadThenRefresh, type Answer } from "./page-load";
 import { ResearchLinks } from "./research-links";
 import { SignalsPanel } from "./signals-panel";
 import type { NewsSummary } from "./signals-display";
@@ -63,6 +64,8 @@ export function CompanyPage({ symbol }: { symbol: string }) {
   const urls = companyUrls(ticker);
   /** The whole answer, failures included: it says why a source did not answer. */
   const [figures, setFigures] = useState(() => keptAnswer<MetricsPayload>(urls.figures));
+  /** The price by itself, shown until the whole answer is here. */
+  const [firstPrice, setFirstPrice] = useState<Answer<StockPrice> | null>(null);
   const [headlines, setHeadlines] = useState(() => keptAnswer<NewsPayload>(urls.news));
 
   useEffect(() => {
@@ -70,13 +73,19 @@ export function CompanyPage({ symbol }: { symbol: string }) {
     const options = { signal: controller.signal };
     const { figures: figuresUrl, news: newsUrl } = companyUrls(ticker);
 
+    let waiting = keptAnswer(figuresUrl) === null;
+    if (waiting) void loadIfSlow<StockPrice>(priceUrl(ticker), options, () => waiting, setFirstPrice);
+
     const load = () => {
       // Side by side, and each shown when it arrives: news takes the longest.
       void loadThenRefresh<MetricsPayload>(figuresUrl, options, {
         freshMs: FRESH_FIGURES_MS,
         isOld: figuresAreOld,
         fillGaps: keepFigures,
-        show: setFigures,
+        show: (answer) => {
+          waiting = false;
+          setFigures(answer);
+        },
       });
       void loadThenRefresh<NewsPayload>(newsUrl, options, {
         freshMs: FRESH_NEWS_MS,
@@ -98,11 +107,11 @@ export function CompanyPage({ symbol }: { symbol: string }) {
   const metrics = figures ? asRead(figures) : null;
   const metricsProvenance = figures?.provenance ?? null;
   const metricsErrorCode = figures?.errorCode ?? null;
-  const listedName = figures?.listedName ?? null;
+  const listedName = (figures ?? firstPrice)?.listedName ?? null;
   const news = headlines?.data ?? null;
   const newsProvenance = headlines?.provenance ?? null;
 
-  const price = metrics?.quote ?? null;
+  const price = loading ? (firstPrice?.data ?? null) : (metrics?.quote ?? null);
   const fundamentals = metrics?.fundamentals ?? null;
   const companyName = companyDisplayName(fundamentals?.companyName, listedName, symbol);
 
@@ -114,6 +123,7 @@ export function CompanyPage({ symbol }: { symbol: string }) {
   }, [companyName, loading]);
 
   const warnings = [
+    ...(loading ? (firstPrice?.provenance?.warnings ?? []) : []),
     ...(metricsProvenance?.warnings ?? []),
     ...(metrics?.quoteProvenance?.warnings ?? []),
     ...(metrics?.fundamentalsProvenance?.warnings ?? []),
@@ -135,7 +145,7 @@ export function CompanyPage({ symbol }: { symbol: string }) {
             companyName={companyName}
             price={price}
             fundamentals={fundamentals}
-            quoteProvenance={metrics?.quoteProvenance ?? metricsProvenance}
+            quoteProvenance={loading ? (firstPrice?.provenance ?? null) : (metrics?.quoteProvenance ?? metricsProvenance)}
             fundamentalsProvenance={metrics?.fundamentalsProvenance ?? metricsProvenance}
             warnings={Array.from(new Set(warnings))}
             loading={loading}

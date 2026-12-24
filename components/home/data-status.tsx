@@ -29,6 +29,7 @@ export function DataStatus({
   fundamentalsProvenance,
   warnings,
   unknownSymbol,
+  loading,
 }: {
   price: StockPrice | null;
   fundamentals: StockFundamentals | null;
@@ -36,6 +37,8 @@ export function DataStatus({
   fundamentalsProvenance: Provenance | null;
   warnings: string[];
   unknownSymbol: boolean;
+  /** The company figures are still on their way. */
+  loading: boolean;
 }) {
   const freshness = price
     ? describePriceFreshness({
@@ -59,6 +62,7 @@ export function DataStatus({
     basis: fundamentals?.basis,
     figuresDate,
     fetchedOn,
+    loading,
   });
 
   return (

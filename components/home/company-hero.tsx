@@ -32,6 +32,8 @@ export function CompanyHero({
 }) {
   // The industry names the sector more closely, so the sector is only a stand-in.
   const place = fundamentals?.industry ?? fundamentals?.sector ?? "";
+  // The price can be here before the rest of the company.
+  const waiting = loading && price === null;
 
   return (
     <section aria-labelledby="company-heading" className="pb-6 pt-10 sm:pt-16">
@@ -46,7 +48,7 @@ export function CompanyHero({
         </div>
 
         <div className="min-h-[5.5rem] lg:shrink-0">
-          {loading ? (
+          {waiting ? (
             <p className="text-base text-field-quiet" role="status">
               Loading figures…
             </p>
@@ -73,7 +75,7 @@ export function CompanyHero({
             </p>
           )}
 
-          {!loading ? (
+          {!waiting ? (
             <DataStatus
               price={price}
               fundamentals={fundamentals}
@@ -81,14 +83,15 @@ export function CompanyHero({
               fundamentalsProvenance={fundamentalsProvenance}
               warnings={warnings}
               unknownSymbol={unknownSymbol}
+              loading={loading}
             />
           ) : null}
         </div>
       </div>
 
-      {price && !loading ? (
+      {price ? (
         <RangeScale symbol={symbol} price={price} />
-      ) : loading ? (
+      ) : waiting ? (
         <div className="mt-10 h-[9.5rem] sm:mt-14" aria-hidden="true" />
       ) : null}
     </section>
