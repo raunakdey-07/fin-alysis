@@ -153,7 +153,7 @@ export function CompanySearch({
 
         if (controller.signal.aborted) return;
 
-        const found = (body.data ?? []).slice(0, 5);
+        const found = body.data ?? [];
         rememberNames(found);
 
         // The API explains itself: a miss, a rate limit and an unsupported
@@ -219,14 +219,15 @@ export function CompanySearch({
         return;
       }
 
-      if (matches.length > 1) {
+      // One clear answer comes first, with its namesakes behind it.
+      if (matches.length > 1 && body.errorCode === "MULTIPLE_MATCHES") {
         setSearchMessage(
           `Several stocks matched: ${matches
             .slice(0, 3)
             .map((match) => match.name)
             .join(", ")}. Pick one from the list.`,
         );
-        setSuggestions(matches.slice(0, 5));
+        setSuggestions(matches);
         setSuggestionsOpen(true);
         setActiveSuggestion(0);
         return;
