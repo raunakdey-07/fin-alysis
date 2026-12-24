@@ -2,34 +2,27 @@
  * The market-position reading on the third card.
  *
  * This is the score that must NOT be read as a quality measure, and must not be
- * unfair either. Both were measured against 39 live large caps rather than
- * argued about. The original version averaged 38 against a nominal neutral of
- * 50, because its 12-month range term averaged 30 on its own and carried
- * double weight, so the number was largely that term rescaled. These tests pin
- * the properties that fix it, and the properties that must not regress.
+ * unfair either: an ordinary share on an ordinary day has to read 50. Where
+ * ordinary is was measured, not assumed. Over the 245 sessions to 23 Dec 2026
+ * the average Nifty 50 share sat at 50% of its 52-week range.
  */
 import { describe, expect, it } from 'vitest';
 import { calculateSignalsScore, isToneReported } from '@/lib/metrics';
 import type { StockPrice } from '@/types';
 
-/**
- * A stock sitting at the practical midpoint of its 12-month range, flat on the
- * day and flat over the week. Note the price is 95, not the arithmetic midpoint
- * of 125: 30% of the range is where prices actually sit, and that is what a
- * score of 50 is calibrated against.
- */
+/** A stock in the middle of its 12-month range, flat on the day and the week. */
 function price(overrides: Partial<StockPrice> = {}): StockPrice {
   return {
     symbol: 'TEST',
-    price: 95,
+    price: 125,
     change: 0,
     changePercent: 0,
     recentChangePercent: 0,
     volume: 1000,
-    previousClose: 95,
-    dayOpen: 95,
-    dayHigh: 95,
-    dayLow: 95,
+    previousClose: 125,
+    dayOpen: 125,
+    dayHigh: 125,
+    dayLow: 125,
     fiftyTwoWeekHigh: 200,
     fiftyTwoWeekLow: 50,
     quotedAt: '2026-09-28T10:00:00.000Z',
@@ -40,7 +33,6 @@ function price(overrides: Partial<StockPrice> = {}): StockPrice {
   };
 }
 
-/** A stock at the practical midpoint of its range, not moving at all. */
 const ALL_NEUTRAL = price();
 
 describe('calculateSignalsScore', () => {
@@ -51,11 +43,12 @@ describe('calculateSignalsScore', () => {
   });
 
   it.each([
-    [177.5, 'sits 85% of the way'],
-    [200, 'in the top tenth'],
-  ])('describes the raw range position for a quote of %s', (current, note) => {
+    [170, 'sits 80% of the way', 62],
+    [200, 'in the top tenth', 70],
+    [80, 'sits 20% of the way', 38],
+  ])('scores a quote of %s by where it sits, no more', (current, note, score) => {
     const reading = calculateSignalsScore(price({ price: current }), 'neutral', true);
-    expect(reading.score).toBe(70);
+    expect(reading.score).toBe(score);
     expect(reading.notes[0]).toContain(note);
   });
 
@@ -140,12 +133,7 @@ describe('calculateSignalsScore', () => {
     }
   });
 
-  /**
-   * Raw range position averaged 30 across the sample, pinning the score near 38
-   * and making an ordinary day look like a collapse. The term is compressed, and
-   * the note has to say so in words a reader can check.
-   */
-  it('compresses the range term so a broad drawdown cannot pin the reading low', () => {
+  it('says a price on its low in words, not as 0%', () => {
     const atLow = calculateSignalsScore(price({ price: 50 }), 'neutral', true);
     expect(atLow.notes.join(' ')).toMatch(/bottom tenth/);
     expect(atLow.notes.join(' ')).not.toMatch(/sits 0%/);

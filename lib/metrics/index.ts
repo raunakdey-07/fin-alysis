@@ -595,27 +595,6 @@ export function readMarketSignals(price: StockPrice | null): MarketSignals {
 }
 
 /**
- * The practical midpoint of a 12-month range, measured not assumed.
- *
- * The arithmetic midpoint of 50 is the wrong centre. A stock's 52-week high and
- * low are set at different times, so a falling stock has its low set recently
- * and the current price sits in the bottom of its own range. Measured across two
- * independent samples of 39 large caps, raw range position averaged 30.0 and
- * 29.9, with 85% of names below the midpoint.
- *
- * Centring on the observed 30 rather than on 50 is what makes a score of 50 mean
- * "an ordinary stock on an ordinary day". A previous attempt compressed the
- * term toward 50 by 0.6 instead, which lifted the mean from 38 to 43 but
- * shrank the spread from 65 to 38, so the scale only ever used 26 to 64.
- * Recentring keeps the full width.
- *
- * This is a market-level constant, not a per-company one. It will drift as the
- * market's own distribution drifts, and it is the one number here that should
- * be re-measured rather than trusted.
- */
-const RANGE_PRACTICAL_MIDPOINT = 30;
-
-/**
  * Points of scale per percent move.
  *
  * Two things have to be true at once. A normal move has to be able to reach
@@ -754,9 +733,12 @@ export function calculateSignalsScore(
   available: number;
   notes: string[];
 } {
+  // Where the price sits in its range, as it is. This was once centred on 30,
+  // from two samples taken during a fall, which read an ordinary share as
+  // Buoyant once the market had recovered. Over the 245 sessions to 23 Dec 2026
+  // the average Nifty 50 share sat at 50% of its range, between 24% and 71%.
   const rawRange = rawRangePosition(price);
-  const rangeScore =
-    rawRange === null ? null : Math.max(0, Math.min(100, 50 + (rawRange - RANGE_PRACTICAL_MIDPOINT)));
+  const rangeScore = rawRange === null ? null : Math.max(0, Math.min(100, rawRange));
   const rangeNote = rawRange === null ? '' : describeRange(rawRange);
   // A fallback price from before the latest session still says where the price
   // sits in its range, but its moves are an earlier session's, so both move
@@ -776,10 +758,9 @@ export function calculateSignalsScore(
     {
       label: '12-month range position',
       value: rangeScore,
-      // Double weight. The range term is the slowest and most informative input,
-      // and it is recentred so it cannot drag the whole reading down with the
-      // market. That is what earns the extra weight: a stock resting on its
-      // 52-week low should not be rescued by one good session.
+      // Double weight. The range term is the slowest and most informative input:
+      // a stock resting on its 52-week low should not be rescued by one good
+      // session.
       weight: 2,
       note: () => rangeNote,
     },
@@ -808,8 +789,8 @@ export function calculateSignalsScore(
   // The range term keeps double weight, deliberately. Location is the input a
   // reader most needs respected: a stock sitting on its 52-week low should not
   // be rescued by one good session, and equal weighting let that happen in
-  // testing. The cost is that location carries most of the variance, which is
-  // the lesser evil now that the term is recentred and cannot bias the level.
+  // testing. The cost is that location carries most of the variance, so when
+  // the whole market is near its highs most companies read Buoyant.
   //
   // Headline tone only counts once enough articles were retrieved for it to
   // mean anything.
