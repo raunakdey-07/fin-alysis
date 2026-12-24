@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import type { MetricsPayload } from "@/app/api/metrics/route";
 import type { NewsPayload } from "@/app/api/news/route";
+import { priceClock } from "@/lib/format";
 import { MetricExplanation } from "@/components/ui/metric-explanation";
 import { CompanyHero } from "./company-hero";
 import { FigureScales } from "./figure-scales";
 import { companyDisplayName, documentTitle, setDocumentTitle } from "./navigation";
 import { NewsSection } from "./news-section";
 import { companyUrls } from "./early-requests";
+import { keepCurrent } from "./keep-current";
 import { keepFigures, keepHeadlines } from "./fill-gaps";
 import { describeLoadFailure, keptAnswer, loadThenRefresh, type Answer } from "./page-load";
 import { ResearchLinks } from "./research-links";
@@ -17,14 +19,15 @@ import type { NewsSummary } from "./signals-display";
 import { VerdictSection } from "./verdict-section";
 
 const MINUTE_MS = 60_000;
-/** Not asked for again within this. The CDN would only repeat itself. */
-const FRESH_FIGURES_MS = 2 * MINUTE_MS;
+/** Not asked for again within this. Just under the refresh, so a refresh always asks. */
+const FRESH_FIGURES_MS = 55_000;
 const FRESH_NEWS_MS = 5 * MINUTE_MS;
 /** Older copies than these are shown, marked, and replaced. */
-const OLD_FIGURES_MS = 10 * MINUTE_MS;
+const OLD_FIGURES_MS = { moving: 3 * MINUTE_MS, quiet: 10 * MINUTE_MS };
 const OLD_NEWS_MS = 30 * MINUTE_MS;
 
-const figuresAreOld = (_: MetricsPayload, ageMs: number) => ageMs > OLD_FIGURES_MS;
+const figuresAreOld = (_: MetricsPayload, ageMs: number) =>
+  ageMs > (priceClock(Date.now()).moving ? OLD_FIGURES_MS.moving : OLD_FIGURES_MS.quiet);
 const newsIsOld = (news: NewsPayload, ageMs: number) => Boolean(news.beingReplaced) || ageMs > OLD_NEWS_MS;
 
 /**
@@ -67,21 +70,27 @@ export function CompanyPage({ symbol }: { symbol: string }) {
     const options = { signal: controller.signal };
     const { figures: figuresUrl, news: newsUrl } = companyUrls(ticker);
 
-    // Side by side, and each shown when it arrives: news takes the longest.
-    void loadThenRefresh<MetricsPayload>(figuresUrl, options, {
-      freshMs: FRESH_FIGURES_MS,
-      isOld: figuresAreOld,
-      fillGaps: keepFigures,
-      show: setFigures,
-    });
-    void loadThenRefresh<NewsPayload>(newsUrl, options, {
-      freshMs: FRESH_NEWS_MS,
-      isOld: newsIsOld,
-      fillGaps: keepHeadlines,
-      show: setHeadlines,
-    });
+    const load = () => {
+      // Side by side, and each shown when it arrives: news takes the longest.
+      void loadThenRefresh<MetricsPayload>(figuresUrl, options, {
+        freshMs: FRESH_FIGURES_MS,
+        isOld: figuresAreOld,
+        fillGaps: keepFigures,
+        show: setFigures,
+      });
+      void loadThenRefresh<NewsPayload>(newsUrl, options, {
+        freshMs: FRESH_NEWS_MS,
+        isOld: newsIsOld,
+        fillGaps: keepHeadlines,
+        show: setHeadlines,
+      });
+    };
 
-    return () => controller.abort();
+    const stop = keepCurrent(load);
+    return () => {
+      controller.abort();
+      stop();
+    };
   }, [ticker]);
 
   const loading = figures === null;

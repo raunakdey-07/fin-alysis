@@ -106,6 +106,24 @@ export function isQuoteFromOpenSession(quotedMs: number, nowMs: number): boolean
   return nowMs >= open && nowMs <= close && quotedMs >= open;
 }
 
+/** The post-close session ends at 16:00 IST. After it, no price changes until morning. */
+const LAST_PRICE_MS = 16 * 60 * 60_000;
+
+/**
+ * How long until prices start or stop moving: whether NSE prices can change at
+ * `nowMs`, and when that next stops being true. Holidays are not known here, so
+ * one counts as a trading day, which only means asking more often.
+ */
+export function priceClock(nowMs: number): { moving: boolean; changesInMs: number } {
+  const local = nowMs + IST_OFFSET_MS;
+  const weekday = (Math.floor(local / DAY_MS) + 4) % 7;
+  const time = local % DAY_MS;
+  if (weekday === 0 || weekday === 6) return { moving: false, changesInMs: DAY_MS - time };
+  if (time < SESSION_OPEN_MS) return { moving: false, changesInMs: SESSION_OPEN_MS - time };
+  if (time < LAST_PRICE_MS) return { moving: true, changesInMs: LAST_PRICE_MS - time };
+  return { moving: false, changesInMs: DAY_MS - time };
+}
+
 /**
  * Describe how current a price is.
  *

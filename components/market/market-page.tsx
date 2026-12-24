@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { NewsPayload } from "@/app/api/news/route";
 import { indexNotes, marketHeadline, type MarketPayload } from "@/lib/market/summary";
 import { formatExchangeDateTime } from "@/lib/format";
@@ -9,16 +9,13 @@ import { DEFAULT_TITLE, rememberNames, setDocumentTitle } from "@/components/hom
 import { NewsSection } from "@/components/home/news-section";
 import { MARKET_URLS } from "@/components/home/early-requests";
 import { keepHeadlines } from "@/components/home/fill-gaps";
+import { keepCurrent } from "@/components/home/keep-current";
 import { keptAnswer, loadThenRefresh } from "@/components/home/page-load";
 import { LinkGrid } from "@/components/home/research-links";
 import { IndexPanel } from "./index-reading";
 import { MarketRule } from "./market-rule";
 import { MoodPanel } from "./mood-panel";
 import { Movers } from "./movers";
-
-const REFRESH_MS = 60_000;
-/** A reading older than this is replaced when the reader comes back to the tab. */
-const OLD_READING_MS = 5 * 60_000;
 
 const MINUTE_MS = 60_000;
 /** Just under the refresh, so a refresh always asks. */
@@ -35,7 +32,6 @@ const isOldReading = (market: MarketPayload, ageMs: number) =>
 export function MarketPage({ ready }: { ready: boolean }) {
   const [reading, setReading] = useState(() => keptAnswer<MarketPayload>(MARKET_URLS.figures));
   const [headlines, setHeadlines] = useState(() => keptAnswer<NewsPayload>(MARKET_URLS.news));
-  const latest = useRef<{ open: boolean; at: number }>({ open: false, at: 0 });
 
   useEffect(() => {
     // Wait for the real address, so a link to a company never asks for this.
@@ -44,15 +40,11 @@ export function MarketPage({ ready }: { ready: boolean }) {
     const options = { signal: controller.signal };
 
     const load = () => {
-      latest.current.at = Date.now();
       void loadThenRefresh<MarketPayload>(MARKET_URLS.figures, options, {
         freshMs: FRESH_READING_MS,
         isOld: isOldReading,
         show: (answer) => {
-          if (answer.data) {
-            latest.current.open = answer.data.session === "open";
-            rememberNames(answer.data.movers);
-          }
+          if (answer.data) rememberNames(answer.data.movers);
           setReading(answer);
         },
       });
@@ -64,19 +56,10 @@ export function MarketPage({ ready }: { ready: boolean }) {
       });
     };
 
-    const refresh = () => {
-      if (document.visibilityState !== "visible") return;
-      const age = Date.now() - latest.current.at;
-      if (age >= OLD_READING_MS || (latest.current.open && age >= REFRESH_MS - 1000)) load();
-    };
-
-    load();
-    const timer = window.setInterval(refresh, REFRESH_MS);
-    document.addEventListener("visibilitychange", refresh);
+    const stop = keepCurrent(load);
     return () => {
       controller.abort();
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
+      stop();
     };
   }, [ready]);
 

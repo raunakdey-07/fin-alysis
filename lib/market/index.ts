@@ -3,7 +3,7 @@ import { getSensexClose, type IndexClose } from '@/lib/bse';
 import cache from '@/lib/cache';
 import nifty50 from '@/data/nifty50.json';
 import { describeOutage, logDetail } from '@/lib/errors';
-import { isQuoteFromOpenSession } from '@/lib/format';
+import { isQuoteFromOpenSession, priceClock } from '@/lib/format';
 import { increment } from '@/lib/observability/metrics';
 import '@/lib/observability/definitions';
 import { getSymbolEntry } from '@/lib/symbol-resolver';
@@ -27,13 +27,10 @@ export const INDICES = [
   { symbol: '^BSESN', name: 'Sensex', exchange: 'BSE' },
 ] as const;
 
-/** While trading, a minute. */
-const OPEN_TTL_MS = 60 * 1000;
-/**
- * After the close, five minutes rather than until morning: exchanges publish
- * the official close some minutes after 15:30, and the first number is replaced.
- */
-const CLOSED_TTL_MS = 5 * 60 * 1000;
+/** While prices move, a minute. That includes the closing auction. */
+const MOVING_TTL_MS = 60 * 1000;
+/** After that, five, because the Sensex's official close is published later. */
+const QUIET_TTL_MS = 5 * 60 * 1000;
 /** A failed read is remembered briefly, so an outage is not hammered. */
 const FAILED_TTL_MS = 30 * 1000;
 /** How long an old reading may stand in while the provider is down. */
@@ -221,7 +218,7 @@ export async function getMarket(): Promise<MarketResult> {
     return { market: kept.market, provenance: provenance(kept, true) };
   }
 
-  const ttl = !fresh.market ? FAILED_TTL_MS : fresh.market.session === 'open' ? OPEN_TTL_MS : CLOSED_TTL_MS;
+  const ttl = !fresh.market ? FAILED_TTL_MS : priceClock(Date.now()).moving ? MOVING_TTL_MS : QUIET_TTL_MS;
   cache.set(CACHE_KEY, fresh, ttl, { staleTtl: STALE_TTL_MS });
   return { market: fresh.market, provenance: provenance(fresh, false) };
 }

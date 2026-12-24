@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { failure, guardRateLimit } from '@/lib/api';
 import { logDetail } from '@/lib/errors';
+import { priceClock } from '@/lib/format';
 import { getMarket } from '@/lib/market';
 import type { MarketPayload } from '@/lib/market/summary';
 import type { ApiResponse } from '@/types';
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
         // a new one behind it. The page marks an old copy and asks again.
         'Cache-Control': outage
           ? 'no-store'
-          : market.session === 'open'
+          : priceClock(Date.now()).moving
             ? 'public, s-maxage=60, stale-while-revalidate=86400, stale-if-error=86400'
             : 'public, s-maxage=300, stale-while-revalidate=86400, stale-if-error=86400',
       },
