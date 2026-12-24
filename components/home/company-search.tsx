@@ -6,17 +6,6 @@ import type { ApiResponse, StockSearchSuggestion } from "@/types";
 import { cn } from "@/lib/utils/cn";
 import { rememberNames } from "./navigation";
 
-const QUICK_PICKS: { symbol: string; label: string }[] = [
-  { symbol: "RELIANCE.NS", label: "Reliance" },
-  { symbol: "TCS.NS", label: "TCS" },
-  { symbol: "HDFCBANK.NS", label: "HDFC Bank" },
-  { symbol: "INFY.NS", label: "Infosys" },
-  { symbol: "ITC.NS", label: "ITC" },
-  { symbol: "BHARTIARTL.NS", label: "Airtel" },
-];
-
-rememberNames(QUICK_PICKS.map(({ symbol, label }) => ({ symbol, name: label })));
-
 const SECTORS = [
   "All",
   "Information Technology",
@@ -395,31 +384,6 @@ export function CompanySearch({
       <div role="status" aria-live="polite">
         {searchMessage ? <p className="mt-2 text-sm text-field-ink">{searchMessage}</p> : null}
       </div>
-
-      <ul className="-mx-2 mt-2 flex flex-wrap items-center sm:-mx-3">
-        {QUICK_PICKS.map((pick) => {
-          const isCurrent = symbol === pick.symbol;
-          return (
-            // The last one goes on a narrow phone rather than taking a row alone.
-            <li key={pick.symbol} className="last:max-[27rem]:hidden">
-              <button
-                type="button"
-                onClick={() => selectSymbol(pick.symbol)}
-                aria-current={isCurrent ? "true" : undefined}
-                className={cn(
-                  "inline-flex h-11 items-center rounded-lg px-2 text-base outline-none transition-colors focus-visible:ring-2 focus-visible:ring-field-ink sm:px-3",
-                  isCurrent
-                    ? "font-semibold text-field-ink underline decoration-2 underline-offset-8"
-                    : "text-field-quiet hover:text-field-ink",
-                )}
-              >
-                {pick.label}
-                <span className="sr-only">{isCurrent ? ", currently shown" : ""}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
     </section>
   );
 }

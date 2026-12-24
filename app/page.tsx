@@ -24,10 +24,11 @@ export default function Page() {
 
       <Notice />
 
-      <div className="bg-field text-field-ink">
+      {/* One pixel under the page below: on some phones a hairline showed between them. */}
+      <div className="-mb-px bg-field text-field-ink">
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
           <SiteHeader onMarket={symbol === null} />
-          <div className="mt-3">
+          <div className="mt-3 pb-5">
             <CompanySearch symbol={symbol} onSelect={goTo} />
           </div>
         </div>
