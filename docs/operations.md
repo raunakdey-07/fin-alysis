@@ -21,7 +21,7 @@ must be pnpm, or unset.** With npm, Vercel ignores `pnpm-lock.yaml` and deploys
 versions that CI never tested. If a build log says `Running "install" command: npm
 install`, fix it in the project's settings.
 
-Node is pinned to 22, in `package.json`, CI and the container.
+Node is pinned to 24, in `package.json`, CI and the container.
 
 To run it in a container or a local Kubernetes cluster, see
 [`deploy/`](../deploy/README.md).

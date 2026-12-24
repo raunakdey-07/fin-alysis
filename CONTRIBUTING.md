@@ -2,7 +2,7 @@
 
 ## Setup
 
-Use Node 22 and pnpm through Corepack:
+Use Node 24 and pnpm through Corepack:
 
 ```bash
 corepack enable

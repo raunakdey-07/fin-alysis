@@ -20,14 +20,14 @@
 #          proposes updates; a Node major is ignored there and moves together
 #          with package.json#engines and the CI node-version on purpose.
 #   pnpm   package.json#packageManager only. Corepack reads it, so the image
-#          cannot drift from CI or a local install. Corepack ships with Node 22
-#          and 24; if Node is ever moved to a release without it, install it
+#          cannot drift from CI or a local install. Corepack ships with Node 24
+#          but not with 25 or later. After that move, install it
 #          with `npm install -g corepack` before `corepack enable`.
 
 # ---------------------------------------------------------------------------
 # deps: the whole tree, because the build needs the dev dependencies too.
 # ---------------------------------------------------------------------------
-FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS deps
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS deps
 WORKDIR /app
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
@@ -47,7 +47,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 # ---------------------------------------------------------------------------
 # builder: compile, then emit the self-contained server.
 # ---------------------------------------------------------------------------
-FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS builder
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0
@@ -70,7 +70,7 @@ RUN pnpm run build
 # ---------------------------------------------------------------------------
 # runner: the server and nothing else.
 # ---------------------------------------------------------------------------
-FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS runner
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

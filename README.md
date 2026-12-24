@@ -88,7 +88,7 @@ So the site asks rarely and shows what it has at once.
 
 ## Run it
 
-You need Node 22 and pnpm. Everything works without keys or accounts.
+You need Node 24 and pnpm. Everything works without keys or accounts.
 
 ```bash
 pnpm install
