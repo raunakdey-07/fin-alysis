@@ -359,6 +359,13 @@ const LOSS_MAKING_PE_DELTA = -18;
 const NEGATIVE_EQUITY_PB_DELTA = -15;
 const NEGATIVE_EQUITY_ROE_DELTA = -18;
 
+/**
+ * A P/E under this is not a bargain. A healthy company is never priced at two
+ * years of earnings, so the year behind it holds a one-off gain, such as the
+ * sale of a business, and the figure says nothing about value.
+ */
+export const ONE_OFF_PE_BELOW = 3;
+
 /** The latest full year lost money. */
 export function isLossMaking(fundamentals: Pick<StockFundamentals, 'eps'>): boolean {
   return fundamentals.eps !== null && Number.isFinite(fundamentals.eps) && fundamentals.eps < 0;
@@ -467,11 +474,14 @@ export function calculateValuationScore(
       whenBlank: () => (isLossMaking(fundamentals) ? lossMaking : null),
       read: (value) => {
         if (value <= 0) return lossMaking;
+        if (value < ONE_OFF_PE_BELOW) {
+          return { delta: 0, note: `P/E is ${value.toFixed(2)}, too low to compare. The year's earnings probably include a one-off gain` };
+        }
         if (value < profile.peLow) {
           return { delta: 15, note: `P/E is ${value.toFixed(2)}, below the ${profile.label} band of ${profile.peLow}, which is usually value-friendly` };
         }
         if (value <= profile.peFair) {
-          return { delta: 5, note: `P/E is ${value.toFixed(2)}, within the ${profile.label} range` };
+          return { delta: 0, note: `P/E is ${value.toFixed(2)}, within the ${profile.label} range` };
         }
         if (value <= profile.peHigh) {
           return { delta: -8, note: `P/E is ${value.toFixed(2)}, above the ${profile.label} fair band, and needs growth to justify` };
@@ -906,6 +916,24 @@ export function calculateMetrics(fundamentals: StockFundamentals): StockMetrics 
   };
 }
 
+const inWords = (labels: string[]): string =>
+  labels.length < 2 ? (labels[0] ?? '') : `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}`;
+
+/** Why a reading is mixed, from the figures that moved it. */
+function describeMixed({ valuation, businessQuality }: StockMetrics): string {
+  const moved = [...businessQuality.contributions, ...valuation.contributions];
+  const name = (label: string) => (label === 'Dividend yield' ? 'dividend yield' : label);
+  const strong = moved.filter((entry) => entry.delta > 0).map((entry) => name(entry.label));
+  const weak = moved.filter((entry) => entry.delta < 0).map((entry) => name(entry.label));
+
+  if (strong.length > 0 && weak.length > 0) {
+    return `Stronger than the sector bands on ${inWords(strong)}, weaker on ${inWords(weak)}.`;
+  }
+  if (strong.length > 0) return `Stronger than the sector bands on ${inWords(strong)}, and in the middle on the rest.`;
+  if (weak.length > 0) return `Weaker than the sector bands on ${inWords(weak)}, and in the middle on the rest.`;
+  return 'Every available figure is in the middle of the sector bands.';
+}
+
 /**
  * Turn the screening scores into a plain-language reading.
  *
@@ -952,7 +980,7 @@ export function describeVerdict(metrics: StockMetrics): ScreeningVerdict {
     return {
       label: 'mixed',
       headline: 'Screening reads mixed',
-      summary: `The available metrics fall around the middle of the sector bands, with offsetting strengths and weaknesses.${coverageNote}`,
+      summary: `${describeMixed(metrics)}${coverageNote}`,
       coverage: overallCoverage,
       basis,
     };
