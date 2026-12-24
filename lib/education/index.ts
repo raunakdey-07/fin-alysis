@@ -53,11 +53,11 @@ export const EXPLANATIONS: Record<EducationKey, Explanation> = {
   scores: {
     name: 'How the scores work',
     meaning:
-      'A score starts at 50. Each figure adds or takes away the points printed on the band it falls in. From 60 it reads favourable, and below 40 cautious.',
+      'A score starts at 50. Each figure adds or takes away the points printed on the band it falls in. From 40 to 59 is around the middle.',
     caution: 'It does not judge management, the accounts or future returns, and it is not advice.',
   },
   recentSignals: {
-    name: 'Recent signals',
+    name: 'Recent trading',
     meaning: 'The average of the readings listed here. Above 50 means the shares have been holding up.',
     caution:
       'A good company near its 52-week low scores low. News tone comes from the headlines, not the articles, and can misread one.',

@@ -9,8 +9,8 @@
 import { describe, expect, it } from 'vitest';
 import { decideFigureCards } from '@/components/home/figure-card-state';
 
-const SCORED = { score: 60, verdict: 'mixed' as const };
-const OTHER = { score: 40, verdict: 'favourable' as const };
+const SCORED = { score: 60, verdict: 'middle' as const };
+const OTHER = { score: 40, verdict: 'above' as const };
 
 const settled = {
   loading: false,

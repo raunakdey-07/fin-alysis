@@ -1,5 +1,5 @@
 /**
- * What the Recent signals card says when a value is missing, decided without
+ * What the Recent trading card says when a value is missing, decided without
  * rendering anything.
  *
  * The card used to build these strings inline. Two problems came of that: a

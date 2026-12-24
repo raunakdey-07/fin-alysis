@@ -75,17 +75,17 @@ describe('edges and ends', () => {
   const scale = (key: string) => figureScales(profile).find((entry) => entry.key === key)!;
 
   it('puts a figure on an edge where the scoring puts it', () => {
-    // P/E of exactly 20 is in range, not below it; ROE of exactly 22 is strong.
+    // P/E of exactly 20 is in range, not below it; ROE of exactly 22 is very high.
     expect(zoneFor(scale('peRatio'), 20, profile).word).toBe('In range');
     expect(zoneFor(scale('peRatio'), 19.99, profile).word).toBe('Below the band');
-    expect(zoneFor(scale('roe'), 22, profile).word).toBe('Strong');
+    expect(zoneFor(scale('roe'), 22, profile).word).toBe('Very high');
   });
 
   it('pins a figure past either end', () => {
     expect(positionOn({ max: 40 }, 63)).toBe(100);
     expect(positionOn({ max: 40 }, -1.72)).toBe(0);
-    expect(zoneFor(scale('roce'), 63, profile).word).toBe('Strong');
-    expect(zoneFor(scale('roce'), -1.72, profile).word).toBe('Weak');
+    expect(zoneFor(scale('roce'), 63, profile).word).toBe('High');
+    expect(zoneFor(scale('roce'), -1.72, profile).word).toBe('Low');
   });
 
   it('leaves ROCE out for lenders, as the score does', () => {

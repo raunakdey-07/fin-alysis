@@ -3,20 +3,20 @@ import type { ScoreVerdict, SignalsState } from "@/lib/metrics";
 /**
  * One scale, one label, one colour.
  *
- * The verdict comes from the score itself, so a card can never render as
- * "mixed" in amber while the headline calls it strong. There is no second
+ * The words come from the score itself, so a card can never say "around the
+ * middle" in amber while the headline puts it above. There is no second
  * threshold table to drift out of step.
  *
- * Teal is reserved for a favourable reading and amber for a cautious one. The
- * middle and the unknown stay in plain ink, so the two colours keep meaning
+ * They say where the number sits, never what to think of the company. Teal is
+ * for above the middle and amber for below. The rest stays in plain ink, so the two colours keep meaning
  * something.
  */
 export type DisplayVerdict = ScoreVerdict | "unknown";
 
 export const VERDICT_STYLE: Record<DisplayVerdict, { label: string; text: string }> = {
-  favourable: { label: "Favourable", text: "text-accent-ink" },
-  mixed: { label: "Mixed", text: "text-ink" },
-  cautious: { label: "Cautious", text: "text-caution-ink" },
+  above: { label: "Above the middle", text: "text-accent-ink" },
+  middle: { label: "Around the middle", text: "text-ink" },
+  below: { label: "Below the middle", text: "text-caution-ink" },
   unknown: { label: "Not scored", text: "text-ink-quiet" },
 };
 

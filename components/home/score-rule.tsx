@@ -1,4 +1,4 @@
-import { FAVOURABLE_FROM, MIXED_FROM, type MetricScore } from "@/lib/metrics";
+import { ABOVE_FROM, MIDDLE_FROM, type MetricScore } from "@/lib/metrics";
 import { styleFor } from "./score-style";
 
 /**
@@ -11,17 +11,20 @@ export function ScoreRule({
   title,
   score,
   range,
+  note,
 }: {
   title: string;
   score: MetricScore;
   range: { low: number; high: number };
+  /** Which way the figures count, where the title could be read the other way. */
+  note?: string;
 }) {
   const style = styleFor(score.verdict);
   const at = (value: number) => ((value - range.low) / (range.high - range.low)) * 100;
   const zones = [
-    { word: "Cautious", from: range.low, to: MIXED_FROM, fill: "bg-caution-wash-strong" },
-    { word: "Mixed", from: MIXED_FROM, to: FAVOURABLE_FROM, fill: "bg-surface" },
-    { word: "Favourable", from: FAVOURABLE_FROM, to: range.high, fill: "bg-accent-wash-strong" },
+    { part: "below", from: range.low, to: MIDDLE_FROM, fill: "bg-caution-wash-strong" },
+    { part: "middle", from: MIDDLE_FROM, to: ABOVE_FROM, fill: "bg-surface" },
+    { part: "above", from: ABOVE_FROM, to: range.high, fill: "bg-accent-wash-strong" },
   ];
 
   return (
@@ -31,6 +34,7 @@ export function ScoreRule({
           <h3 className="text-lg font-semibold">{title}</h3>
           <p className={`text-base ${style.text}`}>
             {score.score === null ? "None of its figures were published" : style.label}
+            {score.score !== null && note ? <span className="text-ink-soft">. {note}</span> : null}
           </p>
         </div>
         <p className={`type-verdict tabular-nums ${style.text}`}>
@@ -43,7 +47,7 @@ export function ScoreRule({
           <div className="flex h-9 gap-0.5">
             {zones.map((zone) => (
               <span
-                key={zone.word}
+                key={zone.part}
                 style={{ width: `${at(zone.to) - at(zone.from)}%` }}
                 className={`first:rounded-l-md last:rounded-r-md ${zone.fill}`}
               />
@@ -55,11 +59,11 @@ export function ScoreRule({
           />
           <div className="relative mt-2 h-5 text-sm tabular-nums text-ink-soft">
             <span className="absolute left-0">{range.low}</span>
-            <span style={{ left: `${at(MIXED_FROM)}%` }} className="absolute -translate-x-1/2">
-              {MIXED_FROM}
+            <span style={{ left: `${at(MIDDLE_FROM)}%` }} className="absolute -translate-x-1/2">
+              {MIDDLE_FROM}
             </span>
-            <span style={{ left: `${at(FAVOURABLE_FROM)}%` }} className="absolute -translate-x-1/2">
-              {FAVOURABLE_FROM}
+            <span style={{ left: `${at(ABOVE_FROM)}%` }} className="absolute -translate-x-1/2">
+              {ABOVE_FROM}
             </span>
             <span className="absolute right-0">{range.high}</span>
           </div>

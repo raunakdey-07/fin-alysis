@@ -90,11 +90,11 @@ describe('score construction', () => {
    * from the number's band. The two were read from different values: the label
    * from the raw total, the number after rounding. They agree today only
    * because every delta is a whole number, so a fractional one would have
-   * printed 60 beside "Mixed", on a band that starts at 60.
+   * printed 60 beside "Around the middle", on a band that starts at 60.
    */
   it('never shows a label that disagrees with the number printed beside it', () => {
     const band = (score: number) =>
-      score >= 60 ? 'favourable' : score >= 40 ? 'mixed' : 'cautious';
+      score >= 60 ? 'above' : score >= 40 ? 'middle' : 'below';
 
     for (const sector of ['Energy', 'Financial Services', 'Technology', 'Consumer', 'Something Unlisted']) {
       for (let pe = 1; pe <= 90; pe += 0.5) {
@@ -122,7 +122,7 @@ describe('score construction', () => {
         continue;
       }
       const expected =
-        metrics.overallScore >= 60 ? 'favourable' : metrics.overallScore >= 40 ? 'mixed' : 'cautious';
+        metrics.overallScore >= 60 ? 'above' : metrics.overallScore >= 40 ? 'middle' : 'below';
       expect(verdict.label, `overall ${metrics.overallScore}`).toBe(expected);
     }
   });
@@ -207,7 +207,7 @@ describe('score construction', () => {
     expect(loss.missing).toEqual([]);
     expect(loss.highlights.join(' ')).toMatch(/Loss-making/);
     expect(loss.highlights.join(' ')).not.toMatch(/value-friendly/);
-    expect(loss.verdict).not.toBe('favourable');
+    expect(loss.verdict).not.toBe('above');
   });
 
   it('still lists P/E as not published when the company was not loss-making', () => {
@@ -234,19 +234,19 @@ describe('the valuation scale (#27)', () => {
   });
 });
 
-describe('a mixed reading says why', () => {
+describe('a reading says which figures moved it', () => {
   const summary = (change: Partial<StockFundamentals>) => {
     const verdict = describeVerdict(
       calculateMetrics(fundamentals({ sector: null, industry: null, eps: 5, bookValue: 50, peRatio: 25, pbRatio: 4, roe: 10, roce: 12, dividendYield: 1, ...change }))
     );
-    expect(verdict.label).toBe('mixed');
+    expect(verdict.label).toBe('middle');
     return verdict.summary;
   };
   it.each([
-    [{}, 'Every available figure is in the middle of the sector bands.'],
-    [{ roe: 14 }, 'Stronger than the sector bands on ROE, and in the middle on the rest.'],
-    [{ roe: 5, roce: 5 }, 'Weaker than the sector bands on ROE and ROCE, and in the middle on the rest.'],
-    [{ roe: 20, dividendYield: 3, pbRatio: 8 }, 'Stronger than the sector bands on ROE and dividend yield, weaker on P/B.'],
+    [{}, "Every available figure is in the middle of its sector's bands."],
+    [{ roe: 14 }, "Against its sector's bands, ROE added points and nothing took any away."],
+    [{ roe: 5, roce: 5 }, "Against its sector's bands, ROE and ROCE took points away and nothing added any."],
+    [{ roe: 20, dividendYield: 3, pbRatio: 8 }, "Against its sector's bands, ROE and dividend yield added points and P/B took points away."],
   ])('%j', (change, expected) => expect(summary(change)).toBe(expected));
 });
 
@@ -277,7 +277,7 @@ describe('describeVerdict', () => {
     const wording = `${verdict.headline} ${verdict.summary}`.toLowerCase();
 
     expect(verdict.label).not.toBe('insufficient-data');
-    expect(verdict.headline).toBe('Screening reads favourably');
+    expect(verdict.headline).toBe('Scores above the middle');
     expect(verdict.summary.length).toBeGreaterThan(0);
     for (const forbidden of ['favourable setup', 'fair price', 'buy ', 'sell ', 'recommend', 'target price']) {
       expect(wording, forbidden).not.toContain(forbidden);

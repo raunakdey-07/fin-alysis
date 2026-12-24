@@ -103,35 +103,35 @@ export function figureScales(profile: SectorProfile): FigureScale[] {
     buildScale(
       { key: 'roe', group: 'businessQuality', label: 'ROE', step: 0.1 },
       [profile.roeWeak, profile.roeHealthy, profile.roeStrong],
-      ['Weak', 'Moderate', 'Healthy', 'Strong'],
+      ['Low', 'Moderate', 'High', 'Very high'],
       tidyMax(profile.roeStrong * 1.8),
       profile
     ),
     buildScale(
       { key: 'roce', group: 'businessQuality', label: 'ROCE', step: 0.1 },
       [profile.roceWeak, profile.roceStrong],
-      ['Weak', 'Moderate', 'Strong'],
+      ['Low', 'Moderate', 'High'],
       tidyMax(profile.roceStrong * 1.8),
       profile
     ),
     buildScale(
       { key: 'dividendYield', group: 'businessQuality', label: 'Dividend yield', step: 0.05 },
       [2],
-      ['Modest', 'Adds income'],
+      ['Up to 2%', 'Over 2%'],
       6,
       profile
     ),
     buildScale(
       { key: 'peRatio', group: 'valuation', label: 'P/E', step: 0.1 },
       [ONE_OFF_PE_BELOW, profile.peLow, profile.peFair, profile.peHigh],
-      ['Too low to compare', 'Below the band', 'In range', 'Above fair', 'Well above'],
+      ['Too low to compare', 'Below the band', 'In range', 'Above the band', 'Well above'],
       tidyMax(profile.peHigh * 1.3),
       profile
     ),
     buildScale(
       { key: 'pbRatio', group: 'valuation', label: 'P/B', step: 0.05 },
       [profile.pbLow, profile.pbFair, profile.pbHigh],
-      ['Below the band', 'In range', 'Above fair', 'Well above'],
+      ['Below the band', 'In range', 'Above the band', 'Well above'],
       tidyMax(profile.pbHigh * 1.3),
       profile
     ),
@@ -144,7 +144,7 @@ export function figureScales(profile: SectorProfile): FigureScale[] {
  *
  * Chosen by its points rather than by comparing edges again, because the
  * scoring functions treat some edges as inclusive and others not: a P/E of
- * exactly 20 is in range, while an ROE of exactly 22 is strong.
+ * exactly 20 is in range, while an ROE of exactly 22 is very high.
  */
 export function zoneFor(scale: FigureScale, value: number, profile: SectorProfile): ScaleZone {
   const points = pointsFor(scale, value, profile);

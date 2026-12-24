@@ -6,9 +6,9 @@ import { styleFor } from "./score-style";
 import { buildChecks } from "./verdict-checks";
 
 const GROUND = {
-  favourable: "bg-accent-wash",
-  mixed: "bg-sunk",
-  cautious: "bg-caution-wash",
+  above: "bg-accent-wash",
+  middle: "bg-sunk",
+  below: "bg-caution-wash",
   "insufficient-data": "bg-sunk",
 } as const;
 
@@ -56,7 +56,7 @@ export function VerdictSection({
             id="verdict-heading"
             className={`type-verdict max-w-3xl text-balance ${failure ? "text-caution-ink" : ""}`}
           >
-            {failure?.title ?? `No screening verdict for ${ticker}`}
+            {failure?.title ?? `No scores for ${ticker}`}
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
             {failure?.detail ??
@@ -79,7 +79,7 @@ export function VerdictSection({
             {verdict.headline}
           </h2>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft">
-            {verdict.summary} This is a screen, not a recommendation.
+            {verdict.summary} 50 is the middle. This is arithmetic on published figures, not an opinion on the shares.
           </p>
           {checks.length > 0 ? (
             <>
@@ -102,6 +102,7 @@ export function VerdictSection({
             title="Valuation"
             score={valuation}
             range={reachableRange("valuation", sectorProfile)}
+            note="A lower P/E and P/B score higher"
           />
         </div>
       </div>

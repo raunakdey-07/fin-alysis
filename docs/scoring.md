@@ -13,16 +13,20 @@ Each starts from a neutral 50 and is adjusted for published figures.
 | Business quality | Return on equity (ROE), return on capital employed (ROCE), dividend yield |
 | Valuation | P/E and P/B |
 
-| Figure | Points, from best to worst |
+| Figure | Points, from most to fewest |
 | --- | --- |
-| ROE | strong +18, healthy +8, moderate 0, weak −12 |
-| ROCE | strong +10, moderate 0, weak −8 |
+| ROE | very high +18, high +8, moderate 0, low −12 |
+| ROCE | high +10, moderate 0, low −8 |
 | Dividend yield | over 2% +4, otherwise 0 |
 | P/E | below the band +15, inside 0, above −8, far above −18 |
 | P/B | below the band +10, inside 0, above −8, far above −15 |
 
-- **The label is read off the printed number:** 60 or more is Favourable, 40 to 59
-  is Mixed, under 40 is Cautious. The reading at the top averages the two scores.
+- **The label is read off the printed number:** 60 or more is Above the middle, 40 to 59
+  is Around the middle, under 40 is Below the middle. The reading at the top averages the
+  two scores.
+- **The words describe the score, not the shares.** They were Favourable, Mixed and
+  Cautious until December 2026. Those read as an opinion on a security, and Fin-alysis is
+  an educational project without a SEBI registration, so it gives none.
 - **An ordinary company reads 50.** A P/E and a P/B inside their bands add nothing.
 - **A missing figure adds nothing and is named.** If a score has no figures at all,
   there is no score. A default of 50 would look like a real, unremarkable reading.
@@ -52,10 +56,10 @@ telecom is not media.
   the page says so.
 
 Two companies in the same band score the same, however far apart they are. TCS with
-an ROE of 65% and Infosys with 36% both read "strong". The score says where a figure
+an ROE of 65% and Infosys with 36% both read "very high". The score says where a figure
 falls against its sector, not how good the company is.
 
-## Recent signals
+## Recent trading
 
 This third card describes how the shares have been trading. A company at its
 52-week low can be an excellent business and read low here. So it has words of its

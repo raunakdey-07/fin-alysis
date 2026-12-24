@@ -6,6 +6,13 @@ import type { StockFundamentals } from "@/types";
 /** This near to the edge of a band, the side a figure falls on says little. */
 const NEAR_AN_EDGE = 0.05;
 
+const PLACE: Record<ScreeningVerdict["label"], string> = {
+  above: "above the middle",
+  middle: "around the middle",
+  below: "below the middle",
+  "insufficient-data": "nothing",
+};
+
 const show = (scale: FigureScale, value: number) =>
   scale.group === "valuation" ? formatMultiple(value) : formatPercent(value);
 
@@ -31,7 +38,7 @@ function closeCall(fundamentals: StockFundamentals, verdict: ScreeningVerdict): 
       if (other.label === verdict.label) continue;
       nearest = {
         distance,
-        text: `This is a close call. With ${scale.label === "Dividend yield" ? "the dividend yield" : scale.label} at ${show(scale, across)} instead of ${show(scale, value)}, it would read ${other.label}.`,
+        text: `This is a close call. With ${scale.label === "Dividend yield" ? "the dividend yield" : scale.label} at ${show(scale, across)} instead of ${show(scale, value)}, it would score ${PLACE[other.label]}.`,
       };
     }
   }

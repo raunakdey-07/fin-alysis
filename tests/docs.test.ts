@@ -1,7 +1,7 @@
 /** The scoring page states every point. It has to stay true when the code changes. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { FAVOURABLE_FROM, inferSectorProfile, MIXED_FROM } from '@/lib/metrics';
+import { ABOVE_FROM, inferSectorProfile, MIDDLE_FROM } from '@/lib/metrics';
 import { figureScales } from '@/lib/metrics/scales';
 
 const page = readFileSync('docs/scoring.md', 'utf8');
@@ -16,6 +16,6 @@ describe('docs/scoring.md', () => {
     );
   });
   it('gives the lines between the readings', () => {
-    expect(page).toContain(`${FAVOURABLE_FROM} or more is Favourable, ${MIXED_FROM} to ${FAVOURABLE_FROM - 1}`);
+    expect(page).toContain(`${ABOVE_FROM} or more is Above the middle, ${MIDDLE_FROM} to ${ABOVE_FROM - 1}`);
   });
 });

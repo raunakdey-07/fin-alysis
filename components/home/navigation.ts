@@ -5,7 +5,7 @@
 /**
  * Up, down or flat, judged on the move as the page prints it (two decimals),
  * so a move shown as "0.00%" is never coloured as a rise. The header used
- * `>= 0` and the Recent signals card `> 0`, so the same move was green in one
+ * `>= 0` and the Recent trading card `> 0`, so the same move was green in one
  * place and flat in the other.
  */
 export function moveDirection(percent: number | null | undefined): "up" | "down" | "flat" | null {
@@ -52,7 +52,7 @@ export function companyDisplayName(
 }
 
 /** The tab title of the market page, the same as the layout's. */
-export const DEFAULT_TITLE = 'Fin-alysis: NSE Research Tool';
+export const DEFAULT_TITLE = 'Fin-alysis: Learn to read NSE companies';
 
 /** A function of its own, because a component may not write to the document. */
 export function setDocumentTitle(title: string): void {

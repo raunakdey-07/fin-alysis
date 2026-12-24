@@ -17,5 +17,5 @@ export const NOTICE_SCRIPT = `try{if(localStorage.getItem("${NOTICE_KEY}"))docum
 
 /** Who is behind the numbers, in the words the footer repeats on every page. */
 export const NOT_REGISTERED =
-  "Fin-alysis is not registered with SEBI as an investment adviser or research analyst.";
+  "Fin-alysis is an educational project. It is not registered with SEBI as an investment adviser or research analyst.";
 export const NOT_ADVICE = "Nothing here is advice, or a recommendation to buy, sell or hold.";
