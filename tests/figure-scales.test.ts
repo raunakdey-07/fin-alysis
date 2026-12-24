@@ -40,7 +40,7 @@ describe('contributions', () => {
 
   it('list only the figures that counted', () => {
     const { valuation } = calculateMetrics({ ...ITC, pbRatio: null });
-    expect(valuation.contributions).toEqual([{ label: 'P/E', delta: 5 }]);
+    expect(valuation.contributions).toEqual([{ label: 'P/E', delta: 0 }]);
   });
 });
 

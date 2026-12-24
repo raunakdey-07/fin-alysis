@@ -220,6 +220,36 @@ describe('score construction', () => {
   });
 });
 
+describe('the valuation scale (#27)', () => {
+  const plain = fundamentals({ sector: null, industry: null, eps: 5, bookValue: 50 });
+  const valuation = (peRatio: number, pbRatio: number) => calculateMetrics({ ...plain, peRatio, pbRatio }).valuation;
+
+  it('reads exactly 50 for a company priced inside both bands', () => {
+    expect(valuation(25, 4).score).toBe(50);
+  });
+  it('gives nothing for a P/E too low to be a price', () => {
+    expect(valuation(0.5, 4).score).toBe(50);
+    expect(valuation(0.5, 4).highlights[0]).toMatch(/one-off gain/);
+    expect(valuation(3, 4).score).toBe(65);
+  });
+});
+
+describe('a mixed reading says why', () => {
+  const summary = (change: Partial<StockFundamentals>) => {
+    const verdict = describeVerdict(
+      calculateMetrics(fundamentals({ sector: null, industry: null, eps: 5, bookValue: 50, peRatio: 25, pbRatio: 4, roe: 10, roce: 12, dividendYield: 1, ...change }))
+    );
+    expect(verdict.label).toBe('mixed');
+    return verdict.summary;
+  };
+  it.each([
+    [{}, 'Every available figure is in the middle of the sector bands.'],
+    [{ roe: 14 }, 'Stronger than the sector bands on ROE, and in the middle on the rest.'],
+    [{ roe: 5, roce: 5 }, 'Weaker than the sector bands on ROE and ROCE, and in the middle on the rest.'],
+    [{ roe: 20, dividendYield: 3, pbRatio: 8 }, 'Stronger than the sector bands on ROE and dividend yield, weaker on P/B.'],
+  ])('%j', (change, expected) => expect(summary(change)).toBe(expected));
+});
+
 describe('overall score', () => {
   it('averages only the sub-scores that exist', () => {
     const onlyValuation = calculateMetrics(

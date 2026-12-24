@@ -14,6 +14,7 @@ import {
   BASE_SCORE,
   calculateBusinessQualityScore,
   calculateValuationScore,
+  ONE_OFF_PE_BELOW,
   type MetricScore,
   type SectorProfile,
 } from '@/lib/metrics';
@@ -122,8 +123,8 @@ export function figureScales(profile: SectorProfile): FigureScale[] {
     ),
     buildScale(
       { key: 'peRatio', group: 'valuation', label: 'P/E', step: 0.1 },
-      [profile.peLow, profile.peFair, profile.peHigh],
-      ['Below the band', 'In range', 'Above fair', 'Well above'],
+      [ONE_OFF_PE_BELOW, profile.peLow, profile.peFair, profile.peHigh],
+      ['Too low to compare', 'Below the band', 'In range', 'Above fair', 'Well above'],
       tidyMax(profile.peHigh * 1.3),
       profile
     ),

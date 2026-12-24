@@ -137,7 +137,8 @@ export function FigureRow({
                 band,
               )} ${zoneFill(band.delta)}`}
             >
-              {formatPoints(band.delta)}
+              {/* A sliver has no room for its points; the row states them. */}
+              {(band.to - band.from) / scale.max >= 0.06 ? formatPoints(band.delta) : null}
             </span>
           ))}
         </div>

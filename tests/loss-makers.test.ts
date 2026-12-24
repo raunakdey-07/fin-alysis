@@ -126,7 +126,7 @@ describe('Vodafone Idea, from the parsed page', () => {
 });
 
 describe('profitable companies are untouched', () => {
-  it('scores an ITC-like company exactly as before', () => {
+  it('scores an ITC-like company on its figures alone', () => {
     const itc = calculateMetrics(
       fundamentals({
         peRatio: 21.3,
@@ -140,6 +140,7 @@ describe('profitable companies are untouched', () => {
       })
     );
     expect(itc.businessQuality.score).toBe(82);
-    expect(itc.valuation.score).toBe(55);
+    // P/E and P/B are both inside their bands, so valuation stays at the start.
+    expect(itc.valuation.score).toBe(50);
   });
 });
