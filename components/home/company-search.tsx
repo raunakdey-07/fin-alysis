@@ -65,6 +65,7 @@ export function CompanySearch({
   onSelect: (symbol: string) => void;
 }) {
   const [symbolInput, setSymbolInput] = useState(toApiSymbol(symbol));
+  const [shownSymbol, setShownSymbol] = useState(symbol);
   const [sector, setSector] = useState<string>("All");
 
   const [suggestions, setSuggestions] = useState<StockSearchSuggestion[]>([]);
@@ -84,22 +85,16 @@ export function CompanySearch({
     activeOptionRef.current?.scrollIntoView({ block: "nearest" });
   }, [activeSuggestion, suggestions]);
 
-  useEffect(() => {
-    // Keep the input in step with the company on screen. Without this, a deep
-    // link rendered the requested company but left the default ticker in the
-    // search box, which then looked up the wrong company as a suggestion.
-    // Known exception, tracked for refactor in the set-state-in-effect issue.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs the input to the URL symbol
+  // The company on screen can change without this box: a deep link, the back
+  // button, a pick further down the page. The box follows it in the same render,
+  // so it never shows one company's ticker above another's figures.
+  if (symbol !== shownSymbol) {
+    setShownSymbol(symbol);
     setSymbolInput(toApiSymbol(symbol));
-  }, [symbol]);
-
-  function selectSymbol(next: string) {
-    setSymbolInput(toApiSymbol(next).toUpperCase());
-    setSearchMessage(null);
-    setSuggestionsOpen(false);
     setSuggestions([]);
+    setSuggestionsOpen(false);
     setActiveSuggestion(-1);
-    onSelect(next);
+    setSuggestionsLoading(false);
   }
 
   const clearSuggestions = useCallback(() => {
@@ -110,35 +105,37 @@ export function CompanySearch({
     setSuggestionsLoading(false);
   }, []);
 
+  function selectSymbol(next: string) {
+    setSymbolInput(toApiSymbol(next).toUpperCase());
+    setSearchMessage(null);
+    clearSuggestions();
+    onSelect(next);
+  }
+
   useEffect(() => {
     const query = symbolInput.trim();
 
-    if (query.length < MIN_SUGGESTION_QUERY) {
-      // Known exception, tracked for refactor in the set-state-in-effect issue.
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- closes suggestions for a short query
-      clearSuggestions();
-      return;
-    }
-
-    if (toApiSymbol(query).toUpperCase() === toApiSymbol(symbol).toUpperCase()) {
-      clearSuggestions();
-      return;
-    }
+    // Nothing to look up. Whatever changed the box has already closed the list.
+    if (query.length < MIN_SUGGESTION_QUERY) return;
+    if (toApiSymbol(query).toUpperCase() === toApiSymbol(symbol).toUpperCase()) return;
 
     const key = suggestionKey(query, sector);
-    const cachedSuggestion = suggestionCache.current.get(key);
-    if (cachedSuggestion && Date.now() - cachedSuggestion.timestamp < SUGGESTION_TTL_MS) {
-      setSuggestions(cachedSuggestion.suggestions);
-      setSuggestionsOpen(true);
-      setActiveSuggestion(0);
-      setSuggestionsLoading(false);
-      return;
-    }
+    const saved = suggestionCache.current.get(key);
+    const known = saved && Date.now() - saved.timestamp < SUGGESTION_TTL_MS ? saved : null;
 
     const controller = new AbortController();
     suggestionAbort.current = controller;
 
+    // A known answer needs no pause, because it sends no request.
     const timer = window.setTimeout(async () => {
+      if (known) {
+        setSuggestions(known.suggestions);
+        setSuggestionsOpen(true);
+        setActiveSuggestion(0);
+        setSuggestionsLoading(false);
+        return;
+      }
+
       setSuggestionsLoading(true);
       setSuggestionsOpen(true);
 
@@ -167,8 +164,12 @@ export function CompanySearch({
             : null,
         );
 
+        // Only an answer is worth keeping. A kept miss or refusal would come back
+        // as an empty list with no message, long after the reason had passed.
         suggestionCache.current.delete(key);
-        suggestionCache.current.set(key, { suggestions: found, timestamp: Date.now() });
+        if (found.length > 0) {
+          suggestionCache.current.set(key, { suggestions: found, timestamp: Date.now() });
+        }
         while (suggestionCache.current.size > SUGGESTION_CACHE_LIMIT) {
           const oldest = suggestionCache.current.keys().next();
           if (oldest.done) break;
@@ -186,7 +187,7 @@ export function CompanySearch({
       } finally {
         if (!controller.signal.aborted) setSuggestionsLoading(false);
       }
-    }, SUGGESTION_DEBOUNCE_MS);
+    }, known ? 0 : SUGGESTION_DEBOUNCE_MS);
 
     return () => {
       controller.abort();
@@ -368,7 +369,10 @@ export function CompanySearch({
           <select
             id="search-sector"
             value={sector}
-            onChange={(event) => setSector(event.target.value)}
+            onChange={(event) => {
+              clearSuggestions();
+              setSector(event.target.value);
+            }}
             className="h-12 min-w-0 flex-1 cursor-pointer rounded-lg border border-field-line bg-field-raised px-3 text-base text-field-ink outline-none focus-visible:ring-2 focus-visible:ring-field-ink sm:w-52 sm:flex-none"
           >
             {SECTORS.map((option) => (
