@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { EARLY_REQUESTS_SCRIPT } from "@/components/home/early-requests";
+import { DEFAULT_TITLE } from "@/components/home/navigation";
 import { NOTICE_SCRIPT } from "@/components/notice-text";
 import "./globals.css";
 
@@ -49,7 +50,7 @@ const plexExt = localFont({
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fin-alysis.vercel.app";
 
 const description =
-  "Read an NSE company from published numbers: price with its timestamp, valuation and returns against sector bands, and recent headlines. Educational research, not financial advice.";
+  "Learn to read an NSE company from its published numbers: price with its timestamp, valuation and returns against sector bands, and recent headlines. An educational project, not financial advice.";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -77,7 +78,7 @@ const structuredData = {
           name: "Does Fin-alysis give financial advice?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "No. Fin-alysis is not registered with SEBI as an investment adviser or research analyst. Its scores are arithmetic on a few published numbers, not recommendations, predictions, or target prices.",
+            text: "No. Fin-alysis is an educational project. It is not registered with SEBI as an investment adviser or research analyst. Its scores are arithmetic on a few published numbers, not opinions, recommendations, predictions, or target prices.",
           },
         },
       ],
@@ -87,7 +88,7 @@ const structuredData = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Fin-alysis: NSE Research Tool",
+  title: DEFAULT_TITLE,
   description,
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
@@ -95,7 +96,7 @@ export const metadata: Metadata = {
   },
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Fin-alysis: NSE Research Tool",
+    title: DEFAULT_TITLE,
     description,
     url: "/",
     type: "website",
@@ -103,7 +104,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Fin-alysis: NSE Research Tool",
+    title: DEFAULT_TITLE,
     description,
   },
   robots: { index: true, follow: true },

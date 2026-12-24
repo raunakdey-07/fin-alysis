@@ -3,8 +3,8 @@
  *
  * Screener leaves P/E blank for a loss-maker and P/B and ROE blank when net
  * worth is negative. Those blanks used to be scored as "not published", so a
- * loss-maker below book read "Favourable" on P/B alone, and Vodafone Idea
- * read "Mixed". The blanks are findings, and are now scored as such.
+ * loss-maker below book scored above the middle on P/B alone, and Vodafone Idea
+ * around it. The blanks are findings, and are now scored as such.
  */
 import { describe, expect, it } from 'vitest';
 import { parseFundamentalsHtml } from '@/lib/fundamentals';
@@ -54,11 +54,11 @@ describe('isLossMaking and hasNegativeEquity', () => {
 });
 
 describe('valuation', () => {
-  it('no longer reads a loss-maker below book as favourable', () => {
-    // EPS -6.2, P/B 0.7: on main this scored 60, "favourable", on P/B alone.
+  it('no longer puts a loss-maker below book above the middle', () => {
+    // EPS -6.2, P/B 0.7: on main this scored 60 on P/B alone.
     const loss = calculateValuationScore(fundamentals({ peRatio: null, eps: -6.2, pbRatio: 0.7 }), capital);
     expect(loss.score).toBe(42);
-    expect(loss.verdict).toBe('mixed');
+    expect(loss.verdict).toBe('middle');
     expect(loss.available).toBe(2);
     expect(loss.highlights[0]).toBe(
       "Loss-making: the latest full year's EPS was -6.20, so there are no earnings to support the price"
@@ -86,7 +86,7 @@ describe('valuation', () => {
 });
 
 describe('business quality', () => {
-  it('reads negative net worth as weaker than any ROE band', () => {
+  it('reads negative net worth as below any ROE band', () => {
     const negative = calculateBusinessQualityScore(
       fundamentals({ roe: null, roce: null, dividendYield: null, bookValue: -5 }),
       capital
@@ -112,16 +112,16 @@ describe('business quality', () => {
 });
 
 describe('Vodafone Idea, from the parsed page', () => {
-  it('reads cautious on both scores and overall, where main read "mixed"', () => {
+  it('is below the middle on both scores and overall', () => {
     const vi = parseFundamentalsHtml(SCREENER_LOSSMAKING, 'IDEA')!;
     const metrics = calculateMetrics(vi);
 
     expect(metrics.valuation.score).toBe(17);
-    expect(metrics.valuation.verdict).toBe('cautious');
+    expect(metrics.valuation.verdict).toBe('below');
     expect(metrics.valuation.missing).toEqual([]);
     expect(metrics.businessQuality.score).toBe(24);
-    expect(metrics.businessQuality.verdict).toBe('cautious');
-    expect(describeVerdict(metrics).headline).toBe('Screening reads cautious');
+    expect(metrics.businessQuality.verdict).toBe('below');
+    expect(describeVerdict(metrics).headline).toBe('Scores below the middle');
   });
 });
 

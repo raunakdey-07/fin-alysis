@@ -301,7 +301,8 @@ export function inferSectorProfile(
   return { profile: SECTOR_PROFILES.general, recognised: false };
 }
 
-export type ScoreVerdict = 'favourable' | 'mixed' | 'cautious';
+/** Where a score sits against 50, the middle. It says nothing about the shares. */
+export type ScoreVerdict = 'above' | 'middle' | 'below';
 
 export interface MetricScore {
   /**
@@ -327,8 +328,8 @@ export interface MetricScore {
 }
 
 /** The two lines every score is read against. */
-export const FAVOURABLE_FROM = 60;
-export const MIXED_FROM = 40;
+export const ABOVE_FROM = 60;
+export const MIDDLE_FROM = 40;
 /** The neutral starting point every screening score is adjusted from. */
 export const BASE_SCORE = 50;
 
@@ -383,9 +384,9 @@ function clamp(value: number): number {
 }
 
 function verdictFor(score: number): ScoreVerdict {
-  if (score >= FAVOURABLE_FROM) return 'favourable';
-  if (score >= MIXED_FROM) return 'mixed';
-  return 'cautious';
+  if (score >= ABOVE_FROM) return 'above';
+  if (score >= MIDDLE_FROM) return 'middle';
+  return 'below';
 }
 
 /**
@@ -433,7 +434,7 @@ function combine(specs: InputSpec[]): MetricScore {
   // The verdict is read off the number the card actually prints, not off the
   // raw total. They are the same value today only because every delta is a
   // whole number; the moment one is not, a total of 59.5 would print 60 on the
-  // card and read "Mixed" beside a 60 whose band starts at 60.
+  // card and read "Around the middle" beside a 60 whose band starts at 60.
   const score = clamp(Math.round(total));
 
   return {
@@ -478,13 +479,13 @@ export function calculateValuationScore(
           return { delta: 0, note: `P/E is ${value.toFixed(2)}, too low to compare. The year's earnings probably include a one-off gain` };
         }
         if (value < profile.peLow) {
-          return { delta: 15, note: `P/E is ${value.toFixed(2)}, below the ${profile.label} band of ${profile.peLow}, which is usually value-friendly` };
+          return { delta: 15, note: `P/E is ${value.toFixed(2)}, below the ${profile.label} band of ${profile.peLow}` };
         }
         if (value <= profile.peFair) {
           return { delta: 0, note: `P/E is ${value.toFixed(2)}, within the ${profile.label} range` };
         }
         if (value <= profile.peHigh) {
-          return { delta: -8, note: `P/E is ${value.toFixed(2)}, above the ${profile.label} fair band, and needs growth to justify` };
+          return { delta: -8, note: `P/E is ${value.toFixed(2)}, above the ${profile.label} band` };
         }
         return { delta: -18, note: `P/E is ${value.toFixed(2)}, well above the ${profile.label} band of ${profile.peHigh}` };
       },
@@ -499,10 +500,10 @@ export function calculateValuationScore(
           return { delta: 10, note: `P/B is ${value.toFixed(2)}, below the ${profile.label} band of ${profile.pbLow}` };
         }
         if (value <= profile.pbFair) {
-          return { delta: 0, note: `P/B is ${value.toFixed(2)}, a normal-to-premium level for ${profile.label} companies` };
+          return { delta: 0, note: `P/B is ${value.toFixed(2)}, within the ${profile.label} range` };
         }
         if (value <= profile.pbHigh) {
-          return { delta: -8, note: `P/B is ${value.toFixed(2)}, above the ${profile.label} fair band` };
+          return { delta: -8, note: `P/B is ${value.toFixed(2)}, above the ${profile.label} band` };
         }
         return { delta: -15, note: `P/B is ${value.toFixed(2)}, well above the ${profile.label} band of ${profile.pbHigh}` };
       },
@@ -525,18 +526,18 @@ export function calculateBusinessQualityScore(
         negativeEquity
           ? {
               delta: NEGATIVE_EQUITY_ROE_DELTA,
-              note: 'Net worth is negative, so there is no equity to earn a return on, which is weaker than any ROE band',
+              note: 'Net worth is negative, so there is no equity to earn a return on, which is below any ROE band',
             }
           : null,
       read: (value) => {
         if (value >= profile.roeStrong) {
-          return { delta: 18, note: `ROE is ${value.toFixed(1)}%, strong against the ${profile.label} band` };
+          return { delta: 18, note: `ROE is ${value.toFixed(1)}%, very high against the ${profile.label} band` };
         }
         if (value >= profile.roeHealthy) {
-          return { delta: 8, note: `ROE is ${value.toFixed(1)}%, healthy against the ${profile.label} band` };
+          return { delta: 8, note: `ROE is ${value.toFixed(1)}%, high against the ${profile.label} band` };
         }
         if (value < profile.roeWeak) {
-          return { delta: -12, note: `ROE is ${value.toFixed(1)}%, weak against the ${profile.label} band` };
+          return { delta: -12, note: `ROE is ${value.toFixed(1)}%, low against the ${profile.label} band` };
         }
         return { delta: 0, note: `ROE is ${value.toFixed(1)}%, moderate against the ${profile.label} band` };
       },
@@ -546,10 +547,10 @@ export function calculateBusinessQualityScore(
       value: fundamentals.roce,
       read: (value) => {
         if (value >= profile.roceStrong) {
-          return { delta: 10, note: `ROCE is ${value.toFixed(1)}%, indicating efficient use of capital` };
+          return { delta: 10, note: `ROCE is ${value.toFixed(1)}%, high against the ${profile.label} band` };
         }
         if (value < profile.roceWeak) {
-          return { delta: -8, note: `ROCE is ${value.toFixed(1)}%, indicating weaker capital efficiency` };
+          return { delta: -8, note: `ROCE is ${value.toFixed(1)}%, low against the ${profile.label} band` };
         }
         return { delta: 0, note: `ROCE is ${value.toFixed(1)}%` };
       },
@@ -561,7 +562,7 @@ export function calculateBusinessQualityScore(
         delta: value > 2 ? 4 : 0,
         note:
           value > 2
-            ? `Dividend yield is ${value.toFixed(2)}%, an added income component`
+            ? `Dividend yield is ${value.toFixed(2)}%, over 2%`
             : `Dividend yield is ${value.toFixed(2)}%`,
       }),
     },
@@ -726,7 +727,7 @@ export function isToneReported(news: {
  * A market-position reading for the third card.
  *
  * This is deliberately not a quality score, and it is labelled with its own
- * vocabulary rather than the Favourable/Mixed/Cautious the other two cards use.
+ * vocabulary rather than the above, around or below the middle of the other two cards.
  * A company near its 52-week low is low here and may be an excellent business,
  * and a reader who assumed the three cards were comparable judgements would
  * misread it.
@@ -855,7 +856,7 @@ export function calculateSignalsScore(
   };
 }
 
-export type VerdictLabel = 'favourable' | 'mixed' | 'cautious' | 'insufficient-data';
+export type VerdictLabel = ScoreVerdict | 'insufficient-data';
 
 export interface ScreeningVerdict {
   label: VerdictLabel;
@@ -919,27 +920,28 @@ export function calculateMetrics(fundamentals: StockFundamentals): StockMetrics 
 const inWords = (labels: string[]): string =>
   labels.length < 2 ? (labels[0] ?? '') : `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}`;
 
-/** Why a reading is mixed, from the figures that moved it. */
-function describeMixed({ valuation, businessQuality }: StockMetrics): string {
+/** Which figures moved the scores from 50, and which way. */
+function describeMoves({ valuation, businessQuality }: StockMetrics): string {
   const moved = [...businessQuality.contributions, ...valuation.contributions];
   const name = (label: string) => (label === 'Dividend yield' ? 'dividend yield' : label);
-  const strong = moved.filter((entry) => entry.delta > 0).map((entry) => name(entry.label));
-  const weak = moved.filter((entry) => entry.delta < 0).map((entry) => name(entry.label));
+  const added = moved.filter((entry) => entry.delta > 0).map((entry) => name(entry.label));
+  const taken = moved.filter((entry) => entry.delta < 0).map((entry) => name(entry.label));
 
-  if (strong.length > 0 && weak.length > 0) {
-    return `Stronger than the sector bands on ${inWords(strong)}, weaker on ${inWords(weak)}.`;
+  if (added.length > 0 && taken.length > 0) {
+    return `Against its sector's bands, ${inWords(added)} added points and ${inWords(taken)} took points away.`;
   }
-  if (strong.length > 0) return `Stronger than the sector bands on ${inWords(strong)}, and in the middle on the rest.`;
-  if (weak.length > 0) return `Weaker than the sector bands on ${inWords(weak)}, and in the middle on the rest.`;
-  return 'Every available figure is in the middle of the sector bands.';
+  if (added.length > 0) return `Against its sector's bands, ${inWords(added)} added points and nothing took any away.`;
+  if (taken.length > 0) return `Against its sector's bands, ${inWords(taken)} took points away and nothing added any.`;
+  return "Every available figure is in the middle of its sector's bands.";
 }
 
 /**
  * Turn the screening scores into a plain-language reading.
  *
- * The wording describes what was computed. It never calls a screening score a
- * fair price, a recommendation, or a setup, because none of those is what a
- * band comparison can tell you.
+ * The wording says where the score landed and which figures moved it, and
+ * leaves what to think of the company to the reader. An opinion on a security
+ * is for a registered analyst, and a band comparison cannot support one: it
+ * knows nothing of a fair price or of what comes next.
  */
 export function describeVerdict(metrics: StockMetrics): ScreeningVerdict {
   const { overallScore, overallCoverage, valuation, businessQuality } = metrics;
@@ -966,30 +968,30 @@ export function describeVerdict(metrics: StockMetrics): ScreeningVerdict {
     ? ` Only ${Math.round(overallCoverage * 100)}% of the metrics this screen uses were available, so treat the reading as provisional.`
     : '';
 
-  if (overallScore >= FAVOURABLE_FROM) {
+  if (overallScore >= ABOVE_FROM) {
     return {
-      label: 'favourable',
-      headline: 'Screening reads favourably',
-      summary: `The available metrics sit on the stronger side of the bands for this sector.${coverageNote}`,
+      label: 'above',
+      headline: 'Scores above the middle',
+      summary: `${describeMoves(metrics)}${coverageNote}`,
       coverage: overallCoverage,
       basis,
     };
   }
 
-  if (overallScore >= MIXED_FROM) {
+  if (overallScore >= MIDDLE_FROM) {
     return {
-      label: 'mixed',
-      headline: 'Screening reads mixed',
-      summary: `${describeMixed(metrics)}${coverageNote}`,
+      label: 'middle',
+      headline: 'Scores around the middle',
+      summary: `${describeMoves(metrics)}${coverageNote}`,
       coverage: overallCoverage,
       basis,
     };
   }
 
   return {
-    label: 'cautious',
-    headline: 'Screening reads cautious',
-    summary: `Most available metrics sit on the weaker side of the sector bands.${coverageNote}`,
+    label: 'below',
+    headline: 'Scores below the middle',
+    summary: `${describeMoves(metrics)}${coverageNote}`,
     coverage: overallCoverage,
     basis,
   };

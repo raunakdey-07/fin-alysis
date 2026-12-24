@@ -1,5 +1,5 @@
 /**
- * What the Recent signals card says when a value is missing.
+ * What the Recent trading card says when a value is missing.
  *
  * Pins the wording rule without a DOM: status words stay short so the value
  * column never wraps, every missing tone gets one visible sentence saying why,

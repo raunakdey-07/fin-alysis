@@ -128,8 +128,8 @@ describe('calculateSignalsScore', () => {
     for (const current of [50, 125, 200]) {
       const state = calculateSignalsScore(price({ price: current }), 'positive', true).state;
       expect(['buoyant', 'steady', 'soft']).toContain(state);
-      expect(state).not.toBe('favourable');
-      expect(state).not.toBe('cautious');
+      expect(state).not.toBe('above');
+      expect(state).not.toBe('below');
     }
   });
 

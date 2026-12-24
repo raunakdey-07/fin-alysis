@@ -489,7 +489,7 @@ async function requestPage(url: string, slug: string): Promise<string> {
  * For a group, the standalone page describes the listed parent alone. Reliance
  * standalone shows a P/E near 40 and ROE under 8%, while the group it owns
  * (Jio, Retail) trades at a P/E near 22, which moves the verdict from
- * "Cautious" to "Mixed". So when the standalone page links to a consolidated
+ * "Below" to "Around the middle". So when the standalone page links to a consolidated
  * view, that view is read too and used if it parses, validates and is not
  * older. Any failure on the consolidated page keeps the standalone figures,
  * with a warning, rather than failing the request.

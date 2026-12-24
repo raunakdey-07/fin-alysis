@@ -33,7 +33,7 @@ const GROUPS: { group: ScoreGroup; title: string; asks: string }[] = [
   {
     group: "valuation",
     title: "Valuation",
-    asks: "What the share price asks for those earnings",
+    asks: "What the share price asks for those earnings. Lower is scored higher",
   },
 ];
 

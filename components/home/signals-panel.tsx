@@ -87,7 +87,7 @@ export function SignalsPanel({
   return (
     <div>
       <h3 className="flex items-center text-lg font-semibold">
-        Recent signals
+        Recent trading
         <MetricExplanation metric="recentSignals" />
       </h3>
       <p className="mt-1 text-sm text-ink-quiet">

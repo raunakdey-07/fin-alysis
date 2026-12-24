@@ -170,7 +170,7 @@ export function nearestMover(movers: Mover[], value: number): number {
 }
 
 /**
- * One word for the breadth, in the vocabulary of Recent signals.
+ * One word for the breadth, in the vocabulary of Recent trading.
  *
  * Six in ten movers on one side is the line. Unchanged companies are left out
  * of the share, because they took neither side.

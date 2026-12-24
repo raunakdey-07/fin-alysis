@@ -33,9 +33,9 @@ about each one:
 The front page does the same for the market: the Nifty 50, the Sensex, every
 Nifty 50 company by its move, and market news.
 
-Fin-alysis is not registered with SEBI as an investment adviser or research analyst.
-It gives no advice, targets or predictions, and nothing in it is a recommendation to
-buy, sell or hold.
+Fin-alysis is an educational project. It is not registered with SEBI as an investment
+adviser or research analyst. It gives no advice, targets, predictions or opinions on any
+share, and nothing in it is a recommendation to buy, sell or hold.
 
 ## What it promises
 
