@@ -10,6 +10,7 @@ import {
 } from '@/lib/metrics';
 import { fetchFundamentals } from '@/lib/fundamentals';
 import { fetchNSEQuote } from '@/lib/nse';
+import { peersOf } from '@/lib/peers';
 import { getSymbolEntry } from '@/lib/symbol-resolver';
 import type { ApiResponse, Provenance, StockFundamentals, StockPrice } from '@/types';
 
@@ -58,6 +59,7 @@ export async function GET(request: NextRequest) {
   if (error || !symbol) return error ?? failure(400, 'Symbol is required', 'VALIDATION_ERROR');
 
   const listedName = getSymbolEntry(symbol)?.name;
+  const peers = peersOf(symbol);
 
   try {
     const [quoteResult, fundamentalsResult] = await Promise.all([
@@ -82,6 +84,7 @@ export async function GET(request: NextRequest) {
         errorCode: 'DATA_UNAVAILABLE',
         timestamp: new Date().toISOString(),
         listedName,
+        peers,
         provenance: {
           source: `${quoteResult.provenance.source} + ${fundamentalsResult.provenance.source}`,
           lastUpdated: null,
@@ -113,6 +116,7 @@ export async function GET(request: NextRequest) {
       data: payload,
       timestamp: new Date().toISOString(),
       listedName,
+      peers,
       provenance: {
         source: `${quoteResult.provenance.source} + ${fundamentalsResult.provenance.source}`,
         // The price is the fastest-moving input, so it sets the headline time.

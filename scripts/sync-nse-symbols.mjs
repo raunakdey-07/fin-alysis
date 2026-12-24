@@ -14,8 +14,9 @@
  * keep their aliases, industry and sector. Runs weekly in
  * .github/workflows/stocks-sync.yml, which opens a PR for review.
  *
- * It also refreshes data/nifty50.json, the companies the market page counts.
- * NSE changes the index in March and September.
+ * It also refreshes data/nifty50.json, the companies the market page counts,
+ * and data/nifty500.json, from which a company's page names others like it.
+ * NSE changes both indices in March and September.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,14 +24,19 @@ import { pathToFileURL } from 'node:url';
 
 export const NSE_EQUITY_LIST_URL = 'https://archives.nseindia.com/content/equities/EQUITY_L.csv';
 export const NIFTY_50_LIST_URL = 'https://archives.nseindia.com/content/indices/ind_nifty50list.csv';
+export const NIFTY_NEXT_50_LIST_URL = 'https://archives.nseindia.com/content/indices/ind_niftynext50list.csv';
+export const NIFTY_500_LIST_URL = 'https://archives.nseindia.com/content/indices/ind_nifty500list.csv';
 const SCREENER_BASE_URL = 'https://www.screener.in';
 // Overridable only so tests can run the whole script against a local server.
 const equityListUrl = process.env.STOCKS_SYNC_EQUITY_LIST_URL || NSE_EQUITY_LIST_URL;
 const screenerBaseUrl = process.env.STOCKS_SYNC_SCREENER_URL || SCREENER_BASE_URL;
 const lookupGapMs = Number(process.env.STOCKS_SYNC_LOOKUP_GAP_MS ?? 1500);
 const nifty50Url = process.env.STOCKS_SYNC_NIFTY_50_URL || NIFTY_50_LIST_URL;
+const niftyNext50Url = process.env.STOCKS_SYNC_NIFTY_NEXT_50_URL || NIFTY_NEXT_50_LIST_URL;
+const nifty500Url = process.env.STOCKS_SYNC_NIFTY_500_URL || NIFTY_500_LIST_URL;
 const targetPath = path.resolve(process.cwd(), 'data/stocks.json');
 const nifty50Path = path.resolve(process.cwd(), 'data/nifty50.json');
+const nifty500Path = path.resolve(process.cwd(), 'data/nifty500.json');
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36';
 
 /**
@@ -439,16 +445,82 @@ export function parseNifty50(csv, knownSymbols) {
   return symbols;
 }
 
+/**
+ * What data/nifty500.json holds: the 50 companies after the Nifty 50, and NSE's
+ * industry for every company of the Nifty 500, both sorted.
+ *
+ * NSE keeps an extra company in an index for a while after a demerger, so the
+ * counts may be off by a few. More than that means a broken download. Companies
+ * that the stock list does not hold, such as property trusts, are left out.
+ */
+export function parseNifty500(nifty500Csv, next50Csv, knownSymbols) {
+  const read = (csv, about) => {
+    const [header, ...lines] = csv.split(/\r?\n/).filter((line) => line.trim());
+    const columns = parseCsvLine(header ?? '').map(normalizeHeader);
+    const symbolColumn = columns.indexOf('symbol');
+    const industryColumn = columns.indexOf('industry');
+    if (symbolColumn < 0 || industryColumn < 0) throw new Error('no Symbol or Industry column');
+    const rows = new Map();
+    for (const line of lines) {
+      const cells = parseCsvLine(line);
+      const symbol = (cells[symbolColumn] ?? '').toUpperCase();
+      const industry = cells[industryColumn] ?? '';
+      if (symbol && industry) rows.set(symbol, industry);
+    }
+    if (Math.abs(rows.size - about) > 5) throw new Error(`${rows.size} companies instead of ${about}`);
+    return rows;
+  };
+
+  const industries = {};
+  const kept = [...read(nifty500Csv, 500)].filter(([symbol]) => knownSymbols.has(`${symbol}.NS`));
+  if (kept.length < 480) throw new Error(`only ${kept.length} of them are in the stock list`);
+  for (const [symbol, industry] of kept) (industries[industry] ??= []).push(symbol);
+  return {
+    next50: [...read(next50Csv, 50).keys()].filter((symbol) => knownSymbols.has(`${symbol}.NS`)).sort(),
+    industries: Object.fromEntries(
+      Object.keys(industries).sort().map((industry) => [industry, industries[industry].sort()])
+    ),
+  };
+}
+
+async function fetchIndexList(url) {
+  const response = await fetch(url, {
+    headers: { 'User-Agent': UA, Accept: 'text/csv,*/*' },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.text();
+}
+
+/** Refresh the Nifty 500 list. As below, a failure only leaves the old list in place. */
+async function syncNifty500(knownSymbols, dryRun) {
+  const current = JSON.parse(fs.readFileSync(nifty500Path, 'utf8'));
+  try {
+    const next = parseNifty500(await fetchIndexList(nifty500Url), await fetchIndexList(niftyNext50Url), knownSymbols);
+    const same = JSON.stringify([current.next50, current.industries]) === JSON.stringify([next.next50, next.industries]);
+    if (same) return 'The Nifty 500 list is unchanged.';
+    if (!dryRun) {
+      const file = { index: 'Nifty 500', asOf: new Date().toISOString().slice(0, 10), ...next };
+      fs.writeFileSync(nifty500Path, `${JSON.stringify(file, null, 2)}\n`, 'utf8');
+    }
+    const members = (list) => new Set(Object.values(list.industries).flat());
+    const [before, after] = [members(current), members(next)];
+    const joined = [...after].filter((symbol) => !before.has(symbol));
+    const left = [...before].filter((symbol) => !after.has(symbol));
+    return `**Nifty 500:** ${joined.length} joined, ${left.length} left${
+      joined.length + left.length === 0 ? '; an industry or the Next 50 changed' : ''
+    }.`;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return `**The Nifty 500 list was not refreshed** (${reason}). It is the list of ${current.asOf}.`;
+  }
+}
+
 /** Refresh the Nifty 50 list. A failure is reported and never stops the stock list. */
 async function syncNifty50(knownSymbols, dryRun) {
   const current = JSON.parse(fs.readFileSync(nifty50Path, 'utf8'));
   try {
-    const response = await fetch(nifty50Url, {
-      headers: { 'User-Agent': UA, Accept: 'text/csv,*/*' },
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const symbols = parseNifty50(await response.text(), knownSymbols);
+    const symbols = parseNifty50(await fetchIndexList(nifty50Url), knownSymbols);
     const joined = symbols.filter((symbol) => !current.symbols.includes(symbol));
     const left = current.symbols.filter((symbol) => !symbols.includes(symbol));
     if (joined.length === 0 && left.length === 0) return 'The Nifty 50 list is unchanged.';
@@ -532,8 +604,10 @@ async function main() {
     : { lookups: new Map(), note: 'Screener.in lookups were skipped (--no-lookup); new companies were classified by name.' };
 
   const result = mergeStocks(existing, nseRows, lookups);
-  const nifty50 = await syncNifty50(new Set(result.merged.map((entry) => entry.symbol)), flags.dryRun);
-  const summary = `${renderSummary({ ...result, lookupNote: note })}\n${nifty50}`;
+  const listed = new Set(result.merged.map((entry) => entry.symbol));
+  const nifty50 = await syncNifty50(listed, flags.dryRun);
+  const nifty500 = await syncNifty500(listed, flags.dryRun);
+  const summary = `${renderSummary({ ...result, lookupNote: note })}\n${nifty50}\n\n${nifty500}`;
 
   if (!flags.dryRun) {
     fs.writeFileSync(targetPath, `${JSON.stringify(result.merged, null, 2)}\n`, 'utf8');

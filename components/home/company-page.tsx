@@ -14,6 +14,7 @@ import { companyUrls, priceUrl } from "./early-requests";
 import { keepCurrent } from "./keep-current";
 import { keepFigures, keepHeadlines } from "./fill-gaps";
 import { describeLoadFailure, keptAnswer, loadIfSlow, loadThenRefresh, type Answer } from "./page-load";
+import { PeersSection } from "./peers-section";
 import { ResearchLinks } from "./research-links";
 import { SignalsPanel } from "./signals-panel";
 import type { NewsSummary } from "./signals-display";
@@ -217,6 +218,8 @@ export function CompanyPage({ symbol }: { symbol: string }) {
             />
           </div>
         </section>
+
+        {figures?.peers ? <PeersSection peers={figures.peers} /> : null}
 
         <ResearchLinks symbol={ticker} listedName={listedName} fundamentals={fundamentals} />
       </div>

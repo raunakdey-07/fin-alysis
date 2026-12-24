@@ -60,8 +60,9 @@ could not be given a sector.
   recognisable sector goes under "Other" and is named in the pull request. Give it a
   sector in `SECTOR_OVERRIDES` in `scripts/sync-nse-symbols.mjs`.
 - **Renamed companies** keep the old name as a search word.
-- **Nifty 50 members** are refreshed in the same run. NSE changes them in March and
-  September.
+- **Nifty 50 and Nifty 500 members** are refreshed in the same run. NSE changes them in
+  March and September. The 500 decide which companies a page names as "In the same
+  industry"; the rule is in `lib/peers.ts`.
 - **If NSE's list comes back under 90% of the current one**, nothing is written.
 - **The workflow needs** "Allow GitHub Actions to create and approve pull requests"
   under Settings, Actions, General.

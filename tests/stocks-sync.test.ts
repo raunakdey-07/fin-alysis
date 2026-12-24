@@ -20,6 +20,7 @@ import {
   mergeStocks,
   parseEquityList,
   parseNifty50,
+  parseNifty500,
   readScreenerClassification,
   renderSummary,
 } from '../scripts/sync-nse-symbols.mjs';
@@ -211,6 +212,30 @@ describe('parseNifty50', () => {
   });
 });
 
+const NIFTY_500_FILE = `${JSON.stringify({ index: 'Nifty 500', asOf: '2026-01-01', next50: [], industries: { FMCG: ['ITC'] } }, null, 2)}\n`;
+
+describe('parseNifty500', () => {
+  const names = (count: number, prefix: string) => Array.from({ length: count }, (_, index) => `${prefix}${index}`);
+  const file = (list: string[], industry = 'Power') =>
+    ['Company Name,Industry,Symbol,Series,ISIN Code', ...list.map((symbol) => `"${symbol}, Inc",${industry},${symbol},EQ,INE0`)].join('\r\n');
+  const all = names(499, 'CO');
+  const known = new Set(all.map((symbol) => `${symbol}.NS`));
+  const next = file(all.slice(0, 50));
+
+  it('groups the companies by industry and leaves out those not in the stock list', () => {
+    const list = parseNifty500(`${file([...all].reverse())}\r\nA Trust,Realty,TRUST,RR,INE0`, next, known);
+    expect(Object.keys(list.industries)).toEqual(['Power']);
+    expect(list.industries.Power).toEqual([...all].sort());
+    expect(list.next50).toHaveLength(50);
+  });
+  it('refuses a short list, a strange one, or a page that is not a list', () => {
+    expect(() => parseNifty500(file(all.slice(0, 200)), next, known)).toThrow('200 companies instead of 500');
+    expect(() => parseNifty500(file(all), file(all.slice(0, 3)), known)).toThrow('3 companies instead of 50');
+    expect(() => parseNifty500(file(names(500, 'XX')), next, known)).toThrow('only 0 of them');
+    expect(() => parseNifty500('<html>Access denied</html>', next, known)).toThrow('no Symbol or Industry column');
+  });
+});
+
 describe('the script end to end, against a local stand-in for NSE and Screener.in', () => {
   const script = path.resolve(__dirname, '../scripts/sync-nse-symbols.mjs');
   const run = promisify(execFile);
@@ -242,6 +267,7 @@ describe('the script end to end, against a local stand-in for NSE and Screener.i
     fs.mkdirSync(path.join(dir, 'data'));
     fs.writeFileSync(path.join(dir, 'data', 'stocks.json'), `${JSON.stringify(existing, null, 2)}\n`);
     fs.writeFileSync(path.join(dir, 'data', 'nifty50.json'), NIFTY_50_FILE);
+    fs.writeFileSync(path.join(dir, 'data', 'nifty500.json'), NIFTY_500_FILE);
     return dir;
   }
   const env = () => ({
@@ -249,6 +275,8 @@ describe('the script end to end, against a local stand-in for NSE and Screener.i
     STOCKS_SYNC_EQUITY_LIST_URL: `${base}/EQUITY_L.csv`,
     STOCKS_SYNC_SCREENER_URL: base,
     STOCKS_SYNC_NIFTY_50_URL: `${base}/nifty50.csv`,
+    STOCKS_SYNC_NIFTY_NEXT_50_URL: `${base}/next50.csv`,
+    STOCKS_SYNC_NIFTY_500_URL: `${base}/nifty500.csv`,
     STOCKS_SYNC_LOOKUP_GAP_MS: '0',
   });
 
@@ -268,6 +296,8 @@ describe('the script end to end, against a local stand-in for NSE and Screener.i
     expect(fs.readFileSync(summary, 'utf8')).toContain('| JPL | Jio Platforms Limited | Telecom & Media |');
     // The index file did not answer: that is said, and the stock list still went through.
     expect(fs.readFileSync(summary, 'utf8')).toMatch(/Nifty 50 list was not refreshed.*HTTP 404.*list of 2026-01-01/);
+    expect(fs.readFileSync(summary, 'utf8')).toMatch(/Nifty 500 list was not refreshed.*HTTP 404.*list of 2026-01-01/);
+    expect(fs.readFileSync(path.join(dir, 'data', 'nifty500.json'), 'utf8')).toBe(NIFTY_500_FILE);
     expect(fs.readFileSync(path.join(dir, 'data', 'nifty50.json'), 'utf8')).toBe(NIFTY_50_FILE);
     fs.rmSync(dir, { recursive: true, force: true });
   });

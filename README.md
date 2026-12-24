@@ -115,7 +115,7 @@ saves closing prices. [Operations](docs/operations.md) explains them.
 | `lib/metrics/` | The scores and the sector bands |
 | `lib/yahoo/`, `lib/fundamentals/`, `lib/sentiment/`, `lib/bse/` | One folder for each source |
 | `lib/market/`, `lib/nse/` | The market reading, and the price with its fallbacks |
-| `data/` | The stock list and the Nifty 50 members |
+| `data/` | The stock list and the members of the Nifty 50 and Nifty 500 |
 | `deploy/` | Container, Kubernetes, Helm, Terraform and monitoring, all local and free |
 
 | Read more | |
