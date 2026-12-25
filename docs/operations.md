@@ -66,8 +66,8 @@ could not be given a sector.
 - **If NSE's list comes back under 90% of the current one**, nothing is written.
 - **The workflow needs** "Allow GitHub Actions to create and approve pull requests"
   under Settings, Actions, General.
-- **GitHub does not start CI** on a pull request opened by a workflow. Close and
-  reopen it to run the checks.
+- **CI waits for you** on a pull request opened by a workflow. Press "Approve
+  workflows to run" on it, and again if the sync updates it.
 
 By hand:
 

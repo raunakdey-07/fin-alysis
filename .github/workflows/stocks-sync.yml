@@ -8,9 +8,9 @@ name: Stock list sync
 # Needs one repository setting: Settings -> Actions -> General -> Workflow
 # permissions -> "Allow GitHub Actions to create and approve pull requests".
 #
-# A PR opened with GITHUB_TOKEN does not start other workflows, so CI does not
-# run on it by itself. This job runs the checks before opening it; close and
-# reopen the PR to run CI as well.
+# CI on a PR opened with GITHUB_TOKEN waits until someone with write access
+# presses "Approve workflows to run" on the PR. The ruleset on main needs it to
+# pass. This job also runs the checks before it opens the PR.
 #
 # The PR branch belongs to this workflow and is rebuilt from main on every
 # run. Make other changes (a sector override, say) in a separate PR to main.
@@ -82,7 +82,7 @@ jobs:
             echo
             cat "$RUNNER_TEMP/summary.md"
             echo
-            echo "The sync job ran \`stocks:validate\`, \`typecheck\` and \`test\`, and all passed. CI does not start on PRs opened by GitHub Actions: close and reopen this PR to run it."
+            echo "The sync job ran \`stocks:validate\`, \`typecheck\` and \`test\`, and all passed. CI waits for you on a PR opened by GitHub Actions: press **Approve workflows to run** below."
           } > "$RUNNER_TEMP/body.md"
 
           number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
