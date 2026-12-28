@@ -1,6 +1,7 @@
 /**
  * One story fills one place in the news panel, and one-word company names are
- * recognised when a headline opens with them. Headlines here are invented.
+ * recognised when a headline opens with them. Headlines here are invented, to show
+ * one rule each. How often the rules are wrong is in same-story-real.test.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getNews, matchesCompany } from '@/lib/sentiment';
@@ -34,6 +35,45 @@ describe('one headline per story', () => {
       'Voltas shares fall 2% as Atomberg compressor venture begins',
     ];
     expect(kept(both)).toEqual(both);
+  });
+
+  it('does not take "up to" for a rise', () => {
+    const both = [
+      'Voltas shares dip up to 5% as Atomberg compressor venture begins',
+      'Voltas shares gain up to 5% as Atomberg compressor venture begins',
+    ];
+    expect(kept(both)).toEqual(both);
+  });
+
+  describe('a move of the shares', () => {
+    const told = (...items: [title: string, at: string][]) =>
+      oneHeadlinePerStory(items.map(([title, pubDate]) => ({ title, pubDate })), ['Voltas']).length;
+    const [noon, evening, nextDay] = ['2026-12-21T06:30Z', '2026-12-21T12:30Z', '2026-12-22T06:30Z'];
+
+    it('is one story a day, in whatever words', () => {
+      expect(told(['Voltas shares surge 6%', evening], ['Why Voltas stock jumped today: it rallies 5%', noon])).toBe(1);
+    });
+    it('is another story the next day', () => {
+      expect(told(['Voltas shares surge 6%', nextDay], ['Voltas stock rallies 5%', noon])).toBe(2);
+    });
+    it('is not the move of the whole market', () => {
+      expect(told(['Nifty gains, Voltas among stocks to watch', evening], ['Voltas stock rallies 5%', noon])).toBe(2);
+    });
+  });
+
+  it('knows a story by a long number, and by a word with or without its accents', () => {
+    expect(kept(['Voltas pledges ₹13,779 crore', 'Voltas: what a 13,779-crore bet means'])).toHaveLength(1);
+    expect(kept(['Voltas sells Medquímica unit', 'Voltas exits Medquimica, unit sold'])).toHaveLength(1);
+  });
+
+  it('joins a chain of headlines that each pick another detail', () => {
+    const chain = [
+      'Voltas picks Atomberg for compressor plant',
+      'Voltas compressor plant to rise in Sanand',
+      'Gujarat clears Sanand plant of Voltas',
+    ];
+    expect(kept([chain[0], chain[2]])).toHaveLength(2);
+    expect(kept(chain)).toEqual([chain[0]]);
   });
 
   it('does not count the company name as something shared', () => {
