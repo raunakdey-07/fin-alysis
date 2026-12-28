@@ -70,7 +70,7 @@ describe('the page', () => {
   let stop: () => void = () => undefined;
   const load = vi.fn();
 
-  const open = (at: number) => {
+  const open = (at: number, isMissingPart?: () => boolean) => {
     vi.useFakeTimers({ now: at });
     visibilityState = 'visible';
     load.mockClear();
@@ -81,7 +81,7 @@ describe('the page', () => {
       addEventListener: (_: string, listener: () => void) => (onVisible = listener),
       removeEventListener: () => (onVisible = () => undefined),
     });
-    stop = keepCurrent(load);
+    stop = keepCurrent(load, isMissingPart);
   };
   afterEach(() => {
     stop();
@@ -100,6 +100,18 @@ describe('the page', () => {
     open(ist('20:00'));
     vi.advanceTimersByTime(10 * MINUTE);
     expect(load).toHaveBeenCalledTimes(3);
+  });
+
+  it('asks every minute at any hour while a part is missing, then slows down again', () => {
+    let missing = true;
+    open(ist('20:00'), () => missing);
+    vi.advanceTimersByTime(3 * MINUTE);
+    expect(load).toHaveBeenCalledTimes(4);
+    missing = false;
+    vi.advanceTimersByTime(4 * MINUTE);
+    expect(load).toHaveBeenCalledTimes(4);
+    vi.advanceTimersByTime(MINUTE);
+    expect(load).toHaveBeenCalledTimes(5);
   });
 
   it('asks for nothing in a background tab, and at once when the reader is back', () => {

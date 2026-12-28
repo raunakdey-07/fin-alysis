@@ -12,7 +12,7 @@ import { companyDisplayName, documentTitle, setDocumentTitle } from "./navigatio
 import { NewsSection } from "./news-section";
 import { companyUrls, priceUrl } from "./early-requests";
 import { keepCurrent } from "./keep-current";
-import { keepFigures, keepHeadlines } from "./fill-gaps";
+import { keepFigures, keepHeadlines, newsFailed } from "./fill-gaps";
 import { describeLoadFailure, keptAnswer, loadIfSlow, loadThenRefresh, type Answer } from "./page-load";
 import { PeersSection } from "./peers-section";
 import { ResearchLinks } from "./research-links";
@@ -23,7 +23,7 @@ import { VerdictSection } from "./verdict-section";
 const MINUTE_MS = 60_000;
 /** Not asked for again within this. Just under the refresh, so a refresh always asks. */
 const FRESH_FIGURES_MS = 55_000;
-const FRESH_NEWS_MS = 5 * MINUTE_MS;
+const FRESH_NEWS_MS = 4 * MINUTE_MS;
 /** Older copies than these are shown, marked, and replaced. */
 const OLD_FIGURES_MS = { moving: 3 * MINUTE_MS, quiet: 10 * MINUTE_MS };
 const OLD_NEWS_MS = 30 * MINUTE_MS;
@@ -77,6 +77,7 @@ export function CompanyPage({ symbol }: { symbol: string }) {
     let waiting = keptAnswer(figuresUrl) === null;
     if (waiting) void loadIfSlow<StockPrice>(priceUrl(ticker), options, () => waiting, setFirstPrice);
 
+    let noNews = false;
     const load = () => {
       // Side by side, and each shown when it arrives: news takes the longest.
       void loadThenRefresh<MetricsPayload>(figuresUrl, options, {
@@ -91,12 +92,16 @@ export function CompanyPage({ symbol }: { symbol: string }) {
       void loadThenRefresh<NewsPayload>(newsUrl, options, {
         freshMs: FRESH_NEWS_MS,
         isOld: newsIsOld,
+        failed: newsFailed,
         fillGaps: keepHeadlines,
-        show: setHeadlines,
+        show: (answer) => {
+          noNews = answer.data !== null && newsFailed(answer.data);
+          setHeadlines(answer);
+        },
       });
     };
 
-    const stop = keepCurrent(load);
+    const stop = keepCurrent(load, () => noNews);
     return () => {
       controller.abort();
       stop();

@@ -17,6 +17,9 @@ export function keepFigures(next: MetricsPayload, last: MetricsPayload): Metrics
   return filled;
 }
 
+/** The news source did not answer, which is not the same as there being no news. */
+export const newsFailed = (news: NewsPayload): boolean => news.state === "unavailable";
+
 /** Headlines already on the page outlast an answer without any. */
 export const keepHeadlines = (next: NewsPayload, last: NewsPayload): NewsPayload =>
-  next.state === "unavailable" && last.state === "ok" ? { ...last, beingReplaced: false } : next;
+  newsFailed(next) && last.state === "ok" ? { ...last, beingReplaced: false } : next;

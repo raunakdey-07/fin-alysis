@@ -28,7 +28,7 @@ once is read once.
 | BSE | The Sensex's last traded level, and a line saying that the official close can differ. |
 | The tone model | A word list reads the headlines, and the page says so. |
 
-Five rules make that work:
+Six rules make that work:
 
 1. **A source that refuses is left alone.** The first "too many requests" stops all
    requests to that source for as long as it asks, or for a minute. Google News
@@ -41,7 +41,9 @@ Five rules make that work:
    the page keeps the part that is missing.
 4. **A failed request says nothing about a company.** Only a clear "not found" makes
    the app try another listing. A price from BSE is never shown because NSE's failed.
-5. **One slow source does not hold up the others.** If company figures take longer
+5. **A gap is asked for again.** While the headlines are missing, an open page asks
+   once a minute, at any hour, instead of keeping the failure.
+6. **One slow source does not hold up the others.** If company figures take longer
    than 0.8 seconds, the page asks for the price by itself and shows it first.
 
 ## How a page stays quick
