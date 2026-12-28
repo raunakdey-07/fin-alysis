@@ -191,6 +191,11 @@ export interface Showing<T> {
   freshMs: number;
   /** Whether a copy is too old to pass as the current reading. */
   isOld: (data: T, ageMs: number) => boolean;
+  /**
+   * Whether this only says that a source did not answer. It is shown, but not
+   * kept: the next question goes out instead of finding it "recent".
+   */
+  failed?: (data: T) => boolean;
   /** What to show when a source failed since the last answer: the parts it still had. */
   fillGaps?: (next: T, last: T) => T;
   show: (answer: Answer<T>, old: boolean) => void;
@@ -208,7 +213,7 @@ export interface Showing<T> {
 export async function loadThenRefresh<T>(
   url: string,
   options: LoadOptions,
-  { freshMs, isOld, fillGaps, show }: Showing<T>,
+  { freshMs, isOld, failed, fillGaps, show }: Showing<T>,
 ): Promise<void> {
   const wait = options.wait ?? pause;
   const oldCopy = (answer: Answer<T>) => answer.data !== null && isOld(answer.data, answer.ageMs);
@@ -235,6 +240,10 @@ export async function loadThenRefresh<T>(
 
     if (answer.data) {
       if (best && fillGaps) answer.data = fillGaps(answer.data, best);
+      if (failed?.(answer.data)) {
+        show(answer, false);
+        return;
+      }
       best = answer.data;
       keep(url, answer);
       wanting = oldCopy(answer);

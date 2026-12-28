@@ -220,6 +220,45 @@ describe('an old copy from the CDN', () => {
     expect(await show([down])).toMatchObject({ shown: [[undefined, false]], calls: 1 });
   });
 
+  describe('an answer that only says the news source did not reply', () => {
+    type News = { state: string; items: string[] };
+    const answer = (status: number, state: string, items: string[] = []) => () =>
+      json(status, {
+        success: status === 200,
+        data: { state, items },
+        ...(status === 200 ? {} : { errorCode: 'DATA_UNAVAILABLE' }),
+        timestamp: 't',
+      });
+    async function news(url: string, responses: (() => Response)[], freshMs = 240_000) {
+      const { fetchImpl, calls } = stubFetch({ metrics: [], news: responses });
+      const shown: string[] = [];
+      await loadThenRefresh<News>(
+        url,
+        { signal: new AbortController().signal, fetchImpl, wait: async () => undefined },
+        {
+          freshMs,
+          isOld: () => false,
+          failed: (data) => data.state === 'unavailable',
+          fillGaps: (next, last) => (next.state === 'unavailable' ? last : next),
+          show: (one) => shown.push(`${one.data?.state} ${one.data?.items.length}`),
+        }
+      );
+      return { shown, calls: calls.news };
+    }
+
+    it('is shown, not kept, and not asked for again at once', async () => {
+      const url = '/api/news?symbol=REFUSED';
+      expect(await news(url, [answer(503, 'unavailable')])).toEqual({ shown: ['unavailable 0'], calls: 1 });
+      expect(keptAnswer(url)).toBeNull();
+      expect(await news(url, [answer(200, 'ok', ['a'])])).toEqual({ shown: ['ok 1'], calls: 1 });
+    });
+    it('does not take headlines off the page', async () => {
+      const url = '/api/news?symbol=HELD';
+      await news(url, [answer(200, 'ok', ['a', 'b'])]);
+      expect(await news(url, [answer(503, 'unavailable')], 0)).toEqual({ shown: ['ok 2', 'ok 2'], calls: 1 });
+    });
+  });
+
   describe('going back to a page', () => {
     it('shows the kept answer without asking again', async () => {
       await show([copy(400)], '/api/metrics?symbol=BACK');

@@ -8,7 +8,7 @@ import { RESEARCH_HOMES } from "@/lib/research-links";
 import { DEFAULT_TITLE, rememberNames, setDocumentTitle } from "@/components/home/navigation";
 import { NewsSection } from "@/components/home/news-section";
 import { MARKET_URLS } from "@/components/home/early-requests";
-import { keepHeadlines } from "@/components/home/fill-gaps";
+import { keepHeadlines, newsFailed } from "@/components/home/fill-gaps";
 import { keepCurrent } from "@/components/home/keep-current";
 import { keptAnswer, loadThenRefresh } from "@/components/home/page-load";
 import { LinkGrid } from "@/components/home/research-links";
@@ -20,8 +20,8 @@ import { Movers } from "./movers";
 const MINUTE_MS = 60_000;
 /** Just under the refresh, so a refresh always asks. */
 const FRESH_READING_MS = 55_000;
-/** Headlines are not re-read every minute with the prices. */
-const FRESH_NEWS_MS = 5 * MINUTE_MS;
+/** Headlines are not re-read every minute with the prices. Just under the quiet refresh. */
+const FRESH_NEWS_MS = 4 * MINUTE_MS;
 const OLD_NEWS_MS = 30 * MINUTE_MS;
 
 /** While trading, two minutes is old. After the close nothing moves. */
@@ -39,6 +39,7 @@ export function MarketPage({ ready }: { ready: boolean }) {
     const controller = new AbortController();
     const options = { signal: controller.signal };
 
+    let noNews = false;
     const load = () => {
       void loadThenRefresh<MarketPayload>(MARKET_URLS.figures, options, {
         freshMs: FRESH_READING_MS,
@@ -51,12 +52,16 @@ export function MarketPage({ ready }: { ready: boolean }) {
       void loadThenRefresh<NewsPayload>(MARKET_URLS.news, options, {
         freshMs: FRESH_NEWS_MS,
         isOld: (news, ageMs) => Boolean(news.beingReplaced) || ageMs > OLD_NEWS_MS,
+        failed: newsFailed,
         fillGaps: keepHeadlines,
-        show: setHeadlines,
+        show: (answer) => {
+          noNews = answer.data !== null && newsFailed(answer.data);
+          setHeadlines(answer);
+        },
       });
     };
 
-    const stop = keepCurrent(load);
+    const stop = keepCurrent(load, () => noNews);
     return () => {
       controller.abort();
       stop();
