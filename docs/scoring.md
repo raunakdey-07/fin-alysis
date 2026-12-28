@@ -93,7 +93,9 @@ card says so.
 - A tone is reported only when at least five headlines were found, and it is called
   positive or negative only when at least three carry a direction. Otherwise the
   card says that there were too few.
-- One story counts once, however many publishers carry it.
+- One story counts once, however many publishers carry it. On 34 real lists of
+  headlines, 30 of the 196 that the rules kept still repeated a story, and 8 of the
+  174 stories were lost to another one. `tests/same-story-real.test.ts` measures it.
 - A headline must be about this company. Social posts, headlines that name another
   listed company first, and namesakes ("Titan Minerals") are left out.
 - Tone has a direction but no strength: a 2% rise and a collapse count the same.

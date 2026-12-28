@@ -49,58 +49,151 @@ const EVERYDAY_WORDS = new Set(
   ).split(' ')
 );
 
+/** The everyday words that carry no meaning at all, so sharing them counts for nothing. */
+const LITTLE_WORDS = new Set(
+  (
+    'about above across after again against ahead all also amid among an and another any are around as ' +
+    'at back be been before being below between bn but by can cent co could cr crore do down during each ' +
+    'either every for from further get go has have he head help her here him his how if in inr into is ' +
+    'it its just keep know lakh limited ltd may mn more most much my near no nor not now of off offer on ' +
+    'one only onto or other out over pct per percent rs said say she should since so some soon than that ' +
+    'the their then there these they thi thin those through till time to too top toward under until up ' +
+    'upon very via vs was we well were what when where whether which while who whom why will with within ' +
+    'without would yet you your'
+  ).split(' ')
+);
+
 /** Two headlines further apart than this are two stories, however alike. */
 const SAME_STORY_WINDOW_MS = 72 * 60 * 60 * 1000;
-/** Telling words two headlines must share: one is a topic, two are a story. */
-const SHARED_WORDS = 2;
-/** And the share of the shorter headline's telling words that must match. */
-const SHARED_SHARE = 0.3;
+/**
+ * What each shared word is worth. A telling word (Atomberg) is one point, and an
+ * everyday word (order, profit) is half. A long number (13,779) is two: headlines
+ * seldom share one by chance.
+ */
+const TELLING_WORD = 1;
+const EVERYDAY_WORD = 0.5;
+const LONG_NUMBER = 2;
+/** Points for one story, with at least one telling word or long number among them. */
+const SAME_STORY_POINTS = 2;
+/** And the share of the shorter headline's points that must be shared. */
+const SAME_STORY_SHARE = 0.4;
 /** Or: nearly the same words throughout, when there are enough to compare. */
 const NEAR_COPY_SHARE = 0.75;
 const NEAR_COPY_MIN_WORDS = 5;
 
-const UP = /\b(rises?|gains?|jumps?|surges?|climbs?|rall(?:y|ies)|soars?|advances?|up)\b/i;
-const DOWN = /\b(falls?|drops?|slips?|slides?|slumps?|declines?|tumbles?|sinks?|plunges?|dips?|down)\b/i;
-/** "Shares rise 2%" and "shares fall 2%" differ in one word and mean two stories. */
-const opposite = (a: string, b: string) =>
-  (UP.test(a) && !DOWN.test(a) && DOWN.test(b) && !UP.test(b)) || (DOWN.test(a) && !UP.test(a) && UP.test(b) && !DOWN.test(b));
+const UP = /\b(rises?|gains?|jumps?|surges?|climbs?|rall(?:y|ies)|soars?|zooms?|advances?)\b/i;
+const DOWN = /\b(falls?|drops?|slips?|slides?|slumps?|declines?|tumbles?|sinks?|plunges?|crash(?:es)?|tanks?|dips?)\b/i;
+
+/** 1 up, -1 down, 0 neither or both. */
+function direction(text: string): number {
+  const up = UP.test(text);
+  const down = DOWN.test(text);
+  if (up || down) return Number(up) - Number(down);
+  // Read only when nothing else says it: "dips up to 5%" is not a rise.
+  return Number(/\bup\b/i.test(text)) - Number(/\bdown\b/i.test(text));
+}
+
+/** Words of a headline about the price of the shares, and of one about the whole market. */
+const ABOUT_THE_PRICE = /\b(shares?|stocks?|scrip|m-?cap|cap|capitali[sz]ation|outperforms?|underperforms?)\b/i;
+const ABOUT_THE_MARKET = /\b(nifty|sensex)/i;
+/** The date in India, where the shares trade. */
+const dayInIndia = (at: number) => Math.floor((at + 5.5 * 60 * 60 * 1000) / (24 * 60 * 60 * 1000));
 
 const singular = (word: string) => (word.length > 3 && !word.endsWith('ss') ? word.replace(/s$/, '') : word);
 
 const wordsOf = (text: string) =>
   text
+    // "MedQuímica" and "Medquimica" are one word.
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/['’]s\b/g, '')
     .split(/[^\p{L}]+/u)
     .filter((word) => word.length > 1)
     .map(singular);
 
-/** A headline's words without the company's own name. */
-function otherWords(headline: string, companyNames: readonly string[]): Set<string> {
-  const own = new Set(companyNames.flatMap(wordsOf));
-  return new Set(wordsOf(headline).filter((word) => !own.has(word)));
+/** Numbers of three digits or more, without years: "13,779", "661.50". */
+const longNumbersOf = (text: string) =>
+  [...text.matchAll(/\d[\d,]*(?:\.\d+)?/g)]
+    .map(([number]) => number.replace(/,/g, '').replace(/\.0+$/, ''))
+    .filter((number) => number.replace('.', '').length >= 3 && !/^(?:19|20)\d\d$/.test(number));
+
+interface Reading {
+  at: number;
+  direction: number;
+  priceMove: boolean;
+  /** The weekday it names, as in "climbs Tuesday". */
+  weekday: string | undefined;
+  words: Set<string>;
+  telling: Set<string>;
+  everyday: Set<string>;
+  numbers: Set<string>;
+}
+
+function readHeadline(headline: { title: string; pubDate: string }, own: ReadonlySet<string>): Reading {
+  const { title } = headline;
+  // The company's own name is in every headline, so it says nothing.
+  const words = wordsOf(title).filter((word) => !own.has(word));
+  const way = direction(title);
+  return {
+    at: Date.parse(headline.pubDate),
+    direction: way,
+    priceMove: way !== 0 && ABOUT_THE_PRICE.test(title) && !ABOUT_THE_MARKET.test(title),
+    weekday: /\b(?:mon|tues|wednes|thurs|fri)day\b/i.exec(title)?.[0].toLowerCase(),
+    words: new Set(words),
+    telling: new Set(words.filter((word) => !EVERYDAY_WORDS.has(word))),
+    everyday: new Set(words.filter((word) => EVERYDAY_WORDS.has(word) && !LITTLE_WORDS.has(word))),
+    numbers: new Set(longNumbersOf(title)),
+  };
 }
 
 const sharedCount = (a: Set<string>, b: Set<string>) => [...a].filter((word) => b.has(word)).length;
+const points = (telling: number, everyday: number, numbers: number) =>
+  telling * TELLING_WORD + everyday * EVERYDAY_WORD + numbers * LONG_NUMBER;
+const allPoints = (one: Reading) => points(one.telling.size, one.everyday.size, one.numbers.size);
 
-/** Keeps the first headline of each story. Pass the newest first. */
+function tellOneStory(a: Reading, b: Reading): boolean {
+  if (Math.abs(a.at - b.at) > SAME_STORY_WINDOW_MS) return false;
+  // "Shares rise 2%" and "shares fall 2%" differ in one word and mean two stories.
+  if (a.direction * b.direction < 0) return false;
+  // One day's rise, or fall, is one story, in whatever words and for whatever reason.
+  // A headline about Monday can be published on Tuesday, next to one about Tuesday.
+  const otherDay = a.weekday && b.weekday && a.weekday !== b.weekday;
+  if (a.priceMove && b.priceMove && !otherDay && dayInIndia(a.at) === dayInIndia(b.at)) return true;
+
+  const telling = sharedCount(a.telling, b.telling);
+  const numbers = sharedCount(a.numbers, b.numbers);
+  if (telling + numbers > 0) {
+    const shared = points(telling, sharedCount(a.everyday, b.everyday), numbers);
+    if (shared >= SAME_STORY_POINTS && shared / Math.min(allPoints(a), allPoints(b)) >= SAME_STORY_SHARE) return true;
+  }
+
+  const shorter = Math.min(a.words.size, b.words.size);
+  return shorter >= NEAR_COPY_MIN_WORDS && sharedCount(a.words, b.words) / shorter >= NEAR_COPY_SHARE;
+}
+
+/**
+ * Keeps the first headline of each story. Pass the newest first.
+ *
+ * Headlines are joined in chains: when A matches B and B matches C, all three are
+ * one story, because publishers pick different details of the same event.
+ */
 export function oneHeadlinePerStory<T extends { title: string; pubDate: string }>(
   headlines: readonly T[],
   companyNames: readonly string[]
 ): T[] {
-  const kept: { headline: T; words: Set<string>; telling: Set<string>; at: number }[] = [];
-  for (const headline of headlines) {
-    const words = otherWords(headline.title, companyNames);
-    const telling = new Set([...words].filter((word) => !EVERYDAY_WORDS.has(word)));
-    const at = Date.parse(headline.pubDate);
-    const alreadyTold = kept.some((other) => {
-      if (Math.abs(other.at - at) > SAME_STORY_WINDOW_MS || opposite(other.headline.title, headline.title)) return false;
-      const shared = sharedCount(telling, other.telling);
-      if (shared >= SHARED_WORDS && shared / Math.min(telling.size, other.telling.size) >= SHARED_SHARE) return true;
-      const shorter = Math.min(words.size, other.words.size);
-      return shorter >= NEAR_COPY_MIN_WORDS && sharedCount(words, other.words) / shorter >= NEAR_COPY_SHARE;
-    });
-    if (!alreadyTold) kept.push({ headline, words, telling, at });
-  }
-  return kept.map((entry) => entry.headline);
+  const own = new Set(companyNames.flatMap(wordsOf));
+  const read = headlines.map((headline) => readHeadline(headline, own));
+  /** For each headline, the position of the first one that tells its story. */
+  const first = read.map((_, i) => i);
+  read.forEach((one, i) => {
+    for (let j = 0; j < i; j += 1) {
+      if (first[i] === first[j] || !tellOneStory(one, read[j])) continue;
+      const [keep, join] = first[i] < first[j] ? [first[i], first[j]] : [first[j], first[i]];
+      first.forEach((story, k) => {
+        if (story === join) first[k] = keep;
+      });
+    }
+  });
+  return headlines.filter((_, i) => first[i] === i);
 }

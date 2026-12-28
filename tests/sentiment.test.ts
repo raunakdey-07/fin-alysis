@@ -56,7 +56,7 @@ describe('news retrieval state', () => {
       ${item('Tata Motors shares rise 3%', 'NDTV Profit', 'A')}
       ${item('Infosys Q2 results', 'Zee Business', 'B')}
       ${item('NDTV shares fall 5%', 'Moneycontrol', 'C')}
-      ${item('NDTV shares slip again', 'NDTV Profit', 'D')}
+      ${item('NDTV names new editor', 'NDTV Profit', 'D')}
     </channel></rss>`;
     vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(rss)));
 
@@ -66,8 +66,8 @@ describe('news retrieval state', () => {
       aliases: ['ndtv', 'new delhi television limited', 'new delhi television'],
     });
     expect(ndtv.items.map((item) => item.title).sort()).toEqual([
+      'NDTV names new editor',
       'NDTV shares fall 5%',
-      'NDTV shares slip again',
     ]);
 
     const zeel = await getNews({
