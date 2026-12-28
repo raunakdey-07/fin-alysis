@@ -49,18 +49,31 @@ share, and nothing in it is a recommendation to buy, sell or hold.
 
 ## How it works
 
+### When someone opens a page
+
 ```mermaid
+%%{init: {"flowchart": {"rankSpacing": 28, "nodeSpacing": 28}}}%%
 flowchart LR
-  Reader["Reader's browser"] --> CDN["Vercel CDN<br/>last good answer"]
-  CDN --> App["Next.js server<br/>scores, tone, checks"]
-  App --> Shared[("Shared cache<br/>figures, headlines")]
-  App --> Yahoo["Yahoo Finance<br/>prices"]
-  App --> Screener["Screener.in<br/>company figures"]
-  App --> News["Google News<br/>headlines"]
-  App --> BSE["BSE<br/>Sensex close"]
-  Job["Weekday job"] --> Redis[("Redis<br/>closing prices")]
-  Redis -.->|"if Yahoo is down"| App
+  Reader["Reader's<br/>browser"] --> CDN["Vercel CDN<br/>recent answers"]
+  CDN --> Server
+  subgraph Server["Next.js server"]
+    Market["Market summary"]
+    Price["Share price"]
+    Figures["Company figures<br/>and their scores"]
+    News["Headlines<br/>and their tone"]
+    Search["Search and<br/>similar companies"]
+  end
+  Market --> BSE["BSE<br/>Sensex close"]
+  Market --> Yahoo["Yahoo Finance<br/>prices"]
+  Price --> Yahoo
+  Price -.->|"if Yahoo<br/>is down"| Redis[("Redis<br/>saved closes")]
+  Figures --> Day[("Shared cache<br/>figures")] --> Screener["Screener.in"]
+  News --> Hour[("Shared cache<br/>headlines")] --> Google["Google News"]
+  Search --> List[("Stock list<br/>part of the app")]
 ```
+
+An arrow means "asks", so read it from left to right. Each part asks the next one only
+when it has no recent answer of its own.
 
 - **Scores** are arithmetic on five published figures against
   [14 sets of sector bands](docs/scoring.md). There is no model and no hidden weight.
@@ -69,6 +82,33 @@ flowchart LR
   by people, it reads 82% correctly. The word list it replaced read 58%. The
   [model card](lib/sentiment/model/README.md) has the tests and the limits.
 - **Search** understands how people type: "hdfc", "l&t", "zomato", "itc share price".
+
+### What runs without a reader
+
+```mermaid
+%%{init: {"flowchart": {"rankSpacing": 28, "nodeSpacing": 28}}}%%
+flowchart LR
+  Yahoo["Yahoo Finance"] --> Close["Closing-price job<br/>weekdays 16:15"] --> Redis[("Redis<br/>saved closes")]
+  NSE["NSE's lists"] --> Sync["Stock list sync<br/>Mondays 06:53"] --> PR["Pull request"]
+  Change["Any other change"] --> PR
+  PR --> CI["CI<br/>tests, build,<br/>container"] --> Merge["Merge by hand,<br/>then Vercel<br/>puts it live"]
+  Live["Live site"] --> Check["Live check<br/>weekdays 17:49"] --> Issue["GitHub issue<br/>if data is missing"]
+  Platform["Local platform<br/>in deploy/"] --> Kube["Kubernetes test<br/>monthly"]
+```
+
+An arrow means "then". Times are in India (IST).
+
+- **The closing-price job** keeps a spare copy. It saves the closing prices of 300
+  companies each weekday, so a full round takes about nine weekdays. The site reads
+  them only when Yahoo Finance is down. On a normal day, today's close comes straight
+  from Yahoo Finance.
+- **The stock list sync** brings new listings and removals from NSE. It opens a pull
+  request and never pushes to `main`.
+- **CI** runs every check, builds the container and tests it on each pull request.
+- **The live check** asks the live site for its health, prices, figures, news and the
+  Sensex's close. It opens an issue when one is missing and closes it when it is back.
+- **The local platform** runs the same app in Docker or Kubernetes, with Prometheus
+  reading its counters. The live site does not use it.
 
 ### Quick, and polite to its sources
 
@@ -125,14 +165,6 @@ saves closing prices. [Operations](docs/operations.md) explains them.
 | [Operations](docs/operations.md) | Settings, scheduled jobs, live checks and deployment |
 | [Local platform](deploy/README.md) | Running it in a container or a Kubernetes cluster |
 | [Contributing](CONTRIBUTING.md) | How to propose a change |
-
-## Kept healthy by itself
-
-- **CI** runs every check, builds the container and tests it on each pull request.
-- **A weekday check** asks the live site for prices, figures, news and the Sensex's
-  close. It opens an issue when one is missing and closes it when it is back.
-- **A weekly job** updates the stock list from NSE and opens a pull request. It
-  never pushes to `main`.
 
 ## What it cannot do
 
