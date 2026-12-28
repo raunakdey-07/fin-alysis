@@ -140,6 +140,27 @@ describe('mergeStocks', () => {
     expect(result.unclassified.map((entry) => entry.symbol)).toEqual(['ZZQUIET.NS']);
   });
 
+  describe('a company that had no industry when it was added', () => {
+    const waiting = [
+      ...existing,
+      { symbol: 'ORBIT.NS', name: 'Orbit Brands Limited', industry: '', aliases: ['orbit', 'orb'], sector: 'Other' },
+      { symbol: 'ZZQUIET.NS', name: 'Zenith Quiet Holdings Limited', industry: '', aliases: ['zzquiet'], sector: 'Other' },
+    ];
+    const later = mergeStocks(waiting, rows, lookups);
+    const orbit = later.merged.find((entry) => entry.symbol === 'ORBIT.NS');
+
+    it('is filed properly once Screener.in names its industry', () => {
+      expect(orbit).toMatchObject({ industry: 'Diversified FMCG', sector: 'FMCG & Consumer' });
+      expect(orbit!.aliases).toContain('orb');
+      expect(later.classified.map((entry) => entry.symbol)).toEqual(['ORBIT.NS']);
+      expect(renderSummary({ ...later, lookupNote: '' })).toMatch(/### Classified since the last sync[\s\S]*\| ORBIT \|/);
+    });
+
+    it('is still named while it has none', () => {
+      expect(later.unclassified.map((entry) => entry.symbol)).toEqual(['ZZQUIET.NS']);
+    });
+  });
+
   it('reports additions and removals, and sorts by symbol', () => {
     expect(result.added.map((entry) => entry.symbol)).toEqual(['JPL.NS', 'NEWCHEM.NS', 'ZZQUIET.NS', 'ORBIT.NS']);
     expect(result.removed.map((entry: { symbol: string }) => entry.symbol)).toEqual(['GONEAWAY.NS']);
@@ -313,6 +334,21 @@ describe('the script end to end, against a local stand-in for NSE and Screener.i
     expect(fs.readFileSync(summary, 'utf8')).toMatch(/Nifty 500 list was not refreshed.*HTTP 404.*list of 2026-01-01/);
     expect(fs.readFileSync(path.join(dir, 'data', 'nifty500.json'), 'utf8')).toBe(NIFTY_500_FILE);
     expect(fs.readFileSync(path.join(dir, 'data', 'nifty50.json'), 'utf8')).toBe(NIFTY_50_FILE);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('asks again about a listed company that has no industry', async () => {
+    csv = EQUITY_L;
+    const dir = workdir();
+    const file = path.join(dir, 'data', 'stocks.json');
+    const jio = { symbol: 'JPL.NS', name: 'Jio Platforms Limited', industry: '', aliases: ['jpl'], sector: 'Other' };
+    fs.writeFileSync(file, JSON.stringify([...existing, jio]));
+    await run('node', [script], { cwd: dir, env: env() });
+    const written = JSON.parse(fs.readFileSync(file, 'utf8')) as { symbol: string }[];
+    expect(written.find((entry) => entry.symbol === 'JPL.NS')).toMatchObject({
+      industry: 'Telecom - Cellular & Fixed line services',
+      sector: SECTORS.TELECOM,
+    });
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
