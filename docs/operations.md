@@ -16,10 +16,10 @@ because the reader can write them. All readers then share one limit.
 
 ## Deployment
 
-The site runs on Vercel. One setting is not in the repository: **the Install Command
-must be pnpm, or unset.** With npm, Vercel ignores `pnpm-lock.yaml` and deploys
-versions that CI never tested. If a build log says `Running "install" command: npm
-install`, fix it in the project's settings.
+The site runs on Vercel. `vercel.json` sets the install command to
+`pnpm install --frozen-lockfile`, which takes priority over the one in the project's
+settings. With npm, Vercel would ignore `pnpm-lock.yaml` and deploy versions that CI
+never tested. The build log should end its install step with `using pnpm v10`.
 
 Node is pinned to 24, in `package.json`, CI and the container.
 

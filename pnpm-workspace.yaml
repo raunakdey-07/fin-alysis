@@ -30,3 +30,8 @@ onlyBuiltDependencies:
   - esbuild
   - sharp
   - unrs-resolver
+
+# Skipped on purpose, so pnpm does not warn about it on every install. protobufjs
+# comes with onnxruntime-web. Its script only prints a notice about version ranges.
+ignoredBuiltDependencies:
+  - protobufjs
