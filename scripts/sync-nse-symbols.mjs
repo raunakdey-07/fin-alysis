@@ -10,8 +10,9 @@
  * NSE's list (EQUITY_L.csv) has symbols and names but no industry, so a company
  * listed since the last run is looked up on its Screener.in page, which shows
  * the same NSE industry names the existing entries carry, and is given the
- * sector the list already uses for that industry. Entries already in the file
- * keep their aliases, industry and sector. Runs weekly in
+ * sector the list already uses for that industry. That page can lack an industry
+ * in a company's first days, so one without is looked up again on every run.
+ * Entries that have an industry keep it, and their sector. Runs weekly in
  * .github/workflows/stocks-sync.yml, which opens a PR for review.
  *
  * It also refreshes data/nifty50.json, the companies the market page counts,
@@ -341,15 +342,16 @@ export function industrySectorTable(existing) {
 /**
  * Merge NSE's rows into the existing entries.
  *
- * `lookups` maps a new symbol to its Screener.in classification, if found.
- * Returns the merged list, sorted by symbol, plus what was added, removed, and
- * added without a recognisable sector.
+ * `lookups` maps a symbol to its Screener.in classification, if found.
+ * Returns the merged list, sorted by symbol, plus what was added, what was
+ * removed, what got its industry only now, and what still has no sector.
  */
 export function mergeStocks(existing, rows, lookups = new Map()) {
   const existingMap = new Map(existing.map((entry) => [entry.symbol, entry]));
   const byIndustry = industrySectorTable(existing);
   const mergedMap = new Map();
   const added = [];
+  const classified = [];
 
   for (const row of rows) {
     const previous = existingMap.get(row.symbol);
@@ -359,14 +361,16 @@ export function mergeStocks(existing, rows, lookups = new Map()) {
       Array.isArray(previous?.aliases) ? previous.aliases : [],
       buildDefaultAliases(row.symbol, row.name)
     );
-    // An existing entry keeps its sector. A new one takes the sector its
-    // industry is filed under, unless it has an override; the keyword rules
-    // are the last resort, for an industry the list has not seen.
     const bareSymbol = row.symbol.replace(/\.NS$/i, '').toUpperCase();
+    // An entry with an industry keeps its sector. For any other, the sector is
+    // still open: an override decides, then where the list files its industry,
+    // then the keyword rules. With no industry yet, an old entry stays put.
+    const settled = previous?.industry || !industry ? previous?.sector : undefined;
     const sector =
-      previous?.sector ||
-      (SECTOR_OVERRIDES[bareSymbol] ?? byIndustry.get(industry)) ||
-      inferSector(row.symbol, row.name, `${industry} ${lookup?.sector ?? ''}`.trim());
+      (previous?.industry ? undefined : SECTOR_OVERRIDES[bareSymbol]) ??
+      (settled ||
+        byIndustry.get(industry) ||
+        inferSector(row.symbol, row.name, `${industry} ${lookup?.sector ?? ''}`.trim()));
 
     const entry = {
       symbol: row.symbol,
@@ -377,13 +381,16 @@ export function mergeStocks(existing, rows, lookups = new Map()) {
     };
     mergedMap.set(row.symbol, entry);
     if (!previous) added.push(entry);
+    else if (entry.industry !== previous.industry || entry.sector !== previous.sector) classified.push(entry);
   }
 
   const removed = existing.filter((entry) => !mergedMap.has(entry.symbol));
   const merged = Array.from(mergedMap.values()).sort((a, b) => a.symbol.localeCompare(b.symbol));
-  const unclassified = added.filter((entry) => entry.sector === SECTORS.OTHER);
+  const unclassified = merged.filter(
+    (entry) => entry.sector === SECTORS.OTHER && (!entry.industry || added.includes(entry))
+  );
 
-  return { merged, added, removed, unclassified };
+  return { merged, added, removed, classified, unclassified };
 }
 
 /** Throws when NSE's list looks truncated against the current file. */
@@ -399,18 +406,21 @@ export function checkListSize(existingCount, fetchedCount) {
 const bare = (symbol) => symbol.replace(/\.NS$/i, '');
 
 /** A Markdown summary of a sync, for the PR body and the console. */
-export function renderSummary({ merged, added, removed, unclassified, lookupNote }) {
+export function renderSummary({ merged, added, removed, classified, unclassified, lookupNote }) {
   const lines = [
     `**${merged.length}** companies after this sync: **${added.length}** added, **${removed.length}** removed.`,
     '',
   ];
-  if (added.length > 0) {
-    lines.push('### Added', '', '| Symbol | Name | Sector | Industry |', '|---|---|---|---|');
-    for (const entry of added) {
+  const table = (title, entries) => {
+    if (entries.length === 0) return;
+    lines.push(title, '', '| Symbol | Name | Sector | Industry |', '|---|---|---|---|');
+    for (const entry of entries) {
       lines.push(`| ${bare(entry.symbol)} | ${entry.name} | ${entry.sector} | ${entry.industry || '—'} |`);
     }
     lines.push('');
-  }
+  };
+  table('### Added', added);
+  table('### Classified since the last sync', classified);
   if (removed.length > 0) {
     lines.push(
       '### Removed',
@@ -425,8 +435,9 @@ export function renderSummary({ merged, added, removed, unclassified, lookupNote
     lines.push(
       '### Needs a sector',
       '',
-      'No sector could be inferred, so these were filed under "Other" and are scored against the general bands. ' +
-        'Add them to the `overrides` list in `scripts/sync-nse-symbols.mjs` to fix that.',
+      'No sector could be inferred, so these are filed under "Other" and scored against the general bands. ' +
+        'Those without an industry are looked up again on every sync, so a new listing usually needs nothing. ' +
+        'To set one by hand, add it to `SECTOR_OVERRIDES` in `scripts/sync-nse-symbols.mjs`.',
       '',
       unclassified.map((entry) => bare(entry.symbol)).join(', '),
       ''
@@ -556,13 +567,13 @@ async function fetchNseRows() {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Screener.in classification for each new symbol, one request at a time. */
+/** Screener.in classification for each symbol, one request at a time. */
 async function lookupClassifications(symbols) {
   const lookups = new Map();
   let note = '';
   const todo = symbols.slice(0, LOOKUP_LIMIT);
   if (symbols.length > todo.length) {
-    note = `Looked up the first ${todo.length} of ${symbols.length} new companies on Screener.in; the rest were classified by name.`;
+    note = `Looked up the first ${todo.length} of ${symbols.length} companies on Screener.in; the rest were classified by name.`;
   }
 
   for (const [index, symbol] of todo.entries()) {
@@ -604,10 +615,13 @@ async function main() {
   const nseRows = await fetchNseRows();
   checkListSize(existing.length, nseRows.length);
 
-  const known = new Set(existing.map((entry) => entry.symbol));
-  const newSymbols = nseRows.map((row) => row.symbol).filter((symbol) => !known.has(symbol));
+  // New companies first, then those that had no industry on an earlier run.
+  const industries = new Map(existing.map((entry) => [entry.symbol, entry.industry]));
+  const symbols = nseRows.map((row) => row.symbol);
+  const newSymbols = symbols.filter((symbol) => !industries.has(symbol));
+  const withoutIndustry = symbols.filter((symbol) => industries.get(symbol) === '');
   const { lookups, note } = flags.lookup
-    ? await lookupClassifications(newSymbols)
+    ? await lookupClassifications([...newSymbols, ...withoutIndustry])
     : { lookups: new Map(), note: 'Screener.in lookups were skipped (--no-lookup); new companies were classified by name.' };
 
   const result = mergeStocks(existing, nseRows, lookups);

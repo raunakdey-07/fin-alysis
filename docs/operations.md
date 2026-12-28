@@ -56,9 +56,10 @@ is not used, and one without a readable time is refused.
 Actions tab. It opens or updates one pull request with what was added, removed or
 could not be given a sector.
 
-- **New companies** get their industry from their Screener.in page. One without a
-  recognisable sector goes under "Other" and is named in the pull request. Give it a
-  sector in `SECTOR_OVERRIDES` in `scripts/sync-nse-symbols.mjs`.
+- **New companies** get their industry from their Screener.in page. In its first days a
+  company may have none there. It then goes under "Other", is named in the pull
+  request, and is looked up again on every run until it has one. To set a sector by
+  hand, use `SECTOR_OVERRIDES` in `scripts/sync-nse-symbols.mjs`.
 - **Rights entitlements** (symbols ending in `-RE`) are left out. They are short-lived
   rights to buy shares, not companies.
 - **Renamed companies** keep the old name as a search word.
