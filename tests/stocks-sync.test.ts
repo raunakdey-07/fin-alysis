@@ -61,6 +61,20 @@ describe('parseEquityList', () => {
     expect(rows.every((row) => row.industry === '')).toBe(true);
   });
 
+  it('leaves out rights entitlements, and keeps companies with a hyphen', () => {
+    const rows = parseEquityList(
+      [
+        'SYMBOL,NAME OF COMPANY',
+        'CAMLINFINE,Camlin Fine Sciences Limited',
+        'CAMLIN-RE1,Camlin Fine Sciences Limited-RE',
+        'ACME-RE,Acme Limited-RE',
+        'BAJAJ-AUTO,Bajaj Auto Limited',
+        'ACME-REIT,Acme Reit Limited',
+      ].join('\n')
+    );
+    expect(rows.map((row) => row.symbol)).toEqual(['CAMLINFINE.NS', 'BAJAJ-AUTO.NS', 'ACME-REIT.NS']);
+  });
+
   it('refuses a file without the columns it needs', () => {
     expect(() => parseEquityList('TICKER,COMPANY\nITC,ITC Limited')).toThrow(/required columns/);
     expect(() => parseEquityList('')).toThrow(/empty/);

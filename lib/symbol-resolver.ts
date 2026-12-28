@@ -6,6 +6,7 @@
  */
 
 import nifty50 from '@/data/nifty50.json';
+import nifty500 from '@/data/nifty500.json';
 import stocksIndex from '@/data/stocks.json';
 
 export interface SymbolEntry {
@@ -437,6 +438,7 @@ const normalizedEntries: NormalizedSymbolEntry[] = symbols.map((entry) => {
   }
 
 const NIFTY_50 = new Set(nifty50.symbols.map((symbol) => `${symbol}.NS`));
+const NIFTY_500 = new Set(Object.values(nifty500.industries).flat().map((symbol) => `${symbol}.NS`));
 
 /** Among equally good matches, the companies most people mean, then by name. */
 function byProminence(a: { symbol: string; name: string }, b: { symbol: string; name: string }): number {
@@ -627,11 +629,14 @@ export function resolveSymbol(query: string, options: ResolveSymbolOptions = {})
     return byProminence(a.entry, b.entry);
   });
 
-  // If top candidate is clearly better and sufficiently strong, return as confident
+  // Open the top candidate only if it is strong, clearly ahead, and a company
+  // many people look for. For a smaller one, a near miss is as likely to be a
+  // name NSE does not list: "apple" opened APPL Containers the week it listed.
   const top = meaningful[0];
   const second = meaningful[1];
 
   if (
+    NIFTY_500.has(top.entry.symbol) &&
     top.score >= 0.82 &&
     (!second || top.score - second.score >= 0.12)
   ) {

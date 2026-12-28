@@ -59,11 +59,16 @@ could not be given a sector.
 - **New companies** get their industry from their Screener.in page. One without a
   recognisable sector goes under "Other" and is named in the pull request. Give it a
   sector in `SECTOR_OVERRIDES` in `scripts/sync-nse-symbols.mjs`.
+- **Rights entitlements** (symbols ending in `-RE`) are left out. They are short-lived
+  rights to buy shares, not companies.
 - **Renamed companies** keep the old name as a search word.
 - **Nifty 50 and Nifty 500 members** are refreshed in the same run. NSE changes them in
   March and September. The 500 decide which companies a page names as "In the same
   industry"; the rule is in `lib/peers.ts`.
 - **If NSE's list comes back under 90% of the current one**, nothing is written.
+- **If a test fails, no pull request opens** and the stock list stays as it was. Read
+  the log for the new company behind it: it may have found a real fault. Fix that on
+  `main`, then run the workflow again.
 - **The workflow needs** "Allow GitHub Actions to create and approve pull requests"
   under Settings, Actions, General.
 - **CI waits for you** on a pull request opened by a workflow. Press "Approve

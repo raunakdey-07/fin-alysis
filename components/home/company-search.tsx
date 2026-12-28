@@ -66,6 +66,8 @@ export function CompanySearch({
   const suggestionAbort = useRef<AbortController | null>(null);
   const suggestionCache = useRef<Map<string, SuggestionCacheEntry>>(new Map());
   const activeOptionRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const blurTimer = useRef<number | undefined>(undefined);
 
   // The listbox is scrollable, so arrow-key navigation has to bring the active
   // option into view. Without this the last option sat two pixels below the
@@ -117,6 +119,9 @@ export function CompanySearch({
 
     // A known answer needs no pause, because it sends no request.
     const timer = window.setTimeout(async () => {
+      // Go was pressed before the pause ended, so its answer is the one to show.
+      if (controller.signal.aborted) return;
+
       if (known) {
         setSuggestions(known.suggestions);
         setSuggestionsOpen(true);
@@ -209,14 +214,16 @@ export function CompanySearch({
         return;
       }
 
-      // One clear answer comes first, with its namesakes behind it.
-      if (matches.length > 1 && body.errorCode === "MULTIPLE_MATCHES") {
+      // One clear answer comes first, with its namesakes behind it. Anything less
+      // sure is offered, even when it is the only match.
+      if (body.errorCode === "MULTIPLE_MATCHES") {
         setSearchMessage(
-          `Several stocks matched: ${matches
-            .slice(0, 3)
-            .map((match) => match.name)
-            .join(", ")}. Pick one from the list.`,
+          matches.length === 1
+            ? `No exact match for "${query}". Did you mean this company?`
+            : `Several companies match "${query}". Pick one.`,
         );
+        // Pressing Go took the focus from the box, which would close the list.
+        inputRef.current?.focus();
         setSuggestions(matches);
         setSuggestionsOpen(true);
         setActiveSuggestion(0);
@@ -268,6 +275,7 @@ export function CompanySearch({
           </label>
           <input
             id="stock-search"
+            ref={inputRef}
             value={symbolInput}
             onChange={(event) => {
               clearSuggestions();
@@ -275,6 +283,7 @@ export function CompanySearch({
               setSymbolInput(event.target.value);
             }}
             onFocus={(event) => {
+              window.clearTimeout(blurTimer.current);
               // The box holds the company on screen, so typing should replace it.
               event.currentTarget.select();
               if (suggestions.length > 0) {
@@ -285,7 +294,9 @@ export function CompanySearch({
               }
             }}
             onKeyDown={handleSearchKeyDown}
-            onBlur={() => window.setTimeout(() => setSuggestionsOpen(false), 120)}
+            onBlur={() => {
+              blurTimer.current = window.setTimeout(() => setSuggestionsOpen(false), 120);
+            }}
             inputMode="search"
             enterKeyHint="search"
             autoComplete="off"
@@ -312,6 +323,12 @@ export function CompanySearch({
 
           {showSuggestions ? (
             <div className="absolute left-0 right-0 z-40 mt-1 overflow-hidden rounded-lg border border-line bg-surface shadow-lg">
+              {/* The open list covers the message under the box, so it is shown here too. */}
+              {searchMessage ? (
+                <p aria-hidden="true" className="border-b border-line px-4 py-2.5 text-sm text-ink-quiet">
+                  {searchMessage}
+                </p>
+              ) : null}
               <ul
                 id="stock-suggestions"
                 role="listbox"
@@ -382,7 +399,11 @@ export function CompanySearch({
       </form>
 
       <div role="status" aria-live="polite">
-        {searchMessage ? <p className="mt-2 text-sm text-field-ink">{searchMessage}</p> : null}
+        {searchMessage ? (
+          <p className={showSuggestions ? "sr-only" : "mt-2 text-sm text-field-ink"}>
+            {searchMessage}
+          </p>
+        ) : null}
       </div>
     </section>
   );

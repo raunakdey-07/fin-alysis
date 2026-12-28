@@ -1,6 +1,6 @@
 /**
- * #63: search offered unrelated companies for anything outside the list, and
- * renamed tickers resolved wrongly.
+ * #63: renamed tickers and typing mistakes, against the real stock list. Names
+ * NSE does not list are in search-outside-names.test.ts.
  */
 import { describe, expect, it } from 'vitest';
 import { extractSymbol, resolveSymbol } from '@/lib/symbol-resolver';
@@ -13,17 +13,6 @@ const symbolsOf = (query: string) => {
       ? [result.symbol]
       : [];
 };
-
-describe('queries outside the list', () => {
-  it.each([
-    'apple', 'google', 'nifty', 'sensex', 'qwerty', 'microsoft', 'tesla', 'amazon',
-    'flipkart', 'phonepe', 'bitcoin', 'crude', 'rupee', 'apple india',
-  ])('%s finds nothing rather than offering unrelated companies', (query) => {
-    const result = resolveSymbol(query);
-    expect(result.type).toBe('not-found');
-    expect(result.suggestions ?? []).toEqual([]);
-  });
-});
 
 describe('former names and tickers', () => {
   it('finds Zomato under its new name, Eternal', () => {
@@ -88,15 +77,5 @@ describe('typos and real names still work', () => {
 
   it('puts Reliance first for "relaince"', () => {
     expect(symbolsOf('relaince')[0]).toBe('RELIANCE.NS');
-  });
-});
-
-describe('a lone weak candidate', () => {
-  it('is offered as a suggestion, not opened', () => {
-    // "coal indai" has two related candidates; trimmed to its one strong match
-    // it is still confident. A weak lone candidate must not be.
-    for (const query of ['apple', 'sensex', 'amazon']) {
-      expect(resolveSymbol(query).type).not.toBe('confident');
-    }
   });
 });

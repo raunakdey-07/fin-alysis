@@ -240,7 +240,13 @@ function mergeAliases(...aliasGroups) {
   );
 }
 
-/** Rows of NSE's EQUITY_L.csv as { symbol, name, industry }. */
+/**
+ * A rights entitlement, such as CAMLIN-RE1: a short-lived right to buy new
+ * shares of a company that has its own row. It has no accounts to show.
+ */
+const RIGHTS_ENTITLEMENT = /-RE\d*$/;
+
+/** Companies in NSE's EQUITY_L.csv as { symbol, name, industry }. */
 export function parseEquityList(csv) {
   const lines = csv
     .split(/\r?\n/)
@@ -271,6 +277,7 @@ export function parseEquityList(csv) {
 
     if (!symbol || !name) continue;
     if (!/^[A-Z0-9&\-.]+$/.test(symbol)) continue;
+    if (RIGHTS_ENTITLEMENT.test(symbol)) continue;
 
     rows.push({
       symbol: `${symbol}.NS`,
