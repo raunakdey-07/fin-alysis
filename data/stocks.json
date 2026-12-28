@@ -1677,6 +1677,17 @@
     "sector": "Infrastructure & Industrials"
   },
   {
+    "symbol": "ANJALILAB.NS",
+    "name": "Anjali LabTech Limited",
+    "industry": "",
+    "aliases": [
+      "anjalilab",
+      "anjali labtech limited",
+      "anjali labtech"
+    ],
+    "sector": "Other"
+  },
+  {
     "symbol": "ANKITMETAL.NS",
     "name": "Ankit Metal & Power Limited",
     "industry": "Iron & Steel",
@@ -1953,6 +1964,17 @@
       "apoorva leasing finance & investment"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "APPLCONTNR.NS",
+    "name": "APPL Containers Limited",
+    "industry": "Industrial Products",
+    "aliases": [
+      "applcontnr",
+      "appl containers limited",
+      "appl containers"
+    ],
+    "sector": "Infrastructure & Industrials"
   },
   {
     "symbol": "APTECHT.NS",
@@ -4926,6 +4948,17 @@
       "care ratings"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "CARLINDIA.NS",
+    "name": "Carlsberg India Limited",
+    "industry": "Breweries & Distilleries",
+    "aliases": [
+      "carlindia",
+      "carlsberg india limited",
+      "carlsberg india"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "CARRARO.NS",
@@ -10990,17 +11023,6 @@
     "sector": "Metals & Mining"
   },
   {
-    "symbol": "HITECHCORP.NS",
-    "name": "Hitech Corporation Limited",
-    "industry": "Packaging",
-    "aliases": [
-      "hitechcorp",
-      "hitech corporation limited",
-      "hitech"
-    ],
-    "sector": "Infrastructure & Industrials"
-  },
-  {
     "symbol": "HITECHGEAR.NS",
     "name": "The Hi-Tech Gears Limited",
     "industry": "Auto Components & Equipments",
@@ -11130,6 +11152,17 @@
       "horizon industrial parks"
     ],
     "sector": "Real Estate"
+  },
+  {
+    "symbol": "HOTELPOLO.NS",
+    "name": "Hotel Polo Towers Limited",
+    "industry": "Hotels & Resorts",
+    "aliases": [
+      "hotelpolo",
+      "hotel polo towers limited",
+      "hotel polo towers"
+    ],
+    "sector": "FMCG & Consumer"
   },
   {
     "symbol": "HPAL.NS",
@@ -16652,6 +16685,17 @@
       "mitsu chem plast"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "MITTAL.NS",
+    "name": "Mittal Life Style Limited",
+    "industry": "Garments & Apparels",
+    "aliases": [
+      "mittal",
+      "mittal life style limited",
+      "mittal life style"
+    ],
+    "sector": "Textiles & Apparel"
   },
   {
     "symbol": "MKEXIM.NS",
@@ -23820,6 +23864,17 @@
     "sector": "Banking & Financial Services"
   },
   {
+    "symbol": "SILLVERTON.NS",
+    "name": "Sillverton Industries Limited",
+    "industry": "Paper & Paper Products",
+    "aliases": [
+      "sillverton",
+      "sillverton industries limited",
+      "sillverton industries"
+    ],
+    "sector": "Infrastructure & Industrials"
+  },
+  {
     "symbol": "SILVERTUC.NS",
     "name": "Silver Touch Technologies Limited",
     "industry": "Computers - Software & Consulting",
@@ -25426,6 +25481,17 @@
       "suzlon energy"
     ],
     "sector": "Infrastructure & Industrials"
+  },
+  {
+    "symbol": "SVATANTRA.NS",
+    "name": "Svatantra Microfin Limited",
+    "industry": "Microfinance Institutions",
+    "aliases": [
+      "svatantra",
+      "svatantra microfin limited",
+      "svatantra microfin"
+    ],
+    "sector": "Banking & Financial Services"
   },
   {
     "symbol": "SVGLOBAL.NS",
@@ -27266,6 +27332,17 @@
       "ugro capital"
     ],
     "sector": "Banking & Financial Services"
+  },
+  {
+    "symbol": "UJINPHARMA.NS",
+    "name": "Ujin Pharma Limited",
+    "industry": "Trading - Chemicals",
+    "aliases": [
+      "ujinpharma",
+      "ujin pharma limited",
+      "ujin pharma"
+    ],
+    "sector": "Chemicals"
   },
   {
     "symbol": "UJJIVANSFB.NS",
