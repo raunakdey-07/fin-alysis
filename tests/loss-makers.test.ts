@@ -140,7 +140,7 @@ describe('profitable companies are untouched', () => {
       })
     );
     expect(itc.businessQuality.score).toBe(82);
-    // P/E and P/B are both inside their bands, so valuation stays at the start.
-    expect(itc.valuation.score).toBe(50);
+    // Its P/E is below the band for consumer companies (+15), its P/B inside (0).
+    expect(itc.valuation.score).toBe(65);
   });
 });

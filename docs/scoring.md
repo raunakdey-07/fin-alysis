@@ -48,9 +48,57 @@ comes from the bundled stock list, and the industry decides where a sector is to
 coarse: exchanges, depositories, asset managers and brokers are not banks, and
 telecom is not media.
 
-- Six sets (capital markets, telecom, media, chemicals, real estate and textiles)
-  were set in December 2026 around each sector's NSE index P/E and P/B, with the
-  spacing the general bands have around the Nifty 500.
+Every set follows one rule, and `tests/band-evidence.test.ts` checks it.
+
+**P/E and P/B** lie around the sector's own NSE index. NSE publishes both figures for
+[every index, every day](https://archives.nseindia.com/content/indices/ind_close_all_24122026.csv).
+The table has the middle value of six dates between 31 October 2025 and 24 December 2026,
+because one day can mislead: the P/E of Nifty Pharma went from 34 to 51 in that time.
+
+| Set | Its index | P/E | P/B | P/E bands | P/B bands |
+| --- | --- | --- | --- | --- | --- |
+| Banking and financials | Nifty Financial Services | 16.7 | 2.68 | 12, 28, 43 | 1.7, 5.2, 8.7 |
+| Technology | Nifty IT | 20.1 | 5.61 | 14, 33, 52 | 3.6, 10.9, 18.2 |
+| Consumer | Nifty India Consumption | 38.8 | 7.51 | 27, 64, 101 | 4.9, 14.6, 24.4 |
+| Pharma and healthcare | Nifty Healthcare | 41 | 5.52 | 29, 68, 107 | 3.6, 10.8, 17.9 |
+| Industrials, autos, cement | Middle of five: Capital Goods, Auto, Cement, Construction, Transportation & Logistics | 29.8 | 4.46 | 21, 49, 77 | 2.9, 8.7, 14.5 |
+| Energy and utilities | Nifty Energy | 14.9 | 2.28 | 10, 25, 39 | 1.5, 4.4, 7.4 |
+| Metals and mining | Nifty Metal | 18.3 | 2.71 | 13, 30, 48 | 1.8, 5.3, 8.8 |
+| Capital markets | Nifty Capital Markets | 45.2 | 12.12 | 32, 75, 118 | 7.9, 23.6, 39.4 |
+| Telecom | P/E estimated, P/B of Nifty Telecommunications | 32 | 7.85 | 22, 53, 83 | 5.1, 15.3, 25.5 |
+| Media | Nifty Media | 37.2 | 1.65 | 26, 61, 97 | 1.1, 3.2, 5.4 |
+| Chemicals | Nifty Chemicals | 40.7 | 4.11 | 28, 67, 106 | 2.7, 8, 13.4 |
+| Real estate | Nifty Realty | 37.3 | 3.9 | 26, 62, 97 | 2.5, 7.6, 12.7 |
+| Textiles | P/E estimated, P/B of Nifty 500 | 32 | 3.47 | 22, 53, 83 | 2.3, 6.8, 11.3 |
+| General | Nifty 500 | 23.2 | 3.47 | 16, 38, 60 | 2.3, 6.8, 11.3 |
+
+- **The three numbers of a band** are 0.7, 1.65 and 2.6 times the index's P/E, and 0.65,
+  1.95 and 3.25 times its P/B. Under the first is "below", up to the second is "inside",
+  and over the third is "far above". So a company valued like its index scores 50.
+- **The spacing is a judgement.** It is the same for every sector, but no source gives it.
+- **Two P/Es are estimates.** One-off gains flatter the P/E of the telecom index (14), and
+  NSE has no index for textiles.
+- **The bands do not follow the market by themselves.** They are reviewed by hand, so a
+  sector that has become cheap reads cheap until then.
+
+**ROE and ROCE** have the same bands in most sectors, because what equity costs does not
+depend on the sector: very high from 18%, high from 12% and low under 8% for ROE; high
+from 15% and low under 10% for ROCE. An index's P/B divided by its P/E is its ROE. For
+the Nifty 500 that is 15%. Three sectors need little capital and earn clearly more, so
+they have their own bands:
+
+| Set | ROE of its index | ROE bands | ROCE bands |
+| --- | --- | --- | --- |
+| Technology, capital markets | 27% | 14%, 20%, 30% | 18%, 26% |
+| Consumer | 19% | 10%, 15%, 22% | 12%, 20% |
+
+NSE publishes no ROCE, so those bands are a judgement. They sit a little under the ones
+for ROE.
+
+Until 29 December 2026, eight sets had no source. Those for metals, pharma, consumer and
+industrial companies were well below what these sectors trade at. A company valued like
+the metal index scored 34 against its own sector, and now it scores 50.
+
 - ROCE is not scored for banks, because most of a lender's capital is borrowed.
 - Agriculture, and any sector that is not recognised, uses the general bands, and
   the page says so.

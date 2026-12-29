@@ -47,129 +47,125 @@ export interface SectorProfile {
   scoresRoce?: boolean;
 }
 
+/**
+ * Where the bands come from.
+ *
+ * P/E and P/B: the sector's own NSE index. NSE publishes both figures for every
+ * index each day (archives.nseindia.com/content/indices/ind_close_all_DDMMYYYY.csv).
+ * The values below are the middle ones of six dates between 31 October 2025 and
+ * 24 December 2026, because one day can mislead: Nifty Pharma went from 34 to 51.
+ * tests/band-evidence.test.ts holds all six, and fails if a value here differs.
+ *
+ * The bands lie around those values with one spacing for every sector: a P/E is low
+ * under 0.7 times the index's, fair up to 1.65 times, and very high over 2.6 times.
+ * For a P/B it is 0.65, 1.95 and 3.25. The spacing is a judgement, not a finding.
+ */
+const SPACING = { pe: [0.7, 1.65, 2.6], pb: [0.65, 1.95, 3.25] } as const;
+
+function around(pe: number, pb: number) {
+  const [peLow, peFair, peHigh] = SPACING.pe.map((times) => Math.round(pe * times));
+  const [pbLow, pbFair, pbHigh] = SPACING.pb.map((times) => Math.round(pb * times * 10) / 10);
+  return { peLow, peFair, peHigh, pbLow, pbFair, pbHigh };
+}
+
+/**
+ * Return bands, the same for most sectors: what equity costs does not depend on the
+ * sector, so a 10% ROE is no better in textiles than anywhere else. An index's P/B
+ * divided by its P/E is its ROE. For the Nifty 500 that is 15%, inside the band
+ * "high". Three sectors need little capital and earn clearly more than that, so
+ * these bands would call an ordinary company in them very high. They get their own,
+ * around the ROE of their index. NSE publishes no ROCE, so those bands are a
+ * judgement, set a little under the ones for ROE.
+ */
+const RETURNS = { roeStrong: 18, roeHealthy: 12, roeWeak: 8, roceStrong: 15, roceWeak: 10 };
+/** IT earns 27% and capital markets 27%. */
+const CAPITAL_LIGHT_RETURNS = { roeStrong: 30, roeHealthy: 20, roeWeak: 14, roceStrong: 26, roceWeak: 18 };
+/** Nifty India Consumption earns 19%. */
+const CONSUMER_RETURNS = { roeStrong: 22, roeHealthy: 15, roeWeak: 10, roceStrong: 20, roceWeak: 12 };
+
+const NIFTY_500 = { pe: 23.2, pb: 3.47 };
+
 const SECTOR_PROFILES: Record<SectorProfileKey, SectorProfile> = {
   banking: {
+    // Nifty Financial Services: banks, other lenders and insurers.
     key: 'banking', label: 'Banking & Financials',
-    peLow: 10, peFair: 24, peHigh: 35,
-    pbLow: 1, pbFair: 3, pbHigh: 5,
-    roeStrong: 15, roeHealthy: 11, roeWeak: 8,
-    roceStrong: 12, roceWeak: 8,
+    ...around(16.7, 2.68), ...RETURNS,
     // A lender's capital is mostly borrowed money, so ROCE says little and sits
     // near 6-8% for nearly every bank. Scoring it penalised the whole sector.
     scoresRoce: false,
   },
   technology: {
+    // Nifty IT.
     key: 'technology', label: 'Technology',
-    peLow: 18, peFair: 40, peHigh: 60,
-    pbLow: 3, pbFair: 10, pbHigh: 16,
-    roeStrong: 20, roeHealthy: 14, roeWeak: 9,
-    roceStrong: 18, roceWeak: 10,
+    ...around(20.1, 5.61), ...CAPITAL_LIGHT_RETURNS,
   },
   consumer: {
+    // Nifty India Consumption, which like this sector goes beyond packaged goods.
+    // Nifty FMCG is close: 34.9 and 8.61.
     key: 'consumer', label: 'Consumer & FMCG',
-    peLow: 20, peFair: 45, peHigh: 65,
-    pbLow: 4, pbFair: 12, pbHigh: 18,
-    roeStrong: 22, roeHealthy: 15, roeWeak: 10,
-    roceStrong: 20, roceWeak: 12,
+    ...around(38.8, 7.51), ...CONSUMER_RETURNS,
   },
   pharma: {
+    // Nifty Healthcare: drug makers and hospitals.
     key: 'pharma', label: 'Pharma & Healthcare',
-    peLow: 16, peFair: 34, peHigh: 50,
-    pbLow: 2, pbFair: 7, pbHigh: 12,
-    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
-    roceStrong: 16, roceWeak: 10,
+    ...around(41, 5.52), ...RETURNS,
   },
   capital: {
+    // No index covers all of it, so the middle one of five that each cover a part:
+    // Capital Goods, Auto, Cement, Construction, and Transportation & Logistics.
     key: 'capital', label: 'Industrials & Capital Goods',
-    peLow: 14, peFair: 30, peHigh: 45,
-    pbLow: 1.5, pbFair: 5, pbHigh: 9,
-    roeStrong: 17, roeHealthy: 11, roeWeak: 7,
-    roceStrong: 15, roceWeak: 9,
+    ...around(29.8, 4.46), ...RETURNS,
   },
   energy: {
+    // Nifty Energy.
     key: 'energy', label: 'Energy & Utilities',
-    peLow: 10, peFair: 22, peHigh: 32,
-    pbLow: 1, pbFair: 3.5, pbHigh: 6,
-    roeStrong: 16, roeHealthy: 10, roeWeak: 7,
-    roceStrong: 13, roceWeak: 8,
+    ...around(14.9, 2.28), ...RETURNS,
   },
   metals: {
+    // Nifty Metal.
     key: 'metals', label: 'Metals & Mining',
-    peLow: 8, peFair: 18, peHigh: 28,
-    pbLow: 0.9, pbFair: 2.5, pbHigh: 4,
-    roeStrong: 15, roeHealthy: 10, roeWeak: 6,
-    roceStrong: 14, roceWeak: 8,
+    ...around(18.3, 2.71), ...RETURNS,
   },
-  /*
-   * The six profiles below were added for #26. Their P/E and P/B bands sit
-   * around the sector's own NSE index (31 Oct 2026 index dashboard) with the
-   * same spacing the general bands have around the Nifty 500 (P/E 21.0, P/B
-   * 3.07): low 0.7x, fair 1.65x, high 2.6x the index P/E, and 0.65x, 1.95x and
-   * 3.25x its P/B. Their return bands are the general ones: what equity costs
-   * does not depend on the sector, so a 10% ROE is no better in textiles than
-   * anywhere else. Capital markets is the exception, being capital-light.
-   */
   capitalMarkets: {
-    // Exchanges, depositories, AMCs, brokers and rating agencies. They earn
-    // fees on little capital, so on bank bands (P/B fair 3) every one of them
-    // read as expensive. Nifty Capital Markets: P/E 42.0, P/B 10.9.
+    // Nifty Capital Markets: exchanges, depositories, AMCs, brokers and rating
+    // agencies. They earn fees on little capital, so on bank bands every one of
+    // them read as expensive.
     key: 'capitalMarkets', label: 'Capital Markets',
-    peLow: 30, peFair: 70, peHigh: 110,
-    pbLow: 7, pbFair: 21, pbHigh: 35,
-    roeStrong: 30, roeHealthy: 20, roeWeak: 14,
-    roceStrong: 26, roceWeak: 18,
+    ...around(45.2, 12.12), ...CAPITAL_LIGHT_RETURNS,
   },
   telecom: {
-    // Nifty Telecommunications: P/B 7.85. Its P/E (14.0) is flattered by
-    // one-off gains, so the P/E bands use the telecom industry's P/E of about
-    // 32 instead; Bharti Airtel alone trades near 40.
+    // The P/B of Nifty Telecommunications. Its P/E (14.0) is flattered by one-off
+    // gains, so 32 is an estimate for the industry; Bharti Airtel trades near 40.
     key: 'telecom', label: 'Telecom',
-    peLow: 22, peFair: 53, peHigh: 83,
-    pbLow: 5, pbFair: 15, pbHigh: 25,
-    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
-    roceStrong: 15, roceWeak: 10,
+    ...around(32, 7.85), ...RETURNS,
   },
   media: {
-    // Nifty Media: P/E 37.6, P/B 1.77.
+    // Nifty Media.
     key: 'media', label: 'Media & Entertainment',
-    peLow: 26, peFair: 62, peHigh: 98,
-    pbLow: 1.2, pbFair: 3.5, pbHigh: 5.8,
-    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
-    roceStrong: 15, roceWeak: 10,
+    ...around(37.2, 1.65), ...RETURNS,
   },
   chemicals: {
-    // Nifty Chemicals: P/E 39.4, P/B 3.51.
+    // Nifty Chemicals.
     key: 'chemicals', label: 'Chemicals',
-    peLow: 28, peFair: 65, peHigh: 102,
-    pbLow: 2.3, pbFair: 6.8, pbHigh: 11.4,
-    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
-    roceStrong: 15, roceWeak: 10,
+    ...around(40.7, 4.11), ...RETURNS,
   },
   realty: {
-    // Nifty Realty: P/E 34.4, P/B 3.55.
+    // Nifty Realty.
     key: 'realty', label: 'Real Estate',
-    peLow: 24, peFair: 57, peHigh: 89,
-    pbLow: 2.3, pbFair: 6.9, pbHigh: 11.5,
-    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
-    roceStrong: 15, roceWeak: 10,
+    ...around(37.3, 3.9), ...RETURNS,
   },
   textiles: {
-    // NSE has no textiles index. The listed textile industry's P/E is about
-    // 32; without a published P/B, the general P/B bands are kept.
+    // NSE has no textiles index. 32 is an estimate for the listed industry, and
+    // the P/B is the Nifty 500's.
     key: 'textiles', label: 'Textiles & Apparel',
-    peLow: 22, peFair: 53, peHigh: 83,
-    pbLow: 2, pbFair: 6, pbHigh: 10,
-    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
-    roceStrong: 15, roceWeak: 10,
+    ...around(32, NIFTY_500.pb), ...RETURNS,
   },
   general: {
+    // Nifty 500.
     // No "the": the label is used inside "below the X band" and "the X bands",
     // and "the the general market bands" reached the page.
     key: 'general', label: 'general market',
-    peLow: 15, peFair: 35, peHigh: 55,
-    pbLow: 2, pbFair: 6, pbHigh: 10,
-    roeStrong: 18, roeHealthy: 12, roeWeak: 8,
-    roceStrong: 15, roceWeak: 10,
+    ...around(NIFTY_500.pe, NIFTY_500.pb), ...RETURNS,
   },
 };
 
