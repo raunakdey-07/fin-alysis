@@ -19,7 +19,13 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm test:browser
 ```
+
+The browser tests in `tests/browser/` open the build in Google Chrome, with stand-ins
+for the sites it reads. To use another Chromium, set `BROWSER_PATH` to its program
+file. Add one there for anything that depends on focus, timing or layout, which
+`pnpm test` cannot see.
 
 Optional checks are available when needed:
 

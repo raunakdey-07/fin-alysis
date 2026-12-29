@@ -45,6 +45,20 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://fin-alysis.vercel.app
         run: pnpm run build
 
+      # In this job, because the ruleset on main asks for it by name, so a page
+      # that does not work cannot be merged. Uses the Chrome GitHub's runners have.
+      - name: Browser tests
+        run: pnpm run test:browser
+
+      - name: Keep the traces of failed browser tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-traces
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
   container:
     # Builds the production image on every push and pull request, runs it, and
     # smoke-tests it. Without this the Dockerfile is only exercised by the
