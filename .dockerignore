@@ -33,6 +33,8 @@ tests
 **/*.spec.ts
 **/*.spec.tsx
 vitest.config.mts
+playwright.config.ts
+test-results
 
 # Docker's own files, so a build never sees or copies the recipe it is in.
 Dockerfile

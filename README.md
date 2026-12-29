@@ -104,7 +104,8 @@ An arrow means "then". Times are in India (IST).
   from Yahoo Finance.
 - **The stock list sync** brings new listings and removals from NSE. It opens a pull
   request and never pushes to `main`.
-- **CI** runs every check, builds the container and tests it on each pull request.
+- **CI** runs every check, opens the site in a browser, and builds and tests the
+  container, on each pull request.
 - **The live check** asks the live site for its health, prices, figures, news and the
   Sensex's close. It opens an issue when one is missing and closes it when it is back.
 - **The local platform** runs the same app in Docker or Kubernetes, with Prometheus
@@ -140,6 +141,7 @@ pnpm dev          # http://localhost:3000
 | `pnpm test` | About 900 tests. None needs the network. |
 | `pnpm lint` and `pnpm typecheck` | Must pass with no warnings. |
 | `pnpm build` | The production build. |
+| `pnpm test:browser` | Opens that build in Google Chrome, at desktop and phone width. Needs no network. |
 | `pnpm run check:providers` | Asks the real sources whether their pages can still be read. |
 | `pnpm stocks:sync` | Updates the stock list from NSE. |
 
