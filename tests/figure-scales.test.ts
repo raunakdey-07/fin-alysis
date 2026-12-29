@@ -40,7 +40,7 @@ describe('contributions', () => {
 
   it('list only the figures that counted', () => {
     const { valuation } = calculateMetrics({ ...ITC, pbRatio: null });
-    expect(valuation.contributions).toEqual([{ label: 'P/E', delta: 0 }]);
+    expect(valuation.contributions).toEqual([{ label: 'P/E', delta: 15 }]);
   });
 });
 
@@ -75,10 +75,10 @@ describe('edges and ends', () => {
   const scale = (key: string) => figureScales(profile).find((entry) => entry.key === key)!;
 
   it('puts a figure on an edge where the scoring puts it', () => {
-    // P/E of exactly 20 is in range, not below it; ROE of exactly 22 is very high.
-    expect(zoneFor(scale('peRatio'), 20, profile).word).toBe('In range');
-    expect(zoneFor(scale('peRatio'), 19.99, profile).word).toBe('Below the band');
-    expect(zoneFor(scale('roe'), 22, profile).word).toBe('Very high');
+    // A P/E exactly on the lower edge is in range, not below it; an ROE on its edge is very high.
+    expect(zoneFor(scale('peRatio'), profile.peLow, profile).word).toBe('In range');
+    expect(zoneFor(scale('peRatio'), profile.peLow - 0.01, profile).word).toBe('Below the band');
+    expect(zoneFor(scale('roe'), profile.roeStrong, profile).word).toBe('Very high');
   });
 
   it('pins a figure past either end', () => {

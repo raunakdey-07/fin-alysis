@@ -138,7 +138,7 @@ pnpm dev          # http://localhost:3000
 
 | Command | What it does |
 | --- | --- |
-| `pnpm test` | About 900 tests. None needs the network. |
+| `pnpm test` | About 1,000 tests. None needs the network. |
 | `pnpm lint` and `pnpm typecheck` | Must pass with no warnings. |
 | `pnpm build` | The production build. |
 | `pnpm test:browser` | Opens that build in Google Chrome, at desktop and phone width. Needs no network. |

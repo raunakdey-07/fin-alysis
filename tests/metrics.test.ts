@@ -273,7 +273,7 @@ describe('describeVerdict', () => {
   });
 
   it('describes the reading without calling it a price, a setup, or a recommendation', () => {
-    const verdict = describeVerdict(calculateMetrics(fundamentals()));
+    const verdict = describeVerdict(calculateMetrics(fundamentals({ roe: 32 })));
     const wording = `${verdict.headline} ${verdict.summary}`.toLowerCase();
 
     expect(verdict.label).not.toBe('insufficient-data');

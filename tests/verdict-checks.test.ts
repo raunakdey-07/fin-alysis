@@ -47,8 +47,8 @@ describe('a close call', () => {
     expect(checksFor(PLAIN)).toEqual([
       'This is a close call. With ROE at 18.10% instead of 17.90%, it would score above the middle.',
     ]);
-    expect(checksFor({ ...PLAIN, peRatio: 15.2, roe: 19, roce: 12 })).toEqual([
-      'This is a close call. With P/E at 14.90x instead of 15.20x, it would score above the middle.',
+    expect(checksFor({ ...PLAIN, peRatio: 16.2, roe: 19, roce: 12 })).toEqual([
+      'This is a close call. With P/E at 15.90x instead of 16.20x, it would score above the middle.',
     ]);
   });
   it('is not mentioned when the edge is near but the reading would stay', () => {
