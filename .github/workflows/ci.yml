@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
 
+# These jobs only read the code. Without this they get the repository's default
+# token, which may be allowed to write.
+permissions:
+  contents: read
+
 jobs:
   quality:
     runs-on: ubuntu-latest

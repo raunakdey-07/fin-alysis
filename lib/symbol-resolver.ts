@@ -77,23 +77,21 @@ function levenshteinDistance(a: string, b: string): number {
   if (a.length === 0) return b.length;
   if (b.length === 0) return a.length;
 
-  const matrix: number[][] = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
-
-  for (let i = 0; i <= a.length; i += 1) matrix[i][0] = i;
-  for (let j = 0; j <= b.length; j += 1) matrix[0][j] = j;
+  // Only the previous row is ever needed. Search does this many thousands of
+  // times, so a whole table for each comparison took most of its time.
+  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+  let current = new Array<number>(b.length + 1);
 
   for (let i = 1; i <= a.length; i += 1) {
+    current[0] = i;
     for (let j = 1; j <= b.length; j += 1) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      matrix[i][j] = Math.min(
-        matrix[i - 1][j] + 1,
-        matrix[i][j - 1] + 1,
-        matrix[i - 1][j - 1] + cost
-      );
+      current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost);
     }
+    [previous, current] = [current, previous];
   }
 
-  return matrix[a.length][b.length];
+  return previous[b.length];
 }
 
 /**
@@ -445,7 +443,7 @@ function byProminence(a: { symbol: string; name: string }, b: { symbol: string; 
   return Number(NIFTY_50.has(b.symbol)) - Number(NIFTY_50.has(a.symbol)) || a.name.localeCompare(b.name);
 }
 
-const MARKET_WORDS = /\s+(?:shares?|stocks?|prices?|today|live|news|results?|nse|bse)$/i;
+const MARKET_WORDS = /^(?:shares?|stocks?|prices?|today|live|news|results?|nse|bse)$/i;
 
 /**
  * The company in "ITC share price today", which is how people search the web.
@@ -454,10 +452,11 @@ const MARKET_WORDS = /\s+(?:shares?|stocks?|prices?|today|live|news|results?|nse
  * price" opened VL E-Governance, and "HDFC Bank share price" found nothing.
  */
 export function companyPart(query: string): string {
-  let rest = query.trim();
-  if (normalizedEntries.some((entry) => entry.normalizedName === normalize(rest))) return rest;
-  while (MARKET_WORDS.test(rest)) rest = rest.replace(MARKET_WORDS, '');
-  return rest;
+  const asked = normalize(query);
+  if (normalizedEntries.some((entry) => entry.normalizedName === asked)) return query.trim();
+  const words = query.trim().split(/\s+/);
+  while (words.length > 1 && MARKET_WORDS.test(words[words.length - 1])) words.pop();
+  return words.join(' ');
 }
 
 /** Whether the search is for an index, which the market page shows. */

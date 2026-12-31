@@ -292,12 +292,13 @@ export function parseEquityList(csv) {
 
 function decodeEntities(text) {
   return text
-    .replace(/&amp;/g, '&')
     .replace(/&#39;|&#x27;|&apos;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
-    .replace(/&nbsp;/g, ' ');
+    .replace(/&nbsp;/g, ' ')
+    // Last, so that "&amp;lt;" gives "&lt;" as written, and is not decoded twice.
+    .replace(/&amp;/g, '&');
 }
 
 function linkText(html, title) {

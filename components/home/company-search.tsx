@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import { MAX_QUERY_LENGTH } from "@/lib/search-query";
 import type { ApiResponse, StockSearchSuggestion } from "@/types";
 import { cn } from "@/lib/utils/cn";
 import { rememberNames } from "./navigation";
@@ -276,6 +277,7 @@ export function CompanySearch({
           <input
             id="stock-search"
             ref={inputRef}
+            maxLength={MAX_QUERY_LENGTH}
             value={symbolInput}
             onChange={(event) => {
               clearSuggestions();
