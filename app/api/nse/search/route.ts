@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { guardRateLimit } from '@/lib/api';
+import { MAX_QUERY_LENGTH } from '@/lib/search-query';
 import {
   companyPart,
   extractSymbol,
@@ -63,6 +64,19 @@ export async function GET(request: NextRequest) {
         data: [],
         error: `Enter at least ${MIN_QUERY_LENGTH} characters to search.`,
         errorCode: 'QUERY_TOO_SHORT',
+        timestamp: new Date().toISOString(),
+      },
+      400
+    );
+  }
+
+  if (query.length > MAX_QUERY_LENGTH) {
+    return respond(
+      {
+        success: false,
+        data: [],
+        error: `Use at most ${MAX_QUERY_LENGTH} characters to search.`,
+        errorCode: 'QUERY_TOO_LONG',
         timestamp: new Date().toISOString(),
       },
       400

@@ -92,6 +92,11 @@ describe('readScreenerClassification', () => {
     });
     expect(readScreenerClassification('<html></html>')).toEqual({ sector: '', industry: '' });
   });
+
+  it('decodes a name once', () => {
+    const html = '<a title="Sector">A &amp;amp; B</a> <a title="Industry">C &amp;lt; D</a>';
+    expect(readScreenerClassification(html)).toEqual({ sector: 'A &amp; B', industry: 'C &lt; D' });
+  });
 });
 
 describe('mergeStocks', () => {
