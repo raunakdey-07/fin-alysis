@@ -404,7 +404,10 @@ export interface FundamentalsResult {
 
 interface FundamentalsReading {
   fundamentals: StockFundamentals;
+  /** What a reader has to know about these figures, for as long as they are shown. */
   warnings: string[];
+  /** The group's figures could not be read, so these are not kept for a day. */
+  incomplete?: boolean;
 }
 
 /**
@@ -491,8 +494,8 @@ async function requestPage(url: string, slug: string): Promise<string> {
  * (Jio, Retail) trades at a P/E near 22, which moves the verdict from
  * "Below" to "Around the middle". So when the standalone page links to a consolidated
  * view, that view is read too and used if it parses, validates and is not
- * older. Any failure on the consolidated page keeps the standalone figures,
- * with a warning, rather than failing the request.
+ * older. Otherwise the standalone figures are kept, with a warning that says why,
+ * rather than failing the request.
  */
 async function readFundamentals(slug: string): Promise<FundamentalsReading> {
   const base = `https://www.screener.in/company/${encodeURIComponent(slug)}/`;
@@ -511,8 +514,9 @@ async function readFundamentals(slug: string): Promise<FundamentalsReading> {
     return { fundamentals: standalone, warnings: [] };
   }
 
-  const fallback = {
+  const fallback: FundamentalsReading = {
     fundamentals: standalone,
+    incomplete: true,
     warnings: [
       'Consolidated figures could not be read, so these are standalone figures for the listed company alone, without its subsidiaries.',
     ],
@@ -522,7 +526,15 @@ async function readFundamentals(slug: string): Promise<FundamentalsReading> {
     const consolidatedHtml = await requestPage(`${base}consolidated/`, slug);
     const consolidated = parseFundamentalsHtml(consolidatedHtml, slug);
     if (!consolidated || !isValidFundamentals(consolidated)) return fallback;
-    if (!preferConsolidated(standalone, consolidated)) return fallback;
+    if (!preferConsolidated(standalone, consolidated)) {
+      // A full answer, so it is kept like any other.
+      return {
+        fundamentals: standalone,
+        warnings: [
+          'The consolidated figures are from an earlier year, so these are standalone figures for the listed company alone, without its subsidiaries.',
+        ],
+      };
+    }
     return { fundamentals: { ...consolidated, basis: 'consolidated' }, warnings: [] };
   } catch (err) {
     console.warn(logDetail('fundamentals', err));
@@ -535,27 +547,27 @@ const readShared = sharedAcrossServers(
   SHARED_TTL_S,
   readFundamentals,
   // The parent's figures standing in for the group's: try again next time.
-  (reading) => reading.warnings.length === 0
+  (reading) => !reading.incomplete
 );
 
 export async function fetchFundamentals(symbol: string): Promise<FundamentalsResult> {
   // v3: records carry `basis`, and group companies switched to consolidated
   // figures, so readings stored under v2 are not reused.
   const cacheKey = `fundamentals_v3_${symbol.replace(/\.NS$/i, '').toUpperCase()}`;
-  const cached = cache.getEntry<StockFundamentals>(cacheKey);
+  const cached = cache.getEntry<FundamentalsReading>(cacheKey);
   increment('finalysis_cache_events_total', {
     cache: 'fundamentals',
     event: cached ? 'hit' : 'miss',
   });
   if (cached) {
     return {
-      fundamentals: withListedSector(cached.data),
+      fundamentals: withListedSector(cached.data.fundamentals),
       provenance: buildProvenance({
         cacheHit: true,
-        basis: cached.data.basis,
-        lastUpdated: new Date(cached.data.fetchedAt),
-        // A stored reading is not the same as a figure just read from the source.
-        warnings: [],
+        basis: cached.data.fundamentals.basis,
+        lastUpdated: new Date(cached.data.fundamentals.fetchedAt),
+        // True of the figures themselves, so of every visit that shows them.
+        warnings: cached.data.warnings,
         cacheAge: true,
       }),
       outage: false,
@@ -577,8 +589,8 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
     }
     cache.set(
       cacheKey,
-      fundamentals,
-      reading.warnings.length > 0
+      reading,
+      reading.incomplete
         ? CONSOLIDATED_RETRY_TTL_MS
         : askedAt - readAt > SHARED_TTL_S * 1000
           ? BEING_REPLACED_TTL_MS
@@ -607,17 +619,17 @@ export async function fetchFundamentals(symbol: string): Promise<FundamentalsRes
 
     // Stale-while-error: a previous reading of this company is far better than
     // nothing, provided the caller is told it is stale.
-    const stale = cache.getStale<StockFundamentals>(cacheKey);
+    const stale = cache.getStale<FundamentalsReading>(cacheKey);
     if (stale) {
       increment('finalysis_cache_events_total', { cache: 'fundamentals', event: 'stale_fallback' });
       increment('finalysis_degraded_responses_total', { reason: 'fundamentals_unavailable' });
       return {
-        fundamentals: withListedSector(stale.data),
+        fundamentals: withListedSector(stale.data.fundamentals),
         provenance: buildProvenance({
           cacheHit: true,
-          basis: stale.data.basis,
-          lastUpdated: new Date(stale.data.fetchedAt),
-          warnings,
+          basis: stale.data.fundamentals.basis,
+          lastUpdated: new Date(stale.data.fundamentals.fetchedAt),
+          warnings: [...warnings, ...stale.data.warnings],
         }),
         outage: true,
       };
