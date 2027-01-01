@@ -130,6 +130,38 @@ describe('fetchFundamentals: which view is used', () => {
     expect(result.provenance.warnings).toHaveLength(1);
   });
 
+  it('gives the warning to every visitor, not only to the first', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2020-01-06T10:00:00Z'));
+    const routes: Record<string, Route> = {
+      [BASE]: { status: 200, body: SCREENER_GROUP_STANDALONE },
+      [`${BASE}consolidated/`]: { status: 500, body: 'error' },
+    };
+    stubScreener(routes);
+    const first = await fetchFundamentals('RELIANCE.NS');
+    const second = await fetchFundamentals('RELIANCE.NS');
+    expect(second.provenance.cacheHit).toBe(true);
+    expect(second.provenance.warnings).toEqual(first.provenance.warnings);
+
+    // Also when the figures stand in for an answer that does not come.
+    routes[BASE] = { status: 500, body: 'error' };
+    vi.setSystemTime(new Date('2020-01-06T17:00:00Z'));
+    const later = await fetchFundamentals('RELIANCE.NS');
+    expect(later.outage).toBe(true);
+    expect(later.provenance.warnings).toHaveLength(2);
+    expect(later.provenance.warnings?.[1]).toBe(first.provenance.warnings?.[0]);
+  });
+
+  it('says that the consolidated figures are older', async () => {
+    stubScreener({
+      [BASE]: { status: 200, body: SCREENER_GROUP_STANDALONE },
+      [`${BASE}consolidated/`]: { status: 200, body: SCREENER_GROUP_CONSOLIDATED.replaceAll('2026-03-31', '2019-03-31') },
+    });
+    const result = await fetchFundamentals('RELIANCE.NS');
+    expect(result.fundamentals?.basis).toBe('standalone');
+    expect(result.provenance.warnings?.[0]).toMatch(/^The consolidated figures are from an earlier year/);
+  });
+
   it('tries the consolidated page again after a few hours, not a month', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2020-01-06T10:00:00Z'));
